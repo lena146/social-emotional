@@ -12,7 +12,7 @@ export const SCENARIOS = {
   ],
   parent: [
     { no: '#1', title: '근거가 보이는 정보 전달', desc: '도착한 리포트에서 자녀의 모습과 이 자료로 알 수 있는 범위를 확인합니다.', to: '/new/parent', codes: 'FF01 · FF02' },
-    { no: '#2', title: '묻고, 같은 자료로 상의하기', desc: '리포트를 보며 궁금한 점을 묻고, 상담 자료와 기록을 확인합니다.', to: '/new/s2/parent', codes: 'FF10 · FF09' },
+    { no: '#2', title: '묻고, 같은 자료로 상의하기', desc: '선생님이 보낸 상담 자료에 답하고, 상담 뒤 기록을 확인합니다.', to: '/new/s2/parent', codes: 'FF10 · FF09', pre: { label: '먼저: 리포트를 보며 AI에게 묻기', to: '/new/parent' } },
     { no: '#4', title: '생활 속 실천과 돌아보기', desc: '집에서 해 볼 일을 정해 첫마디를 쓰고, 해 본 뒤 돌아봅니다.', to: '/new/s4/parent', codes: 'FF17' },
   ],
 } as const

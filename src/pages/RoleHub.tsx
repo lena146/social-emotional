@@ -23,6 +23,11 @@ export default function RoleHub({ role }: { role: 'teacher' | 'parent' }) {
       <ol className="mt-10 grid gap-4">
         {list.map((s) => (
           <li key={s.to}>
+            {'pre' in s ? (
+              <Link to={s.pre.to} className="mb-2 block rounded-[18px] bg-card px-6 py-4 text-base font-semibold text-step-ink transition hover:bg-soft">
+                과업 {s.no} · {s.pre.label}
+              </Link>
+            ) : null}
             <Link to={s.to} className="block rounded-[18px] bg-card px-6 py-6 transition hover:bg-soft">
               <span className="flex items-center gap-3 text-sm font-medium text-muted">
                 <span className="rounded-full bg-step px-2.5 py-0.5 text-step-ink">과업 {s.no}</span>
