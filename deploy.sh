@@ -7,5 +7,5 @@ for ROLE in teacher parent; do
   SITE=$( [ $ROLE = teacher ] && echo sel-proto-teacher || echo sel-proto-parent )
   rm -rf dist-$ROLE
   VITE_ROLE=$ROLE npx vite build --outDir dist-$ROLE >/dev/null
-  npx --yes netlify-cli deploy --prod --dir dist-$ROLE --site $SITE --message "$MSG" 2>&1 | grep -E "Production URL|Deployed to production|Error" || true
+  npx --yes netlify-cli deploy --prod --no-build --dir dist-$ROLE --site $SITE --message "$MSG" 2>&1 | grep -E "Production URL|Deployed to production|Error" || true
 done

@@ -10,15 +10,20 @@ export const TEACHER_STEPS = [
 
 export type TeacherStep = 1 | 2 | 3 | 4
 
+export type ChromeStep = { id: number; label: string }
+
 type Props = {
-  step: TeacherStep
+  step: number
+  /** false면 1단계만 누를 수 있습니다. */
   draftReady: boolean
   onStep: (step: TeacherStep) => void
+  /** 기본값은 S1의 4단계. 다른 과업은 자기 단계 목록을 넘깁니다. */
+  steps?: readonly ChromeStep[]
   children: ReactNode
   footer: ReactNode
 }
 
-export default function TeacherChrome({ step, draftReady, onStep, children, footer }: Props) {
+export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHER_STEPS, children, footer }: Props) {
   return (
     <div className="min-h-screen bg-paper">
       <div className="mx-auto min-h-screen w-[1280px] bg-paper text-ink">
@@ -44,7 +49,7 @@ export default function TeacherChrome({ step, draftReady, onStep, children, foot
           </div>
 
           <nav aria-label="진행 단계" className="flex items-center gap-2">
-            {TEACHER_STEPS.map((item, index) => {
+            {steps.map((item, index) => {
               const active = item.id === step
               const open = item.id === 1 || draftReady
               return (
@@ -54,7 +59,7 @@ export default function TeacherChrome({ step, draftReady, onStep, children, foot
                     type="button"
                     disabled={!open}
                     onClick={() => {
-                      if (open) onStep(item.id)
+                      if (open) onStep(item.id as TeacherStep)
                     }}
                     className={`nowrap-label rounded-full px-3 py-1 text-sm font-semibold ${
                       active ? 'bg-step text-step-ink' : 'bg-soft text-muted'
@@ -78,7 +83,7 @@ export default function TeacherChrome({ step, draftReady, onStep, children, foot
             <p className="px-2 text-sm text-muted">학급 리포트 관리</p>
             <p className="mt-1 px-2 text-lg font-bold">학습자 성장 센터</p>
             <nav className="mt-6 space-y-1.5" aria-label="화면 단계">
-              {TEACHER_STEPS.map((item) => {
+              {steps.map((item) => {
                 const active = item.id === step
                 const open = item.id === 1 || draftReady
                 return (
@@ -87,7 +92,7 @@ export default function TeacherChrome({ step, draftReady, onStep, children, foot
                     type="button"
                     disabled={!open}
                     onClick={() => {
-                      if (open) onStep(item.id)
+                      if (open) onStep(item.id as TeacherStep)
                     }}
                     className={`flex w-full items-center rounded-full px-4 py-2.5 text-left text-sm font-semibold ${
                       active ? 'bg-step text-step-ink' : 'text-muted'
