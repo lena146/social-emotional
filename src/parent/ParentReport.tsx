@@ -40,6 +40,8 @@ const AREA_ICON: Record<AreaId, LucideIcon> = {
 
 type Props = {
   report: SharedReport
+  /** 리포트 맨 아래에 붙는 과업 이동 링크(참여자 화면에서만). */
+  end?: ReactNode
 }
 
 /**
@@ -47,7 +49,7 @@ type Props = {
  * 맨 위 요약 → 영역 카드(접힘, 안에 FF02 해석 범위) → 나머지는 접힌 구역 → 선생님께 질문 남기기.
  * 「AI에게 묻기」는 FF10 대화(폰 화면 전체)를 엽니다.
  */
-export default function ParentReport({ report }: Props) {
+export default function ParentReport({ report, end }: Props) {
   const [openAreas, setOpenAreas] = useState<AreaId[]>([])
   const [noteOpen, setNoteOpen] = useState(false)
   const [records, setRecords] = useState<SelRecord[] | null>(null)
@@ -333,6 +335,7 @@ export default function ParentReport({ report }: Props) {
           <p className="mt-3 text-center text-sm text-muted">
             {STUDENT.classLabel} {STUDENT.teacher} · {formatMonthDay(REPORT_SHARED_DATE)} 공유
           </p>
+          {end ? <div className="mt-6 border-t border-line pt-4">{end}</div> : null}
         </div>
       </div>
 

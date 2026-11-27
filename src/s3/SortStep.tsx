@@ -25,11 +25,11 @@ export default function SortStep({ items, onMove }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink">지금 시작할 지원과 더 준비할 조건</h1>
+        <h1 className="text-xl font-bold text-ink md:text-2xl">지금 시작할 지원과 더 준비할 조건</h1>
         <p className="mt-1 text-base text-muted">AI가 나눈 칸입니다. 맞지 않는 항목은 끌어다 놓거나 「옮기기」로 바꿔 주세요.</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid gap-4 lg:grid-cols-3">
         {COLUMN_ORDER.map((column) => {
           const inColumn = live.filter((item) => item.column === column)
           return (
@@ -50,7 +50,7 @@ export default function SortStep({ items, onMove }: Props) {
                 setDragId(null)
                 setOverColumn(null)
               }}
-              className={`flex min-h-[420px] flex-col rounded-[18px] bg-card p-4 ${
+              className={`flex flex-col rounded-[18px] bg-card p-4 lg:min-h-[420px] ${
                 overColumn === column ? 'outline outline-2 outline-accent' : ''
               }`}
             >

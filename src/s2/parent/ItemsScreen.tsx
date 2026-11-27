@@ -43,7 +43,7 @@ export default function ItemsScreen({ index, answers, onIndex, onAnswer, onBack,
       <div className="border-b border-line bg-card px-5 pt-4 pb-3">
         <div className="flex items-center justify-between">
           <button type="button" onClick={onBack} className="rounded-full px-2 py-1 text-base font-semibold text-muted">
-            ‹ 처음
+            ‹ 뒤로
           </button>
           <div className="flex items-center gap-2" aria-label={`${ITEMS.length}개 항목 중 ${answeredCount}개 답함`}>
             {ITEMS.map((it, i) => {

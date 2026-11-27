@@ -30,7 +30,7 @@ export default function PrepStep(props: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink">준비 목록과 학부모에게 전할 문장</h1>
+        <h1 className="text-xl font-bold text-ink md:text-2xl">준비 목록과 학부모에게 전할 문장</h1>
         <p className="mt-1 text-base text-muted">AI가 만든 초안입니다. 출처를 확인하고 고치거나 지워 주세요.</p>
         <p className="mt-3 text-sm text-muted">
           지도 여건: {conditionLine.join(' · ')}
@@ -168,7 +168,7 @@ function Deleted({ items, onRestore }: { items: S3Item[]; onRestore: (id: string
       {open ? (
         <ul className="mt-2 space-y-1">
           {items.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-4 rounded-[14px] border border-dashed border-line px-4 py-2">
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[14px] border border-dashed border-line px-4 py-2">
               <span className="line-through">{item.text}</span>
               <button type="button" onClick={() => onRestore(item.id)} className="shrink-0 font-semibold text-step-ink">
                 되돌리기
@@ -235,7 +235,7 @@ function PrepForm({
         지도할 내용
         <input autoFocus value={text} onChange={(event) => setText(event.target.value)} className={`mt-1 ${inputClass}`} />
       </label>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         {[
           ['시간', when, setWhen],
           ['방법', how, setHow],

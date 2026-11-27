@@ -1,5 +1,4 @@
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import { STUDENT } from '../data/mock.ts'
 import {
@@ -15,6 +14,7 @@ import {
   type PracticeCard,
 } from '../data/mockS4.ts'
 import { recordFirstWordEdit, recordLookOpen } from '../lib/logS4.ts'
+import TaskEnd from '../lib/TaskEnd.tsx'
 import type { S4State } from './state.ts'
 import { FOCUS, Fold, TextBox, revealLater } from './ui.tsx'
 
@@ -288,10 +288,8 @@ export function DoneStep({ state, card }: { state: S4State; card: PracticeCard |
           <p className="mt-1 text-base leading-7 whitespace-pre-wrap text-ink">{question.trim()}</p>
         </section>
       ) : null}
-      <div className="mt-auto flex justify-center pt-10">
-        <Link to="/" className={`text-base font-medium text-accent underline ${FOCUS}`}>
-          처음으로
-        </Link>
+      <div className="mt-auto pt-10">
+        <TaskEnd current="/new/s4/parent" wide />
       </div>
     </div>
   )

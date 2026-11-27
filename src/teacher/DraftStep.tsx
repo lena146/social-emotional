@@ -22,7 +22,7 @@ export default function DraftStep({ selectedIds, sentenceText, deletedIds }: Pro
   return (
     <div className="space-y-6">
       {grouped.map((section) => (
-        <section key={section.id} className="space-y-4 rounded-[18px] bg-card p-6">
+        <section key={section.id} className="space-y-4 rounded-[18px] bg-card p-5 md:p-6">
           <h2 className="text-lg font-bold text-ink">{section.label}</h2>
           <div className="space-y-5">
             {section.items.map((sentence) => (

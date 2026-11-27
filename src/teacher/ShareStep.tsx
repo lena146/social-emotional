@@ -32,10 +32,10 @@ export default function ShareStep({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-[minmax(0,1fr)_390px] items-start gap-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_390px]">
         <div className="space-y-5">
           {unconfirmedCount > 0 ? (
-            <div className="flex items-center justify-between gap-3 rounded-[18px] bg-card px-5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-card px-5 py-3">
               <p className="text-base text-muted">
                 AI 영역 제안을 확인하지 않은 기록 <strong className="text-ink">{unconfirmedCount}건</strong>
               </p>
@@ -49,7 +49,7 @@ export default function ShareStep({
             </div>
           ) : null}
 
-          <section className="space-y-3 rounded-[18px] bg-card p-6">
+          <section className="space-y-3 rounded-[18px] bg-card p-5 md:p-6">
             <h2 className="text-lg font-bold">받는 사람</h2>
             <div className="flex flex-wrap gap-6">
               {GUARDIANS.map((guardian) => (
@@ -66,7 +66,7 @@ export default function ShareStep({
             </div>
           </section>
 
-          <section className="space-y-3 rounded-[18px] bg-card p-6">
+          <section className="space-y-3 rounded-[18px] bg-card p-5 md:p-6">
             <div>
               <h2 className="text-lg font-bold">학부모에게 보여 줄 출처 기록</h2>
               <p className="mt-1 text-base text-muted">
@@ -100,9 +100,9 @@ export default function ShareStep({
           </section>
         </div>
 
-        <aside className="sticky top-[200px]" aria-label="학부모 화면 미리보기">
+        <aside className="lg:sticky lg:top-[200px]" aria-label="학부모 화면 미리보기">
           <p className="mb-2 px-1 text-sm font-semibold text-muted">학부모 화면 미리보기</p>
-          <PhoneHost className="h-[min(640px,calc(100vh-240px))] min-h-[480px] w-[390px] overflow-hidden rounded-[18px] border border-line bg-paper">
+          <PhoneHost className="h-[min(640px,calc(100vh-240px))] min-h-[480px] w-full max-w-[390px] overflow-hidden rounded-[18px] border border-line bg-paper">
             <ParentReport report={preview} />
           </PhoneHost>
         </aside>

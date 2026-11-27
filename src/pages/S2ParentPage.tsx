@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { CalendarDays, FileText, Send } from 'lucide-react'
 import { COUNSEL_INFO, HOME_VIEW_LABELS } from '../data/mockS2.ts'
 import { logS2 } from '../lib/logS2.ts'
+import TaskEnd from '../lib/TaskEnd.tsx'
+import { useStepHistory } from '../lib/useStepHistory.ts'
 import PhoneFrame from '../parent/PhoneFrame.tsx'
 import ItemsScreen from '../s2/parent/ItemsScreen.tsx'
 import RecordScreen from '../s2/parent/RecordScreen.tsx'
@@ -20,6 +22,14 @@ export default function S2ParentPage() {
   }
 
   const answered = ITEMS.filter((entry) => isAnswered(state.answers[entry.item.id]))
+
+  // 브라우저 뒤로가기는 앞 화면으로 돌아갑니다. 앞으로가기는 이미 보낸 뒤의 화면까지만 엽니다(완료 화면은 다시 보내야 열림).
+  useStepHistory(state.screen, (target) => {
+    const order = ['home', 'items', 'sent', 'record', 'done'] as const
+    const to = order.indexOf(target as (typeof order)[number])
+    if (to < 0 || to === 4) return
+    if (to <= 1 || (answered.length > 0 && to <= 3)) patch({ screen: order[to] })
+  })
 
   let screen
   if (state.screen === 'home') {
@@ -119,19 +129,12 @@ export default function S2ParentPage() {
         <article className="rounded-[18px] bg-card px-6 py-8 text-center">
           <h1 className="text-xl font-bold">전달되었습니다</h1>
           <p className="mt-2 text-base text-muted">
-            {state.confirm === 'differ' ? '적어 주신 내용을 선생님이 보고 기록을 보완합니다.' : '상담 기록은 언제든 다시 볼 수 있습니다.'}
+            {state.confirm === 'differ' ? '적어 주신 내용을 선생님이 보고 기록을 보완합니다.' : '상담 기록을 확인했다고 선생님께 전했습니다.'}
           </p>
-          <button
-            type="button"
-            onClick={() => patch({ screen: 'record' })}
-            className="mt-6 w-full rounded-full border border-line px-5 py-3 text-base font-semibold text-ink"
-          >
-            상담 기록 다시 보기
-          </button>
+          <div className="mt-6">
+            <TaskEnd current="/new/s2/parent" wide />
+          </div>
         </article>
-        <Link to="/" className="mt-8 text-center text-base font-medium text-accent underline">
-          처음으로
-        </Link>
       </Centered>
     )
   }

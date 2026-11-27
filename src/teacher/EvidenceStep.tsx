@@ -76,8 +76,14 @@ export default function EvidenceStep({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
+          {focusRecordId && sourceRecords.length > 0 ? (
+            <section aria-label="출처 기록" className="space-y-3 rounded-[18px] bg-card p-5 lg:hidden">
+              <h2 className="text-lg font-bold text-ink">출처 기록</h2>
+              <SourceList records={sourceRecords} picked={picked} />
+            </section>
+          ) : null}
           {grouped.map((section) => (
             <section key={section.id} className="space-y-2 rounded-[18px] bg-card p-5">
               <h2 className="px-3 text-lg font-bold text-ink">{section.label}</h2>
@@ -182,6 +188,12 @@ export default function EvidenceStep({
                         </button>
                       </div>
                     ) : null}
+                    {/* 좁은 화면에서는 오른쪽 칸 대신 문장 바로 아래에 출처 기록을 엽니다. */}
+                    {isActive && sourceRecords.length > 0 ? (
+                      <div className="mt-2 space-y-2 lg:hidden">
+                        <SourceList records={sourceRecords} picked={picked} />
+                      </div>
+                    ) : null}
                   </div>
                 )
               })}
@@ -197,30 +209,18 @@ export default function EvidenceStep({
         <aside
           aria-label="출처 기록"
           aria-live="polite"
-          className="sticky top-[200px] max-h-[calc(100vh-220px)] space-y-3 overflow-y-auto rounded-[18px] bg-card p-5"
+          className="sticky top-[200px] hidden max-h-[calc(100vh-220px)] space-y-3 overflow-y-auto rounded-[18px] bg-card p-5 lg:block"
         >
           <h2 className="text-lg font-bold text-ink">출처 기록</h2>
           {sourceRecords.length === 0 ? (
             <p className="text-base text-muted">왼쪽 문장을 누르면 여기에 열립니다.</p>
           ) : (
-            sourceRecords.map((record) => (
-              <article key={record.id} className="space-y-1 rounded-[18px] bg-soft p-4">
-                <p className="text-sm text-muted">
-                  {formatRecordDate(record.date, record.weekday)} · {record.type}
-                  {picked.has(record.id) ? '' : ' · 선택하지 않은 기록'}
-                </p>
-                <p className="text-base font-semibold">{record.activity}</p>
-                <p className="text-base leading-7 text-ink">{record.content}</p>
-                {record.childWords ? (
-                  <p className="text-base leading-7 text-point-ink">아이의 말 “{record.childWords}”</p>
-                ) : null}
-              </article>
-            ))
+            <SourceList records={sourceRecords} picked={picked} />
           )}
         </aside>
       </div>
 
-      <section className="space-y-3 rounded-[18px] bg-card p-6">
+      <section className="space-y-3 rounded-[18px] bg-card p-5 md:p-6">
         <h2 className="text-lg font-bold text-ink">담임의 설명</h2>
         <textarea
           value={teacherNote}
@@ -231,7 +231,7 @@ export default function EvidenceStep({
         />
       </section>
 
-      <section className="space-y-2 rounded-[18px] bg-card p-6">
+      <section className="space-y-2 rounded-[18px] bg-card p-5 md:p-6">
         <h2 className="text-lg font-bold text-ink">집에서 해 볼 활동</h2>
         {homeActivities.map((item) => (
           <HomeActivityRow key={item.id} item={item} onChange={(patch) => onHomeActivity(item.id, patch)} />
@@ -299,5 +299,23 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <span className="text-sm font-semibold text-muted">{label}</span>
       {children}
     </label>
+  )
+}
+
+function SourceList({ records, picked }: { records: SelRecord[]; picked: Set<string> }) {
+  return (
+    <>
+      {records.map((record) => (
+        <article key={record.id} className="space-y-1 rounded-[18px] bg-soft p-4">
+          <p className="text-sm text-muted">
+            {formatRecordDate(record.date, record.weekday)} · {record.type}
+            {picked.has(record.id) ? '' : ' · 선택하지 않은 기록'}
+          </p>
+          <p className="text-base font-semibold">{record.activity}</p>
+          <p className="text-base leading-7 text-ink">{record.content}</p>
+          {record.childWords ? <p className="text-base leading-7 text-point-ink">아이의 말 “{record.childWords}”</p> : null}
+        </article>
+      ))}
+    </>
   )
 }

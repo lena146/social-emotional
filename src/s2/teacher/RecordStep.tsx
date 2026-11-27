@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react'
 import { COUNSEL_MEMO_FOR_TEACHER } from '../../data/mockS2.ts'
 import { SourceTags, shortDate } from '../SourceTags.tsx'
 import { RECORDS } from '../../data/mock.ts'
+import TaskEnd from '../../lib/TaskEnd.tsx'
 import { SHARED_RECORD_IDS, type Question } from './state.ts'
 
 export function linkedIds(question: Question, links: Record<string, string[]>) {
@@ -32,8 +33,8 @@ export default function RecordStep(props: Props) {
   const stage = shared ? 3 : tab === 'memo' ? 1 : 2
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-ink">상담 기록</h1>
-      <ol className="flex items-center gap-2" aria-label="상담 기록 단계">
+      <h1 className="text-xl font-bold text-ink md:text-2xl">상담 기록</h1>
+      <ol className="flex flex-wrap items-center gap-2" aria-label="상담 기록 단계">
         {['자료 확인', '상담', '기록 공유'].map((label, index) => {
           const done = index < stage
           const current = index === stage
@@ -63,7 +64,7 @@ function MemoView({ questions, memo, links, onMemo, onLinks }: Props) {
   return (
     <>
       <p className="text-base text-muted">상담을 마쳤다고 가정하고, 아래 메모를 참고해 기록을 남겨 주세요.</p>
-      <div className="grid grid-cols-[1fr_400px] items-start gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
         <ol className="space-y-4">
           {questions.map((question, index) => (
             <li key={question.id} className="rounded-[18px] bg-card p-5">
@@ -88,7 +89,7 @@ function MemoView({ questions, memo, links, onMemo, onLinks }: Props) {
             </li>
           ))}
         </ol>
-        <aside className="sticky top-24 rounded-[18px] bg-card p-5">
+        <aside className="rounded-[18px] bg-card p-5 max-lg:order-first lg:sticky lg:top-24">
           <button
             type="button"
             aria-expanded={memoOpen}
@@ -218,7 +219,7 @@ function ShareView({ questions, memo, links, schoolActions, homeActions, nextChe
   return (
     <>
       <p className="text-base text-muted">상담에서 함께 정한 일을 적어 주세요.</p>
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid gap-5 md:grid-cols-2">
         <ActionCard title="학교에서 해 볼 일" placeholder="예: 쉬는 시간 시작할 때 함께 놀 친구 정해 주기" Icon={School} rows={schoolActions} onChange={onSchool} />
         <ActionCard title="가정에서 해 볼 일" placeholder="예: 잠들기 전 5분 이야기 끝까지 듣기" Icon={House} rows={homeActions} onChange={onHome} />
       </div>
@@ -253,6 +254,9 @@ function SharedView({ questions, memo, links, schoolActions, homeActions, nextCh
       <section className="rounded-[18px] bg-card p-6">
         <h2 className="text-xl font-bold">학부모에게 공유했습니다</h2>
         <p className="mt-1 text-base text-muted">상담 기록이 함께 본 출처 기록에 연결되어 남았습니다.</p>
+        <div className="mt-5">
+          <TaskEnd current="/new/s2/teacher" />
+        </div>
       </section>
       <section className="rounded-[18px] bg-card p-6">
         <h2 className="text-lg font-bold">나눈 내용</h2>
@@ -271,7 +275,7 @@ function SharedView({ questions, memo, links, schoolActions, homeActions, nextCh
             ))}
         </ol>
       </section>
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid gap-5 md:grid-cols-2">
         {(
           [
             ['학교에서 해 볼 일', School, school],

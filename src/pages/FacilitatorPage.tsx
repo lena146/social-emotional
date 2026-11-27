@@ -71,62 +71,61 @@ export default function FacilitatorPage() {
   }, [])
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl px-6 py-14">
-      <p className="text-base font-medium tracking-wide text-accent">진행자용</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">실험 진행과 관찰 기록</h1>
-      <p className="mt-3 text-base leading-7 text-muted">
-        참여자 화면에는 보이지 않습니다. 기록은 이 브라우저에만 저장됩니다.
-      </p>
+    <main className="mx-auto min-h-screen max-w-4xl px-4 py-10 md:px-6">
+      <h1 className="text-2xl font-semibold text-ink">진행자 화면 · 관찰 기록</h1>
+      <p className="mt-2 text-base text-muted">기록은 이 브라우저에만 저장됩니다.</p>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2">
-        {(['teacher', 'parent'] as const).map((role) => (
-          <div key={role} className="rounded-[18px] bg-card px-6 py-5">
-            <h2 className="text-lg font-semibold">{role === 'teacher' ? '교사 과업' : '학부모 과업'}</h2>
-            <ul className="mt-3 space-y-2 text-base">
-              {SCENARIOS[role].map((s) => (
-                <li key={s.to}>
+      <h2 className="mt-8 text-lg font-semibold">과업 바로가기</h2>
+      <table className="mt-2 w-full border-collapse text-left text-base">
+        <tbody>
+          {(['teacher', 'parent'] as const).flatMap((role) =>
+            SCENARIOS[role].map((s) => (
+              <tr key={s.to} className="border-b border-line">
+                <td className="py-2 pr-4 text-muted">{role === 'teacher' ? '교사' : '학부모'} {s.no}</td>
+                <td className="py-2">
                   <Link to={s.to} className="text-accent underline">
-                    {s.no} {s.title}
+                    {s.title}
                   </Link>
-                  <span className="ml-2 text-sm text-muted">{s.codes}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
+                </td>
+              </tr>
+            )),
+          )}
+        </tbody>
+      </table>
 
-      <div className="mt-8 grid gap-4">
-        {sections.map((sec) => (
-          <section key={sec.title} className="rounded-[18px] bg-card px-6 py-5">
-            <h2 className="text-lg font-semibold">{sec.title}</h2>
-            <dl className="mt-3 divide-y divide-line text-base">
+      {sections.map((sec) => (
+        <section key={sec.title}>
+          <h2 className="mt-8 text-lg font-semibold">{sec.title}</h2>
+          <table className="mt-2 w-full border-collapse text-left text-base">
+            <tbody>
               {sec.rows.map((r) => (
-                <div key={r.label} className="flex justify-between gap-6 py-2">
-                  <dt className="text-muted">{r.label}</dt>
-                  <dd className="shrink-0 font-semibold">{r.value}</dd>
-                </div>
+                <tr key={r.label} className="border-b border-line">
+                  <th scope="row" className="py-2 pr-4 font-normal text-muted">
+                    {r.label}
+                  </th>
+                  <td className="py-2 text-right align-top font-semibold">{r.value}</td>
+                </tr>
               ))}
-            </dl>
-          </section>
-        ))}
-      </div>
+            </tbody>
+          </table>
+        </section>
+      ))}
 
-      <div className="mt-8 flex flex-wrap items-center gap-4">
+      <div className="mt-10 flex flex-wrap items-center gap-4">
+        <button type="button" onClick={() => setSections(collect())} className="rounded-full border border-line bg-card px-5 py-2.5 text-base">
+          기록 새로 읽기
+        </button>
         <button
           type="button"
           onClick={() => {
-            if (!window.confirm('관찰 기록과 참여자 입력을 모두 지울까요?')) return
+            if (!window.confirm('이 브라우저의 관찰 기록과 참여자 입력을 모두 지울까요?')) return
             resetExperiment()
             setSections(collect())
             setResetDone(true)
           }}
-          className="rounded-full bg-action px-5 py-3 text-base font-medium text-on-action"
+          className="rounded-full bg-action px-5 py-2.5 text-base font-medium text-on-action"
         >
-          실험 초기화
-        </button>
-        <button type="button" onClick={() => setSections(collect())} className="text-base text-muted underline">
-          기록 새로 읽기
+          처음부터 다시 하기(실험 초기화)
         </button>
         {resetDone ? (
           <p className="w-full text-base text-muted" role="status">

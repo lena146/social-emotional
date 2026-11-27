@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { SHARED_ITEM_RANGE } from '../data/mockS2.ts'
 import { logS2 } from '../lib/logS2.ts'
 import { S2SourceProvider } from '../s2/SourceTags.tsx'
@@ -8,7 +7,8 @@ import PrepStep from '../s2/teacher/PrepStep.tsx'
 import RecordStep from '../s2/teacher/RecordStep.tsx'
 import SelectStep from '../s2/teacher/SelectStep.tsx'
 import { initialTeacherState, isTeacherState, type TeacherState } from '../s2/teacher/state.ts'
-import TeacherChrome from '../teacher/TeacherChrome.tsx'
+import { useStepHistory } from '../lib/useStepHistory.ts'
+import TeacherChrome, { ChromeFooter as Footer, ChromePrimary as Primary, ChromeSecondary as Secondary } from '../teacher/TeacherChrome.tsx'
 
 const STEPS = [
   { id: 1, label: '함께 볼 자료' },
@@ -28,6 +28,23 @@ export default function S2TeacherPage() {
   useEffect(() => saveS2(S2_TEACHER_KEY, state), [state])
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
   useEffect(() => window.scrollTo(0, 0), [state.step, state.prepTab, state.recordTab, state.shared])
+
+  // 브라우저 뒤로가기·앞으로가기를 화면 안 단계 이동으로 받습니다.
+  const view = state.shared
+    ? 'done'
+    : state.step === 1
+      ? '1'
+      : state.step === 2
+        ? `2-${state.prepTab}`
+        : `3-${state.recordTab}`
+  useStepHistory(view, (target) => {
+    if (phase !== 'idle' || target === 'done') return
+    const [stepText, tab] = target.split('-')
+    const step = Number(stepText)
+    if (step === 1) patch({ step: 1, shared: false })
+    else if (step === 2 && state.sent && (tab === 'summary' || tab === 'questions')) patch({ step: 2, prepTab: tab, shared: false })
+    else if (step === 3 && state.confirmed && (tab === 'memo' || tab === 'share')) patch({ step: 3, recordTab: tab, shared: false })
+  })
 
   function patch(next: Partial<TeacherState>) {
     setState((current) => ({ ...current, ...next }))
@@ -84,7 +101,7 @@ export default function S2TeacherPage() {
   } else if (state.step === 2) {
     footer =
       state.prepTab === 'summary' ? (
-        <Footer note="요약 문장을 누르면 왼쪽에서 연결된 학교 기록과 학부모 입력이 강조됩니다.">
+        <Footer note="요약 문장을 누르면 연결된 학교 기록과 학부모 입력이 강조됩니다.">
           <Secondary onClick={() => goStep(1)}>이전</Secondary>
           <Primary onClick={() => patch({ prepTab: 'questions' })}>다음: 질문 초안 고치기</Primary>
         </Footer>
@@ -105,13 +122,7 @@ export default function S2TeacherPage() {
         </Footer>
       )
   } else if (state.shared) {
-    footer = (
-      <Footer note="공유를 마쳤습니다.">
-        <Link to="/" className="rounded-full px-5 py-2.5 text-base font-semibold text-muted hover:bg-soft">
-          처음으로
-        </Link>
-      </Footer>
-    )
+    footer = null
   } else if (state.recordTab === 'memo') {
     footer = (
       <Footer note={memoCount === 0 ? '나눈 내용을 하나 이상 적어 주세요.' : `나눈 내용 ${memoCount}/${confirmedQuestions.length}개 적음`}>
@@ -206,41 +217,3 @@ function cleanRows(rows: string[]) {
   return kept.length > 0 ? kept : ['']
 }
 
-function Footer({ note, children }: { note: string; children: ReactNode }) {
-  return (
-    <footer
-      className="fixed bottom-0 z-40 flex items-center justify-between gap-4 border-t border-paper bg-card px-8 py-4"
-      style={{ width: 'min(1280px, 100%)', left: '50%', transform: 'translateX(-50%)' }}
-    >
-      <p className="text-base text-muted" role="status">
-        {note}
-      </p>
-      <div className="flex items-center gap-3">{children}</div>
-    </footer>
-  )
-}
-
-function Primary({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="rounded-full bg-action px-6 py-3 text-base font-bold text-on-action disabled:opacity-50"
-    >
-      {children}
-    </button>
-  )
-}
-
-function Secondary({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded-full px-5 py-2.5 text-base font-semibold text-muted hover:bg-soft"
-    >
-      {children}
-    </button>
-  )
-}

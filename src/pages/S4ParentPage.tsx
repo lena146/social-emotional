@@ -4,6 +4,7 @@ import { recordLookAnswered, recordReflectAnswered, recordTeacherQuestion } from
 import { ChooseStep, DoneStep, FirstWordStep, NextStep, ReactionStep, ReflectStep } from '../s4/Steps.tsx'
 import { STEP_LABELS, countAnswered, loadS4State, saveS4State, type S4State, type S4Step } from '../s4/state.ts'
 import { PrimaryButton, S4Phone, Screen } from '../s4/ui.tsx'
+import { useStepHistory } from '../lib/useStepHistory.ts'
 
 function onlyKnown(answers: Record<string, string>, ids: string[]) {
   return Object.fromEntries(Object.entries(answers).filter(([id]) => ids.includes(id)))
@@ -21,6 +22,12 @@ export default function S4ParentPage() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
   }, [state.step])
+
+  // 브라우저 뒤로가기는 앞 단계로 돌아갑니다(앞으로가기로 단계를 건너뛰지는 않습니다).
+  useStepHistory(String(state.step), (target) => {
+    const to = Number(target)
+    if (Number.isInteger(to) && to >= 0 && to < state.step) go(to as S4Step)
+  })
 
   function patch(change: Partial<S4State>) {
     setState((current) => ({ ...current, ...change }))

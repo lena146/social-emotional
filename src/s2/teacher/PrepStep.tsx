@@ -53,11 +53,11 @@ export default function PrepStep({ tab, locked, summaryText, questions, onTab, o
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink">상담 준비</h1>
+        <h1 className="text-xl font-bold text-ink md:text-2xl">상담 준비</h1>
         <p className="mt-1 text-base text-muted">학부모가 아래 {ANSWERED_ITEMS.length}개 항목에 답했습니다.</p>
       </div>
 
-      <div className="grid grid-cols-[1fr_520px] items-start gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_440px] xl:grid-cols-[1fr_520px]">
         <section aria-label="학교와 가정에서 본 모습" className="space-y-3">
           <h2 className="text-lg font-bold">학교와 가정에서 본 모습</h2>
           {ANSWERED_ITEMS.map((entry) => (
@@ -73,7 +73,7 @@ export default function PrepStep({ tab, locked, summaryText, questions, onTab, o
           ))}
         </section>
 
-        <section aria-label="AI 제안" className="sticky top-24 rounded-[18px] bg-card p-5">
+        <section aria-label="AI 제안" className="rounded-[18px] bg-card p-4 max-lg:order-first md:p-5 lg:sticky lg:top-24">
           <div role="tablist" className="flex gap-1 rounded-full bg-soft p-1">
             {(
               [
@@ -87,7 +87,7 @@ export default function PrepStep({ tab, locked, summaryText, questions, onTab, o
                 type="button"
                 aria-selected={tab === id}
                 onClick={() => onTab(id)}
-                className={`flex-1 rounded-full px-4 py-2 text-base font-semibold ${
+                className={`flex-1 rounded-full px-3 py-2 text-sm font-semibold md:px-4 md:text-base ${
                   tab === id ? 'bg-card text-ink' : 'text-muted'
                 }`}
               >
@@ -96,7 +96,7 @@ export default function PrepStep({ tab, locked, summaryText, questions, onTab, o
             ))}
           </div>
 
-          <div className="mt-4 max-h-[calc(100vh-21rem)] overflow-y-auto pr-1">
+          <div className="mt-4 pr-1 lg:max-h-[calc(100vh-21rem)] lg:overflow-y-auto">
             {tab === 'summary' ? (
               <SummaryPanel summaryText={summaryText} focus={focus} onCheck={check} onEdit={onSummaryText} />
             ) : (

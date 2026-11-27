@@ -33,7 +33,7 @@ export default function SelectStep({ selected, asks, locked, onToggle, onAsk }: 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold text-ink">
+        <h1 className="text-xl font-bold text-ink md:text-2xl">
           {COUNSEL_INFO.title} · {STUDENT.name}
         </h1>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-sm font-semibold text-ink">
@@ -47,7 +47,7 @@ export default function SelectStep({ selected, asks, locked, onToggle, onAsk }: 
           : `상담에서 학부모와 함께 볼 리포트 문장을 ${SHARED_ITEM_RANGE.min}~${SHARED_ITEM_RANGE.max}개 고르세요.`}
       </p>
 
-      <div className="grid grid-cols-[1fr_440px] items-start gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px] xl:grid-cols-[1fr_440px]">
         <section className="space-y-3" aria-label="리포트 문장">
           {SECTION_ORDER.map((sectionId) => {
             const items = DRAFT.filter((sentence) => sentence.section === sectionId)
@@ -104,7 +104,7 @@ export default function SelectStep({ selected, asks, locked, onToggle, onAsk }: 
           })}
         </section>
 
-        <aside className="sticky top-24 space-y-4" aria-label="고른 자료">
+        <aside className="space-y-4 lg:sticky lg:top-24" aria-label="고른 자료">
           <div className="rounded-[18px] bg-card p-5">
             <FlowStrip highlightIds={highlightIds} />
           </div>
@@ -115,7 +115,7 @@ export default function SelectStep({ selected, asks, locked, onToggle, onAsk }: 
             {chosen.length === 0 ? (
               <p className="mt-3 text-base text-muted">왼쪽에서 문장을 고르면 여기에 모입니다.</p>
             ) : (
-              <ol className="mt-3 max-h-[calc(100vh-26rem)] space-y-4 overflow-y-auto pr-1">
+              <ol className="mt-3 space-y-4 pr-1 lg:max-h-[calc(100vh-26rem)] lg:overflow-y-auto">
                 {chosen.map((sentence, index) => {
                   const words = RECORDS.find((r) => sentence.evidenceIds.includes(r.id) && r.childWords)?.childWords
                   return (

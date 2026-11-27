@@ -7,6 +7,7 @@ import type { SharedReport } from '../lib/storage.ts'
 import { formatMonthDay } from '../lib/date.ts'
 import ParentReport from '../parent/ParentReport.tsx'
 import PhoneFrame from '../parent/PhoneFrame.tsx'
+import TaskEnd from '../lib/TaskEnd.tsx'
 
 // 새로고침해도 표지로 돌아가지 않도록 리포트를 연 상태를 기억합니다. (실험 초기화 때 함께 지워짐)
 const OPENED_KEY = 'sel-parent-opened'
@@ -36,7 +37,7 @@ export default function ParentPage() {
   return (
     <PhoneFrame>
           {opened ? (
-            <ParentReport report={report} />
+            <ParentReport report={report} end={<TaskEnd current="/new/parent" quiet />} />
           ) : (
             <div className="flex h-full flex-col justify-center px-6 py-8">
               <article className="rounded-[18px] bg-card px-6 py-8 text-center">

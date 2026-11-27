@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { ROLE } from './lib/role.ts'
 import FacilitatorPage from './pages/FacilitatorPage.tsx'
 import ParentPage from './pages/ParentPage.tsx'
@@ -9,8 +10,19 @@ import S3TeacherPage from './pages/S3TeacherPage.tsx'
 import S4ParentPage from './pages/S4ParentPage.tsx'
 import TeacherPage from './pages/TeacherPage.tsx'
 
+/** 다른 과업·허브로 넘어가면 화면을 맨 위에서 시작합니다. */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route path="/" element={ROLE === 'facilitator' ? <FacilitatorPage /> : <RoleHub role={ROLE} />} />
       <Route path="/facilitator" element={<FacilitatorPage />} />
@@ -21,5 +33,6 @@ export default function App() {
       <Route path="/new/s3/teacher" element={<S3TeacherPage />} />
       <Route path="/new/s4/parent" element={<S4ParentPage />} />
     </Routes>
+    </>
   )
 }

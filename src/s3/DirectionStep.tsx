@@ -40,7 +40,7 @@ export default function DirectionStep({ conditions, memo, onCondition, onMemo, f
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink">{STUDENT.name} 학생 지원 준비</h1>
+        <h1 className="text-xl font-bold text-ink md:text-2xl">{STUDENT.name} 학생 지원 준비</h1>
         <p className="mt-1 text-base text-muted">상담에서 정한 방향을 확인하고, 지도할 수 있는 여건을 골라 주세요.</p>
       </div>
 

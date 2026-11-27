@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { RECORDS, STUDENT } from '../data/mock.ts'
 import type { AreaId } from '../data/mock.ts'
 import {
@@ -21,7 +20,9 @@ import SortStep, { openFields } from '../s3/SortStep.tsx'
 import { loadS3State, saveS3State, type S3Item, type S3State, type S3Step } from '../s3/state.ts'
 import { SourcePreview } from '../teacher/SourceTags.tsx'
 import { SourceUiProvider } from '../teacher/sourceUi.tsx'
-import TeacherChrome from '../teacher/TeacherChrome.tsx'
+import TaskEnd from '../lib/TaskEnd.tsx'
+import { useStepHistory } from '../lib/useStepHistory.ts'
+import TeacherChrome, { ChromeFooter as Footer, ChromePrimary as Primary, ChromeSecondary as Secondary } from '../teacher/TeacherChrome.tsx'
 
 const S3_STEPS = [
   { id: 1, label: '지원 방향과 여건' },
@@ -61,6 +62,13 @@ export default function S3TeacherPage() {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [step, done])
+
+  // 브라우저 뒤로가기·앞으로가기를 단계 이동으로 받습니다. 확정 화면은 'done'.
+  useStepHistory(done ? 'done' : String(step), (view) => {
+    if (generating || view === 'done') return
+    const next = Number(view)
+    if (next === 1 || next === 2 || next === 3) goStep(next as S3Step)
+  })
 
   function patch(next: Partial<S3State>) {
     setState((current) => ({ ...current, ...next }))
@@ -144,32 +152,30 @@ export default function S3TeacherPage() {
   }
 
   const footer = done ? null : step === 1 ? (
-    <Footer>
-      <p className="text-base text-muted">
-        {draftReady && !upToDate
+    <Footer
+      note={
+        draftReady && !upToDate
           ? '여건이 바뀌었습니다. 고치지 않은 항목만 새 여건으로 다시 만듭니다.'
           : [conditions.time, conditions.people, conditions.place].some(Boolean)
             ? `지도 여건: ${[conditions.time, conditions.people, conditions.place].filter(Boolean).join(' · ')}`
-            : '지도 여건을 고르지 않아도 만들 수 있습니다.'}
-      </p>
+            : '지도 여건을 고르지 않아도 만들 수 있습니다.'
+      }
+    >
       <Primary onClick={makeList} disabled={generating}>
         {generating ? '준비 목록 만드는 중…' : upToDate ? '다음: 준비 목록' : draftReady ? '준비 목록 다시 만들기' : 'AI 준비 목록 만들기'}
       </Primary>
     </Footer>
   ) : step === 2 ? (
     <Footer>
-      <Secondary onClick={() => goStep(1)}>이전 (지원 방향과 여건)</Secondary>
+      <Secondary onClick={() => goStep(1)}>이전</Secondary>
       <Primary onClick={() => goStep(3)}>다음: 지원 나누기</Primary>
     </Footer>
   ) : (
-    <Footer>
-      <Secondary onClick={() => goStep(2)}>이전 (준비 목록 다듬기)</Secondary>
-      <div className="flex items-center gap-4">
-        {live.length === 0 ? <p className="text-base text-muted">남은 항목이 없습니다.</p> : null}
-        <Primary onClick={confirm} disabled={live.length === 0}>
-          준비 확정
-        </Primary>
-      </div>
+    <Footer note={live.length === 0 ? '남은 항목이 없습니다.' : undefined}>
+      <Secondary onClick={() => goStep(2)}>이전</Secondary>
+      <Primary onClick={confirm} disabled={live.length === 0}>
+        준비 확정
+      </Primary>
     </Footer>
   )
 
@@ -189,7 +195,7 @@ export default function S3TeacherPage() {
             준비 목록 만드는 중…
           </p>
         ) : done ? (
-          <DoneView items={live} onBack={() => patch({ done: false, step: 3 })} />
+          <DoneView items={live} />
         ) : step === 1 ? (
           <DirectionStep
             conditions={conditions}
@@ -226,14 +232,14 @@ export default function S3TeacherPage() {
   )
 }
 
-function DoneView({ items, onBack }: { items: S3Item[]; onBack: () => void }) {
+function DoneView({ items }: { items: S3Item[] }) {
   return (
-    <section className="rounded-[18px] bg-card p-8">
+    <section className="rounded-[18px] bg-card p-6 md:p-8">
       <h1 className="text-2xl font-bold text-ink">준비를 확정했습니다</h1>
       <p className="mt-1 text-base text-muted">
         {STUDENT.name} 학생 · {SUPPORT_DIRECTION.text}
       </p>
-      <div className="mt-6 grid grid-cols-3 gap-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
         {COLUMN_ORDER.map((column) => {
           const list = items.filter((item) => item.column === column)
           return (
@@ -250,46 +256,9 @@ function DoneView({ items, onBack }: { items: S3Item[]; onBack: () => void }) {
           )
         })}
       </div>
-      <div className="mt-8 flex gap-3">
-        <button type="button" onClick={onBack} className="rounded-full px-5 py-2.5 text-base font-semibold text-muted hover:bg-soft">
-          다시 고치기
-        </button>
-        <Link to="/" className="rounded-full bg-action px-6 py-2.5 text-base font-bold text-on-action">
-          처음으로
-        </Link>
+      <div className="mt-8">
+        <TaskEnd current="/new/s3/teacher" />
       </div>
     </section>
-  )
-}
-
-function Footer({ children }: { children: ReactNode }) {
-  return (
-    <footer
-      className="fixed bottom-0 z-40 flex items-center justify-between gap-4 border-t border-paper bg-card px-8 py-4"
-      style={{ width: 'min(1280px, 100%)', left: '50%', transform: 'translateX(-50%)' }}
-    >
-      {children}
-    </footer>
-  )
-}
-
-function Primary({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="rounded-full bg-action px-6 py-3 text-base font-bold text-on-action disabled:opacity-50"
-    >
-      {children}
-    </button>
-  )
-}
-
-function Secondary({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="rounded-full px-5 py-2.5 text-base font-semibold text-muted hover:bg-soft">
-      {children}
-    </button>
   )
 }

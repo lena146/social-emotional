@@ -76,7 +76,7 @@ export default function RecordSelectStep({
       </div>
 
       {unconfirmed > 0 ? (
-        <div className="flex items-center justify-between gap-3 rounded-[18px] bg-card px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-card px-5 py-3">
           <p className="text-base text-muted">
             AI 영역 제안을 확인하지 않은 기록 <strong className="text-ink">{unconfirmed}건</strong>
           </p>
@@ -127,7 +127,7 @@ function RecordRow({
   const [open, setOpen] = useState(false)
   const inputId = `pick-${record.id}`
   return (
-    <li className={`rounded-[18px] px-5 py-4 ${checked ? 'bg-card' : 'bg-soft'}`}>
+    <li className={`rounded-[18px] px-4 py-4 md:px-5 ${checked ? 'bg-card' : 'bg-soft'}`}>
       <div className="flex items-start gap-4">
         <input
           id={inputId}
@@ -137,7 +137,7 @@ function RecordRow({
           onChange={onToggle}
         />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
             <label htmlFor={inputId} className={`min-w-0 cursor-pointer ${checked ? '' : 'text-muted'}`}>
               <span className="text-base font-semibold">{record.activity}</span>
               <span className="ml-2 text-sm text-muted">

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AREAS, GUARDIANS, PERIOD, RECORDS, STUDENT, visibleSentences } from '../data/mock.ts'
 import type { AreaId, HomeActivity, RecordType } from '../data/mock.ts'
 import { saveS1TeacherLog } from '../lib/logS1Teacher.ts'
 import { composeSharedReport, initialHomeActivities, initialTeacherNote } from '../lib/report.ts'
 import { saveSharedReport } from '../lib/storage.ts'
+import TaskEnd from '../lib/TaskEnd.tsx'
+import { useStepHistory } from '../lib/useStepHistory.ts'
 import DraftStep from '../teacher/DraftStep.tsx'
 import EvidenceStep from '../teacher/EvidenceStep.tsx'
 import RecordSelectStep, { selectionSummary } from '../teacher/RecordSelectStep.tsx'
@@ -145,7 +146,15 @@ export default function TeacherPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [step])
+  }, [step, sharedDone])
+
+  // 브라우저 뒤로가기·앞으로가기를 단계 이동으로 받습니다. 공유를 마친 화면은 'done'.
+  useStepHistory(sharedDone ? 'done' : String(step), (view) => {
+    if (view === 'done') return
+    const next = Number(view)
+    if (next === 4) setSharedDone(false)
+    if (next === 1 || (draftReady && [2, 3, 4].includes(next))) setStep(next as TeacherStep)
+  })
 
   const summary = selectionSummary(selectedIds, areaById)
   const unconfirmedCount = selectedIds.filter((id) => !confirmedIds.includes(id)).length
@@ -265,7 +274,7 @@ export default function TeacherPage() {
             ? '받는 사람을 한 명 이상 골라 주세요.'
             : preview.sentences.length === 0
               ? '학부모에게 보일 문장이 없습니다.'
-              : '학부모에게는 오른쪽 화면만 보입니다. 확인하고 공유해 주세요.'
+              : '학부모에게는 미리보기 화면만 보입니다. 확인하고 공유해 주세요.'
         }
         onBack={() => setStep(3)}
         primary={{ label: '학부모에게 공유하기', onClick: shareReport, disabled: !canShare }}
@@ -321,27 +330,12 @@ export default function TeacherPage() {
             onFocusRecord={setFocusRecordId}
           />
         ) : sharedDone ? (
-          <section className="space-y-4 rounded-[18px] bg-card p-8">
+          <section className="space-y-4 rounded-[18px] bg-card p-6 md:p-8">
             <h1 className="text-2xl font-bold text-ink">공유했습니다</h1>
             <p className="text-base text-muted">
               {STUDENT.name} 학생의 {PERIOD.label} 리포트를 보호자 {guardianCount}명에게 보냈습니다.
             </p>
-            <div className="flex gap-3">
-              <Link
-                to="/new/parent"
-                target="_blank"
-                className="rounded-full bg-action px-5 py-2.5 text-base font-bold text-on-action"
-              >
-                학부모 화면 열어 보기
-              </Link>
-              <button
-                type="button"
-                onClick={() => setSharedDone(false)}
-                className="rounded-full px-5 py-2.5 text-base font-semibold text-muted hover:bg-soft"
-              >
-                다시 고치기
-              </button>
-            </div>
+            <TaskEnd current="/new/teacher" />
           </section>
         ) : (
           <ShareStep
@@ -373,12 +367,13 @@ function StepBar({
   primary: { label: string; onClick: () => void; disabled?: boolean }
 }) {
   return (
-    <div className="sticky top-20 z-30 -mt-6 mb-6 flex items-center justify-between gap-6 bg-paper px-1 pb-4 pt-6">
+    <div className="z-30 mb-6 flex items-center justify-between gap-6 bg-paper px-1 lg:sticky lg:top-20 lg:-mt-6 lg:pt-6 lg:pb-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-ink">{title}</h1>
+        <h1 className="text-xl font-bold text-ink md:text-2xl">{title}</h1>
         <p className="text-base text-muted">{hint}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      {/* 1023px 이하에서는 버튼을 화면 아래 고정 바로 옮깁니다. */}
+      <div className="flex shrink-0 items-center gap-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:justify-end max-lg:border-t max-lg:border-paper max-lg:bg-card max-lg:px-4 max-lg:py-3">
         {onBack ? (
           <button
             type="button"

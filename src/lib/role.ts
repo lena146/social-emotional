@@ -16,3 +16,12 @@ export const SCENARIOS = {
     { no: '#4', title: '생활 속 실천과 돌아보기', desc: '집에서 해 볼 일을 정해 첫마디를 쓰고, 해 본 뒤 돌아봅니다.', to: '/new/s4/parent', codes: 'FF17' },
   ],
 } as const
+
+/** 지금 과업 주소(to) 다음에 올 같은 역할의 과업. 마지막 과업이면 null. */
+export function nextScenario(to: string): { no: string; title: string; to: string } | null {
+  for (const list of [SCENARIOS.teacher, SCENARIOS.parent] as const) {
+    const index = list.findIndex((item) => item.to === to)
+    if (index >= 0) return list[index + 1] ?? null
+  }
+  return null
+}

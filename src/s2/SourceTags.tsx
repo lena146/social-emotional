@@ -191,7 +191,7 @@ function SourcePopup() {
       onMouseLeave={() => {
         if (!ui.preview?.pinned) ui.scheduleClose()
       }}
-      className="fixed z-50 w-[320px] rounded-[18px] border border-line bg-card p-4"
+      className="fixed z-50 w-[min(320px,calc(100vw-24px))] rounded-[18px] border border-line bg-card p-4"
       style={{ left: place.left, top: place.top, transform: place.transform }}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -223,7 +223,7 @@ function SourcePopup() {
 }
 
 function popupPlace(rect: DOMRect) {
-  const width = 320
+  const width = Math.min(320, window.innerWidth - 24)
   const left = Math.min(Math.max(12, rect.left), window.innerWidth - width - 12)
   if (rect.top > 260) return { left, top: rect.top - 8, transform: 'translateY(-100%)' }
   return { left, top: rect.bottom + 8, transform: 'none' }
