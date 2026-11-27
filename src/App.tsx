@@ -1,14 +1,25 @@
 import { Route, Routes } from 'react-router-dom'
+import { ROLE } from './lib/role.ts'
 import FacilitatorPage from './pages/FacilitatorPage.tsx'
 import ParentPage from './pages/ParentPage.tsx'
+import RoleHub from './pages/RoleHub.tsx'
+import S2ParentPage from './pages/S2ParentPage.tsx'
+import S2TeacherPage from './pages/S2TeacherPage.tsx'
+import S3TeacherPage from './pages/S3TeacherPage.tsx'
+import S4ParentPage from './pages/S4ParentPage.tsx'
 import TeacherPage from './pages/TeacherPage.tsx'
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<FacilitatorPage />} />
+      <Route path="/" element={ROLE === 'facilitator' ? <FacilitatorPage /> : <RoleHub role={ROLE} />} />
+      <Route path="/facilitator" element={<FacilitatorPage />} />
       <Route path="/new/teacher" element={<TeacherPage />} />
       <Route path="/new/parent" element={<ParentPage />} />
+      <Route path="/new/s2/teacher" element={<S2TeacherPage />} />
+      <Route path="/new/s2/parent" element={<S2ParentPage />} />
+      <Route path="/new/s3/teacher" element={<S3TeacherPage />} />
+      <Route path="/new/s4/parent" element={<S4ParentPage />} />
     </Routes>
   )
 }
