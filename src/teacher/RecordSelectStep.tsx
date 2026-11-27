@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
-import { AREAS, PERIOD, RECORDS, STUDENT, countByArea } from '../data/mock.ts'
-import type { AreaId, RecordType } from '../data/mock.ts'
-import AreaCountCards from './AreaCountCards.tsx'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { AREAS, RECORDS, countByArea } from '../data/mock.ts'
+import type { AreaId, RecordType, SelRecord } from '../data/mock.ts'
+import { formatRecordDate } from '../lib/date.ts'
 import { AREA_CLASS } from './areas.ts'
 
 const RECORD_TYPES: RecordType[] = ['활동 결과물', '관찰 메모', '개별 자료']
@@ -12,18 +13,12 @@ type Props = {
   confirmedIds: string[]
   typeFilter: 'all' | RecordType
   areaFilter: 'all' | AreaId
-  onlySelected: boolean
   onTypeFilter: (value: 'all' | RecordType) => void
   onAreaFilter: (value: 'all' | AreaId) => void
-  onOnlySelected: (value: boolean) => void
   onToggle: (id: string) => void
+  /** 영역을 고르면 교사가 확인한 것으로 봅니다(제안 그대로 골라도 확인). */
   onArea: (id: string, area: AreaId) => void
-  onConfirm: (id: string) => void
-}
-
-function formatDate(date: string, weekday: string) {
-  const [, month, day] = date.split('-')
-  return `${Number(month)}월 ${Number(day)}일 (${weekday})`
+  onConfirmAll: () => void
 }
 
 export default function RecordSelectStep({
@@ -32,214 +27,236 @@ export default function RecordSelectStep({
   confirmedIds,
   typeFilter,
   areaFilter,
-  onlySelected,
   onTypeFilter,
   onAreaFilter,
-  onOnlySelected,
   onToggle,
   onArea,
-  onConfirm,
+  onConfirmAll,
 }: Props) {
   const selected = new Set(selectedIds)
   const confirmed = new Set(confirmedIds)
-  const assigned = RECORDS.map((record) => ({ ...record, area: areaById[record.id] }))
+  const assigned = RECORDS.map((record) => ({ ...record, area: areaById[record.id] ?? record.area }))
   const totalCounts = countByArea(assigned)
-  const selectedCounts = countByArea(assigned.filter((record) => selected.has(record.id)))
+  const unconfirmed = assigned.filter((record) => selected.has(record.id) && !confirmed.has(record.id)).length
 
   const visible = assigned.filter((record) => {
     if (typeFilter !== 'all' && record.type !== typeFilter) return false
     if (areaFilter !== 'all' && record.area !== areaFilter) return false
-    if (onlySelected && !selected.has(record.id)) return false
     return true
   })
 
   return (
     <div className="space-y-6">
-      <p className="text-base text-muted">
-        학급 리포트 관리 › 학생별 월간 리포트 ›{' '}
-        <span className="rounded-full bg-step px-2.5 py-0.5 font-semibold text-step-ink">
-          {STUDENT.name} 학생 ({PERIOD.label} 기록)
-        </span>
-      </p>
-
-      <section className="space-y-5 rounded-[18px] bg-card p-6">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-ink">{STUDENT.name}</h1>
-            <span className="rounded-full bg-soft px-2.5 py-0.5 text-sm text-muted">{STUDENT.classLabel}</span>
-          </div>
-          <p className="mt-1 text-base text-muted">
-            {PERIOD.label} 사회정서학습 기록{' '}
-            <strong className="text-ink">
-              총 {RECORDS.length}건 중 {selectedIds.length}건 선택
-            </strong>
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="영역으로 보기">
+          <FilterButton active={areaFilter === 'all'} onClick={() => onAreaFilter('all')}>
+            전체 {RECORDS.length}
+          </FilterButton>
+          {AREAS.map((area) => (
+            <FilterButton key={area.id} active={areaFilter === area.id} onClick={() => onAreaFilter(area.id)}>
+              {area.label} {totalCounts[area.id]}
+            </FilterButton>
+          ))}
         </div>
-        <p className="rounded-[18px] bg-point px-4 py-3 text-base leading-8 text-point-ink">
-          학부모에게 전할 리포트에 넣을 기록을 선택해 주세요. 체크를 끄면 그 기록만 출처로 한
-          문장은 초안에 나오지 않습니다.
-        </p>
-        <AreaCountCards counts={selectedCounts} totals={totalCounts} columns={4} />
-      </section>
-
-      <section className="space-y-4 rounded-[18px] bg-card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="px-2 text-base font-semibold text-muted">종류</span>
-            <FilterChip active={typeFilter === 'all'} onClick={() => onTypeFilter('all')}>
-              전체 ({RECORDS.length})
-            </FilterChip>
+        <label className="flex items-center gap-2 text-base text-muted">
+          종류
+          <select
+            value={typeFilter}
+            onChange={(event) => onTypeFilter(event.target.value as 'all' | RecordType)}
+            className="rounded-full border border-line bg-card px-3 py-1.5 text-base text-ink"
+          >
+            <option value="all">전체</option>
             {RECORD_TYPES.map((type) => (
-              <FilterChip key={type} active={typeFilter === type} onClick={() => onTypeFilter(type)}>
-                {type} ({RECORDS.filter((record) => record.type === type).length})
-              </FilterChip>
+              <option key={type} value={type}>
+                {type}
+              </option>
             ))}
-          </div>
-          <label className="flex items-center gap-2 rounded-full bg-soft px-3 py-1.5 text-base">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-accent"
-              checked={onlySelected}
-              onChange={(event) => onOnlySelected(event.target.checked)}
-            />
-            선택 항목만 모아보기 ({selectedIds.length})
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 rounded-[18px] bg-soft p-2.5">
-          <span className="px-2 text-base font-semibold text-muted">영역</span>
+          </select>
+        </label>
+      </div>
+
+      {unconfirmed > 0 ? (
+        <div className="flex items-center justify-between gap-3 rounded-[18px] bg-card px-5 py-3">
+          <p className="text-base text-muted">
+            AI 영역 제안을 확인하지 않은 기록 <strong className="text-ink">{unconfirmed}건</strong>
+          </p>
           <button
             type="button"
-            onClick={() => onAreaFilter('all')}
-            className={`rounded-full px-3 py-1 text-base font-semibold ${
-              areaFilter === 'all' ? 'bg-accent text-on-accent' : 'text-muted'
-            }`}
+            onClick={onConfirmAll}
+            className="rounded-full px-4 py-1.5 text-base font-semibold text-step-ink hover:bg-step"
           >
-            전체 영역
+            제안대로 모두 확인
           </button>
-          {AREAS.map((area) => {
-            const tone = AREA_CLASS[area.id]
-            const active = areaFilter === area.id
-            return (
-              <button
-                key={area.id}
-                type="button"
-                onClick={() => onAreaFilter(area.id)}
-                className={`rounded-full px-3 py-1 text-base font-semibold ${tone.tag} ${
-                  active ? 'ring-2 ring-accent' : ''
-                }`}
-              >
-                {area.label} ({totalCounts[area.id]})
-              </button>
-            )
-          })}
         </div>
-      </section>
+      ) : null}
 
-      <div className="space-y-3">
-        {visible.map((record) => {
-          const checked = selected.has(record.id)
-          const area = AREAS.find((item) => item.id === record.area)!
-          const suggested = AREAS.find((item) => item.id === record.aiSuggestedArea)!
-          const isConfirmed = confirmed.has(record.id)
-          return (
-            <article
-              key={record.id}
-              className={`rounded-[18px] p-5 ${checked ? 'bg-card' : 'bg-soft'}`}
-            >
-              <div className="flex items-start gap-4">
-                <input
-                  type="checkbox"
-                  className="mt-1 h-5 w-5 accent-accent"
-                  checked={checked}
-                  aria-label={`${formatDate(record.date, record.weekday)} ${record.activity} 선택`}
-                  onChange={() => onToggle(record.id)}
-                />
-                <div className="min-w-0 flex-1 space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="nowrap-label text-base font-bold text-accent">
-                        {formatDate(record.date, record.weekday)}
-                      </span>
-                      <span className="h-1 w-1 rounded-full bg-outline-variant" />
-                      <span className="text-base font-semibold">{record.activity}</span>
-                      <span className="rounded-full bg-soft px-2.5 py-0.5 text-base font-medium text-muted">
-                        {record.type}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold text-muted">AI 제안</span>
-                      <AreaTag areaId={suggested.id} label={suggested.label} />
-                      <label className="sr-only" htmlFor={`area-${record.id}`}>
-                        {record.activity} 영역
-                      </label>
-                      <select
-                        id={`area-${record.id}`}
-                        value={record.area}
-                        onChange={(event) => onArea(record.id, event.target.value as AreaId)}
-                        className="rounded-full border border-line bg-card px-3 py-1 text-base"
-                      >
-                        {AREAS.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.label}
-                          </option>
-                        ))}
-                      </select>
-                      {isConfirmed ? (
-                        <span className="nowrap-label rounded-full bg-step px-2.5 py-1 text-base font-semibold text-step-ink">
-                          확인됨
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onConfirm(record.id)}
-                          className="nowrap-label rounded-full border border-line bg-card px-2.5 py-1 text-base font-semibold text-ink"
-                        >
-                          확인
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-base leading-8 text-muted">
-                    <span className="font-semibold text-ink">상황 </span>
-                    {record.context}
-                  </p>
-                  <p className="text-base leading-8">{record.content}</p>
-                  {record.childWords ? (
-                    <p className="rounded-[18px] bg-point px-4 py-3 text-base leading-8 text-point-ink">
-                      <span className="font-semibold">아이의 말 </span>“{record.childWords}”
-                    </p>
-                  ) : null}
-                  <p className="text-base text-muted">현재 영역 · {area.label}</p>
-                </div>
-              </div>
-            </article>
-          )
-        })}
+      <ul className="space-y-3">
+        {visible.map((record) => (
+          <RecordRow
+            key={record.id}
+            record={record}
+            checked={selected.has(record.id)}
+            isConfirmed={confirmed.has(record.id)}
+            onToggle={() => onToggle(record.id)}
+            onArea={(area) => onArea(record.id, area)}
+          />
+        ))}
         {visible.length === 0 ? (
-          <p className="rounded-[18px] bg-card px-5 py-8 text-center text-base text-muted">
+          <li className="rounded-[18px] bg-card px-5 py-8 text-center text-base text-muted">
             이 조건에 해당하는 기록이 없습니다.
-          </p>
+          </li>
         ) : null}
-      </div>
+      </ul>
     </div>
   )
 }
 
-function FilterChip({
-  active,
-  onClick,
-  children,
+function RecordRow({
+  record,
+  checked,
+  isConfirmed,
+  onToggle,
+  onArea,
 }: {
-  active: boolean
-  onClick: () => void
-  children: ReactNode
+  record: SelRecord
+  checked: boolean
+  isConfirmed: boolean
+  onToggle: () => void
+  onArea: (area: AreaId) => void
 }) {
+  const [open, setOpen] = useState(false)
+  const inputId = `pick-${record.id}`
+  return (
+    <li className={`rounded-[18px] px-5 py-4 ${checked ? 'bg-card' : 'bg-soft'}`}>
+      <div className="flex items-start gap-4">
+        <input
+          id={inputId}
+          type="checkbox"
+          className="mt-1.5 h-5 w-5 shrink-0 accent-accent"
+          checked={checked}
+          onChange={onToggle}
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-4">
+            <label htmlFor={inputId} className={`min-w-0 cursor-pointer ${checked ? '' : 'text-muted'}`}>
+              <span className="text-base font-semibold">{record.activity}</span>
+              <span className="ml-2 text-sm text-muted">
+                {formatRecordDate(record.date, record.weekday)} · {record.type}
+              </span>
+            </label>
+            <AreaPicker record={record} isConfirmed={isConfirmed} onArea={onArea} />
+          </div>
+          <p className={`mt-1 text-base leading-7 ${checked ? 'text-ink' : 'text-muted'} ${open ? '' : 'line-clamp-1'}`}>
+            {record.content}
+          </p>
+          {open ? (
+            <div className="mt-2 space-y-2 text-base leading-7">
+              <p className="text-muted">상황 · {record.context}</p>
+              {record.childWords ? <p className="text-point-ink">아이의 말 “{record.childWords}”</p> : null}
+            </div>
+          ) : null}
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className="mt-1 rounded-full text-sm font-semibold text-muted hover:text-ink"
+          >
+            {open ? '접기' : '자세히'}
+          </button>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+/** 영역 하나를 보여 주는 단추. 누르면 4개 영역 중 고르고, 고르는 순간 교사가 확인한 것이 됩니다. */
+function AreaPicker({
+  record,
+  isConfirmed,
+  onArea,
+}: {
+  record: SelRecord
+  isConfirmed: boolean
+  onArea: (area: AreaId) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const area = AREAS.find((item) => item.id === record.area)!
+
+  useEffect(() => {
+    if (!open) return
+    function onPointer(event: PointerEvent) {
+      if (event.target instanceof Node && boxRef.current?.contains(event.target)) return
+      setOpen(false)
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointer)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div ref={boxRef} className="relative shrink-0">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${record.activity} 영역: ${area.label}${isConfirmed ? '' : ', AI 제안 확인 전'}`}
+        onClick={() => setOpen((value) => !value)}
+        className={`nowrap-label inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold ${
+          isConfirmed ? AREA_CLASS[area.id].tag : 'border border-dashed border-muted bg-card text-ink'
+        }`}
+      >
+        {isConfirmed ? area.label : `AI 제안 · ${area.label}`}
+        <ChevronDown className="h-4 w-4" aria-hidden />
+      </button>
+      {open ? (
+        <ul
+          role="listbox"
+          aria-label="영역 고르기"
+          className="absolute right-0 top-full z-30 mt-2 w-56 rounded-[18px] border border-line bg-card p-2"
+        >
+          {AREAS.map((item) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={item.id === record.area}
+                onClick={() => {
+                  onArea(item.id)
+                  setOpen(false)
+                }}
+                className={`flex w-full items-center justify-between rounded-full px-3 py-1.5 text-left text-base hover:bg-soft ${
+                  item.id === record.area ? 'font-semibold text-ink' : 'text-muted'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <span className={`h-2 w-2 rounded-full ${AREA_CLASS[item.id].bar}`} />
+                  {item.label}
+                </span>
+                {item.id === record.aiSuggestedArea ? <span className="text-sm text-muted">AI 제안</span> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  )
+}
+
+function FilterButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={`nowrap-label rounded-full px-3.5 py-1.5 text-base font-semibold ${
-        active ? 'bg-accent text-on-accent' : 'text-muted hover:bg-soft'
+        active ? 'bg-step text-step-ink' : 'text-muted hover:bg-card'
       }`}
     >
       {children}
@@ -260,7 +277,7 @@ export function AreaTag({ areaId, label }: { areaId: AreaId; label: string }) {
 
 export function selectionSummary(selectedIds: string[], areaById: Record<string, AreaId>) {
   const selected = new Set(selectedIds)
-  const assigned = RECORDS.map((record) => ({ ...record, area: areaById[record.id] }))
+  const assigned = RECORDS.map((record) => ({ ...record, area: areaById[record.id] ?? record.area }))
   const counts = countByArea(assigned.filter((record) => selected.has(record.id)))
   return { total: selectedIds.length, counts }
 }

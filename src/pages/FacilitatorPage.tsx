@@ -1,87 +1,134 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DRAFT } from '../data/mock.ts'
+import { PARENT_LOG_ITEMS, loadParentLog } from '../lib/logParent.ts'
+import { S1_TEACHER_LOG_ITEMS, loadS1TeacherLog } from '../lib/logS1Teacher.ts'
+import { S2_LOG_ITEMS, loadS2Log } from '../lib/logS2.ts'
+import { S3_LOG_ITEMS, loadS3Log } from '../lib/logS3.ts'
+import { loadS4Log } from '../lib/logS4.ts'
 import { loadSourceCheck } from '../lib/sourceLog.ts'
 import { resetExperiment } from '../lib/storage.ts'
+import { SCENARIOS } from '../lib/role.ts'
+
+type Row = { label: string; value: string | number }
+type Section = { title: string; rows: Row[] }
+
+function yesNo(v: boolean) {
+  return v ? '예' : '아니요'
+}
+
+function collect(): Section[] {
+  const src = loadSourceCheck()
+  const s1t = loadS1TeacherLog()
+  const parent = loadParentLog()
+  const s2 = loadS2Log()
+  const s3 = loadS3Log()
+  const s4 = loadS4Log()
+  return [
+    {
+      title: '#1 교사 · FF01',
+      rows: [
+        { label: '출처 태그에 0.5초 이상 올린 횟수', value: src.hoverDwells },
+        { label: '출처 태그를 누른 횟수', value: src.tagClicks },
+        { label: '원문 대조하기를 누른 횟수', value: src.compareClicks },
+        { label: '출처를 확인한 문장', value: `${src.sentenceIds.length} / ${DRAFT.length}` },
+        ...(s1t ? S1_TEACHER_LOG_ITEMS.map((i) => ({ label: i.label, value: i.read(s1t) })) : [{ label: '공유 기록', value: '아직 공유 전' }]),
+      ],
+    },
+    {
+      title: '#1·#2 학부모 · FF01 · FF02 · FF10',
+      rows: PARENT_LOG_ITEMS.map((i) => ({ label: `${i.group} ${i.label}`, value: i.read(parent) })),
+    },
+    { title: '#2 상담 · FF09', rows: S2_LOG_ITEMS.map((i) => ({ label: i.label, value: i.read(s2) })) },
+    { title: '#3 교사 · FF20', rows: S3_LOG_ITEMS.map((i) => ({ label: i.label, value: i.read(s3) })) },
+    {
+      title: '#4 학부모 · FF17',
+      rows: [
+        { label: '살펴볼 질문을 연 횟수', value: s4.lookOpens },
+        { label: '질문 보기 전 첫마디를 고친 횟수', value: s4.firstWordEditsBeforeLook },
+        { label: '질문 본 뒤 첫마디를 고친 횟수', value: s4.firstWordEditsAfterLook },
+        { label: '살펴볼 질문에 답한 수', value: s4.lookAnswered },
+        { label: '돌아볼 질문에 답한 수', value: s4.reflectAnswered },
+        { label: '선생님께 질문을 남김', value: yesNo(s4.teacherQuestionSaved) },
+        { label: '남긴 질문을 초안에서 고침', value: yesNo(s4.teacherQuestionEdited) },
+      ],
+    },
+  ]
+}
 
 export default function FacilitatorPage() {
+  const [sections, setSections] = useState<Section[]>(collect)
   const [resetDone, setResetDone] = useState(false)
-  const [sourceLog, setSourceLog] = useState(loadSourceCheck)
 
-  function handleReset() {
-    resetExperiment()
-    setSourceLog(loadSourceCheck())
-    setResetDone(true)
-  }
+  useEffect(() => {
+    const refresh = () => setSections(collect())
+    window.addEventListener('focus', refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-8 py-16">
-      <p className="text-base font-medium tracking-wide text-accent">실험 진행</p>
-      <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-ink">
-        사회정서학습 리포트
-      </h1>
-      <p className="mt-4 max-w-xl text-lg leading-8 text-muted">
-        교사 화면과 학부모 화면으로 이동할 수 있습니다. 실험을 처음부터 다시 할 때는
-        저장된 내용을 지워 주세요.
+    <main className="mx-auto min-h-screen max-w-4xl px-6 py-14">
+      <p className="text-base font-medium tracking-wide text-accent">진행자용</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">실험 진행과 관찰 기록</h1>
+      <p className="mt-3 text-base leading-7 text-muted">
+        참여자 화면에는 보이지 않습니다. 기록은 이 브라우저에만 저장됩니다.
       </p>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        <Link
-          to="/new/teacher"
-          className="rounded-[18px] bg-card px-6 py-6 transition hover:bg-soft"
-        >
-          <span className="block text-sm font-medium text-muted">데스크톱</span>
-          <span className="mt-2 block text-xl font-semibold">교사용 화면</span>
-          <span className="mt-3 block text-base leading-7 text-muted">
-            한 학생의 한 달 기록을 정리해 학부모에게 전할 자료를 준비합니다.
-          </span>
-        </Link>
-        <Link
-          to="/new/parent"
-          className="rounded-[18px] bg-card px-6 py-6 transition hover:bg-soft"
-        >
-          <span className="block text-sm font-medium text-muted">모바일</span>
-          <span className="mt-2 block text-xl font-semibold">학부모용 화면</span>
-          <span className="mt-3 block text-base leading-7 text-muted">
-            전달받은 자료에서 자녀의 정서와 또래 관계를 확인합니다.
-          </span>
-        </Link>
-      </div>
-
-      <section className="mt-10 rounded-[18px] bg-card px-6 py-6">
-        <h2 className="text-xl font-semibold">출처 확인 기록</h2>
-        <dl className="mt-4 space-y-2 text-base leading-7">
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">태그에 마우스를 0.5초 이상 올린 횟수</dt>
-            <dd className="font-semibold">{sourceLog.hoverDwells}</dd>
+      <section className="mt-8 grid gap-4 sm:grid-cols-2">
+        {(['teacher', 'parent'] as const).map((role) => (
+          <div key={role} className="rounded-[18px] bg-card px-6 py-5">
+            <h2 className="text-lg font-semibold">{role === 'teacher' ? '교사 과업' : '학부모 과업'}</h2>
+            <ul className="mt-3 space-y-2 text-base">
+              {SCENARIOS[role].map((s) => (
+                <li key={s.to}>
+                  <Link to={s.to} className="text-accent underline">
+                    {s.no} {s.title}
+                  </Link>
+                  <span className="ml-2 text-sm text-muted">{s.codes}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">태그를 누른 횟수</dt>
-            <dd className="font-semibold">{sourceLog.tagClicks}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">원문 대조하기를 누른 횟수</dt>
-            <dd className="font-semibold">{sourceLog.compareClicks}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">확인한 문장</dt>
-            <dd className="font-semibold">
-              {sourceLog.sentenceIds.length} / {DRAFT.length}
-            </dd>
-          </div>
-        </dl>
+        ))}
       </section>
 
-      <div className="mt-10">
+      <div className="mt-8 grid gap-4">
+        {sections.map((sec) => (
+          <section key={sec.title} className="rounded-[18px] bg-card px-6 py-5">
+            <h2 className="text-lg font-semibold">{sec.title}</h2>
+            <dl className="mt-3 divide-y divide-line text-base">
+              {sec.rows.map((r) => (
+                <div key={r.label} className="flex justify-between gap-6 py-2">
+                  <dt className="text-muted">{r.label}</dt>
+                  <dd className="shrink-0 font-semibold">{r.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center gap-4">
         <button
           type="button"
-          onClick={handleReset}
+          onClick={() => {
+            resetExperiment()
+            setSections(collect())
+            setResetDone(true)
+          }}
           className="rounded-full bg-action px-5 py-3 text-base font-medium text-on-action"
         >
           실험 초기화
         </button>
+        <button type="button" onClick={() => setSections(collect())} className="text-base text-muted underline">
+          기록 새로 읽기
+        </button>
         {resetDone ? (
-          <p className="mt-4 text-base text-muted" role="status">
+          <p className="w-full text-base text-muted" role="status">
             이 브라우저에 저장된 실험 내용을 지웠습니다.
           </p>
         ) : null}

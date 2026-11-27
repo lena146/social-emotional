@@ -301,3 +301,19 @@ export function resolveSharedItem(item: SharedItem) {
 export function parentInputFor(itemId: string): ParentInput | undefined {
   return PARENT_INPUTS.find((p) => p.itemId === itemId);
 }
+
+// ---------- 8. 상담 기록과 출처 기록의 연결 (2026-11-28 추가, 문장은 위와 같음) ----------
+// 학부모가 상담 기록에서 "기록 보기"를 눌렀을 때 열리는 관찰 기록과,
+// 그 주제에서 학부모 자신이 전한 내용(SharedItem.id)을 잇습니다.
+
+export const COUNSEL_TOPIC_LINKS: Record<string, { recordIds: string[]; itemId: string }> = {
+  t1: { recordIds: ['r02', 'r08'], itemId: 'i1' },
+  t2: { recordIds: ['r04', 'r09'], itemId: 'i2' },
+  t3: { recordIds: ['r10'], itemId: 'i4' },
+};
+
+/** COUNSEL_RECORD.schoolActions / homeActions의 같은 순서 항목에 연결된 관찰 기록 */
+export const COUNSEL_ACTION_LINKS = {
+  schoolActions: [['r02', 'r08'], ['r04', 'r09']],
+  homeActions: [['r03', 'r04'], ['r10']],
+};

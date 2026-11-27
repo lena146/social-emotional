@@ -8,13 +8,29 @@ import { formatMonthDay } from '../lib/date.ts'
 import ParentReport from '../parent/ParentReport.tsx'
 import PhoneHost from '../parent/PhoneHost.tsx'
 
+// 새로고침해도 표지로 돌아가지 않도록 리포트를 연 상태를 기억합니다. (실험 초기화 때 함께 지워짐)
+const OPENED_KEY = 'sel-parent-opened'
+
+function loadOpened() {
+  try {
+    return localStorage.getItem(OPENED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export default function ParentPage() {
   const [report, setReport] = useState<SharedReport>(() => readParentReport())
-  const [opened, setOpened] = useState(false)
+  const [opened, setOpened] = useState(loadOpened)
 
   function openReport() {
     setReport(readParentReport())
     setOpened(true)
+    try {
+      localStorage.setItem(OPENED_KEY, '1')
+    } catch {
+      // 저장이 막혀도 리포트는 열립니다.
+    }
   }
 
   return (
@@ -44,7 +60,7 @@ export default function ParentPage() {
                 </button>
               </article>
               <Link to="/" className="mt-8 text-center text-base font-medium text-accent underline">
-                진행 화면으로 돌아가기
+                처음으로
               </Link>
             </div>
           )}

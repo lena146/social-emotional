@@ -48,29 +48,7 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
             </div>
           </div>
 
-          <nav aria-label="진행 단계" className="flex items-center gap-2">
-            {steps.map((item, index) => {
-              const active = item.id === step
-              const open = item.id === 1 || draftReady
-              return (
-                <span key={item.id} className="flex items-center gap-2">
-                  {index > 0 ? <span className="text-sm text-muted">→</span> : null}
-                  <button
-                    type="button"
-                    disabled={!open}
-                    onClick={() => {
-                      if (open) onStep(item.id as TeacherStep)
-                    }}
-                    className={`nowrap-label rounded-full px-3 py-1 text-sm font-semibold ${
-                      active ? 'bg-step text-step-ink' : 'bg-soft text-muted'
-                    } ${open ? '' : 'cursor-default'}`}
-                  >
-                    {item.id}. {item.label}
-                  </button>
-                </span>
-              )
-            })}
-          </nav>
+
 
           <div className="shrink-0 text-right">
             <p className="text-sm font-bold leading-tight">{STUDENT.classLabel}</p>

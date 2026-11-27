@@ -18,8 +18,47 @@ export function fallbackReport(): SharedReport {
   }
 }
 
+const AREA_IDS = new Set<string>(['mind', 'self', 'relation', 'community'])
+
+function isText(value: unknown): value is string {
+  return typeof value === 'string'
+}
+
+/** 저장된 리포트에서 모양이 깨진 항목을 걸러 냅니다. 남는 기록이 없으면 기본 리포트를 씁니다. */
+function sanitize(report: SharedReport): SharedReport | null {
+  const records = report.records.filter(
+    (record) =>
+      record &&
+      isText(record.id) &&
+      isText(record.date) &&
+      isText(record.weekday) &&
+      isText(record.activity) &&
+      isText(record.content) &&
+      AREA_IDS.has(record.area),
+  )
+  if (records.length === 0) return null
+  const sentences = report.sentences.filter(
+    (sentence) =>
+      sentence &&
+      isText(sentence.id) &&
+      isText(sentence.text) &&
+      isText(sentence.section) &&
+      Array.isArray(sentence.evidenceIds),
+  )
+  const homeActivities = report.homeActivities.filter(
+    (item) => item && isText(item.id) && isText(item.title) && isText(item.how) && isText(item.why),
+  )
+  return { records, sentences, homeActivities, teacherNote: report.teacherNote }
+}
+
 export function readParentReport(): SharedReport {
-  return loadSharedReport() ?? fallbackReport()
+  let stored: SharedReport | null = null
+  try {
+    stored = loadSharedReport()
+  } catch {
+    stored = null
+  }
+  return (stored && sanitize(stored)) ?? fallbackReport()
 }
 
 export function composeSharedReport(input: {
