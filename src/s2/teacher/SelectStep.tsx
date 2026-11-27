@@ -72,7 +72,7 @@ export default function SelectStep({ selected, asks, locked, onToggle, onAsk }: 
                     aria-hidden
                   />
                 </button>
-                <div className={`reveal ${open ? 'open' : ''}`}>
+                <div className={`reveal ${open ? 'open' : ''}`} inert={!open}>
                   <div className="reveal-inner">
                     <ul className="space-y-1 px-3 pb-3">
                       {items.map((sentence) => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { PERIOD, STUDENT } from '../data/mock.ts'
 
 export const TEACHER_STEPS = [
@@ -26,7 +27,7 @@ type Props = {
 export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHER_STEPS, children, footer }: Props) {
   return (
     <div className="min-h-screen bg-paper">
-      <div className="mx-auto min-h-screen w-[1280px] bg-paper text-ink">
+      <div className="mx-auto min-h-screen w-[1280px] max-w-full bg-paper text-ink">
         <header className="sticky top-0 z-40 flex h-20 items-center justify-between gap-4 border-b border-paper bg-card px-6">
           <div className="flex min-w-0 items-center gap-4">
             <div className="flex items-center gap-3">
@@ -47,8 +48,6 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
               {PERIOD.label} · {STUDENT.classLabel}
             </div>
           </div>
-
-
 
           <div className="shrink-0 text-right">
             <p className="text-sm font-bold leading-tight">{STUDENT.classLabel}</p>
@@ -83,6 +82,9 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
                 )
               })}
             </nav>
+            <Link to="/" className="mt-auto px-4 pt-6 text-sm font-semibold text-muted hover:text-ink">
+              처음으로
+            </Link>
           </aside>
           <main className="min-w-0 flex-1">{children}</main>
         </div>

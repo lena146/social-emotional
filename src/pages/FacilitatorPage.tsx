@@ -116,6 +116,7 @@ export default function FacilitatorPage() {
         <button
           type="button"
           onClick={() => {
+            if (!window.confirm('관찰 기록과 참여자 입력을 모두 지울까요?')) return
             resetExperiment()
             setSections(collect())
             setResetDone(true)

@@ -99,7 +99,7 @@ export default function RecordScreen({ answers, confirm, differText, onConfirm, 
                     aria-hidden
                   />
                 </button>
-                <div className={`reveal ${isOpen ? 'open' : ''}`}>
+                <div className={`reveal ${isOpen ? 'open' : ''}`} inert={!isOpen}>
                   <div className="reveal-inner">
                     <div className="space-y-3 px-4 pb-4">
                       <p className="text-base leading-7">{topic.discussed}</p>

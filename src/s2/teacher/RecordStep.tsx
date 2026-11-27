@@ -101,7 +101,7 @@ function MemoView({ questions, memo, links, onMemo, onLinks }: Props) {
             </span>
             <ChevronDown className={`h-5 w-5 text-muted transition-transform ${memoOpen ? 'rotate-180' : ''}`} aria-hidden />
           </button>
-          <div className={`reveal ${memoOpen ? 'open' : ''}`}>
+          <div className={`reveal ${memoOpen ? 'open' : ''}`} inert={!memoOpen}>
             <div className="reveal-inner">
               <ul className="mt-3 space-y-2">
                 {COUNSEL_MEMO_FOR_TEACHER.map((line) => (
@@ -161,8 +161,10 @@ function ActionCard({
   Icon,
   rows,
   onChange,
+  placeholder,
 }: {
   title: string
+  placeholder: string
   Icon: LucideIcon
   rows: string[]
   onChange: (rows: string[]) => void
@@ -180,6 +182,7 @@ function ActionCard({
               type="text"
               value={row}
               maxLength={200}
+              placeholder={index === 0 ? placeholder : undefined}
               aria-label={`${title} ${index + 1}`}
               onChange={(event) => onChange(rows.map((r, i) => (i === index ? event.target.value : r)))}
               className="min-w-0 flex-1 rounded-[12px] border border-line bg-card px-3 py-2 text-base"
@@ -216,8 +219,8 @@ function ShareView({ questions, memo, links, schoolActions, homeActions, nextChe
     <>
       <p className="text-base text-muted">상담에서 함께 정한 일을 적어 주세요.</p>
       <div className="grid grid-cols-2 gap-5">
-        <ActionCard title="학교에서 해 볼 일" Icon={School} rows={schoolActions} onChange={onSchool} />
-        <ActionCard title="가정에서 해 볼 일" Icon={House} rows={homeActions} onChange={onHome} />
+        <ActionCard title="학교에서 해 볼 일" placeholder="예: 쉬는 시간 시작할 때 함께 놀 친구 정해 주기" Icon={School} rows={schoolActions} onChange={onSchool} />
+        <ActionCard title="가정에서 해 볼 일" placeholder="예: 잠들기 전 5분 이야기 끝까지 듣기" Icon={House} rows={homeActions} onChange={onHome} />
       </div>
       <section className="rounded-[18px] bg-card p-5">
         <h2 className="text-lg font-bold">다시 이야기할 시점</h2>

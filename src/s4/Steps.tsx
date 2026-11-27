@@ -290,7 +290,7 @@ export function DoneStep({ state, card }: { state: S4State; card: PracticeCard |
       ) : null}
       <div className="mt-auto flex justify-center pt-10">
         <Link to="/" className={`text-base font-medium text-accent underline ${FOCUS}`}>
-          진행 화면으로 돌아가기
+          처음으로
         </Link>
       </div>
     </div>

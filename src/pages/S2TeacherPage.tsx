@@ -122,13 +122,14 @@ export default function S2TeacherPage() {
       </Footer>
     )
   } else {
+    const hasAction = [...state.schoolActions, ...state.homeActions].some((row) => row.trim())
     footer = (
-      <Footer note="공유하면 학부모가 기록과 연결된 출처를 함께 봅니다.">
+      <Footer note={hasAction ? '공유하면 학부모가 기록과 연결된 출처를 함께 봅니다.' : '정한 일을 한 줄 이상 적어 주세요.'}>
         <Secondary onClick={() => patch({ recordTab: 'memo' })}>이전</Secondary>
         <Primary
-          disabled={memoCount === 0}
+          disabled={memoCount === 0 || !hasAction}
           onClick={() => {
-            if (state.shared) return
+            if (state.shared || !hasAction) return
             logS2.memoCount(memoCount)
             patch({
               shared: true,
@@ -209,7 +210,7 @@ function Footer({ note, children }: { note: string; children: ReactNode }) {
   return (
     <footer
       className="fixed bottom-0 z-40 flex items-center justify-between gap-4 border-t border-paper bg-card px-8 py-4"
-      style={{ width: 1280, left: '50%', transform: 'translateX(-50%)' }}
+      style={{ width: 'min(1280px, 100%)', left: '50%', transform: 'translateX(-50%)' }}
     >
       <p className="text-base text-muted" role="status">
         {note}

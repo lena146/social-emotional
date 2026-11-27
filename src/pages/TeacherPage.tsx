@@ -250,7 +250,7 @@ export default function TeacherPage() {
       return (
         <StepBar
           title={`${who} 출처 확인·수정`}
-          hint="문장을 누르면 오른쪽에 출처 기록이 열립니다. 기록과 맞게 표현을 고쳐 주세요."
+          hint="문장을 눌러 출처 기록과 비교하고, 기록과 맞게 고쳐 주세요."
           onBack={() => setStep(2)}
           primary={{ label: '공유 준비', onClick: () => setStep(4) }}
         />

@@ -157,7 +157,7 @@ function ItemCard({
                 가정에서 본 모습
                 <ChevronDown className={`h-4 w-4 transition-transform ${shown ? 'rotate-180' : ''}`} aria-hidden />
               </button>
-              <div className={`reveal ${shown ? 'open' : ''}`}>
+              <div className={`reveal ${shown ? 'open' : ''}`} inert={!shown}>
                 <div className="reveal-inner">
                   <div className="pt-2">
                     <Speech text={input.homeNote} quote={false} />

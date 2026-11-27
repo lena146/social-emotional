@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CalendarDays, FileText, Send } from 'lucide-react'
 import { COUNSEL_INFO, HOME_VIEW_LABELS } from '../data/mockS2.ts'
 import { logS2 } from '../lib/logS2.ts'
-import PhoneHost from '../parent/PhoneHost.tsx'
+import PhoneFrame from '../parent/PhoneFrame.tsx'
 import ItemsScreen from '../s2/parent/ItemsScreen.tsx'
 import RecordScreen from '../s2/parent/RecordScreen.tsx'
 import StageDots from '../s2/parent/StageDots.tsx'
@@ -46,7 +46,7 @@ export default function S2ParentPage() {
           </button>
         </article>
         <Link to="/" className="mt-8 text-center text-base font-medium text-accent underline">
-          진행 화면으로 돌아가기
+          처음으로
         </Link>
       </Centered>
     )
@@ -119,7 +119,7 @@ export default function S2ParentPage() {
         <article className="rounded-[18px] bg-card px-6 py-8 text-center">
           <h1 className="text-xl font-bold">전달되었습니다</h1>
           <p className="mt-2 text-base text-muted">
-            {state.confirm === 'differ' ? '선생님이 적어 주신 내용을 보고 기록을 보완합니다.' : '상담 기록은 언제든 다시 볼 수 있습니다.'}
+            {state.confirm === 'differ' ? '적어 주신 내용을 선생님이 보고 기록을 보완합니다.' : '상담 기록은 언제든 다시 볼 수 있습니다.'}
           </p>
           <button
             type="button"
@@ -130,18 +130,14 @@ export default function S2ParentPage() {
           </button>
         </article>
         <Link to="/" className="mt-8 text-center text-base font-medium text-accent underline">
-          진행 화면으로 돌아가기
+          처음으로
         </Link>
       </Centered>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-start justify-center bg-paper px-6 py-10">
-      <div className="w-[430px] rounded-[28px] border border-line bg-paper p-2.5">
-        <PhoneHost className="h-[844px] w-[390px] overflow-hidden rounded-[18px] bg-paper">{screen}</PhoneHost>
-      </div>
-    </div>
+    <PhoneFrame>{screen}</PhoneFrame>
   )
 }
 

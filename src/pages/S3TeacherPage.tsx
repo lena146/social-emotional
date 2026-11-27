@@ -148,7 +148,9 @@ export default function S3TeacherPage() {
       <p className="text-base text-muted">
         {draftReady && !upToDate
           ? '여건이 바뀌었습니다. 고치지 않은 항목만 새 여건으로 다시 만듭니다.'
-          : `지도 여건: ${[conditions.time, conditions.people, conditions.place].map((value) => value ?? '정하지 않음').join(' · ')}`}
+          : [conditions.time, conditions.people, conditions.place].some(Boolean)
+            ? `지도 여건: ${[conditions.time, conditions.people, conditions.place].filter(Boolean).join(' · ')}`
+            : '지도 여건을 고르지 않아도 만들 수 있습니다.'}
       </p>
       <Primary onClick={makeList} disabled={generating}>
         {generating ? '준비 목록 만드는 중…' : upToDate ? '다음: 준비 목록' : draftReady ? '준비 목록 다시 만들기' : 'AI 준비 목록 만들기'}
@@ -264,7 +266,7 @@ function Footer({ children }: { children: ReactNode }) {
   return (
     <footer
       className="fixed bottom-0 z-40 flex items-center justify-between gap-4 border-t border-paper bg-card px-8 py-4"
-      style={{ width: 1280, left: '50%', transform: 'translateX(-50%)' }}
+      style={{ width: 'min(1280px, 100%)', left: '50%', transform: 'translateX(-50%)' }}
     >
       {children}
     </footer>

@@ -1,18 +1,12 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
-import PhoneHost from '../parent/PhoneHost.tsx'
+import PhoneFrame from '../parent/PhoneFrame.tsx'
 
 export const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-/** 데스크톱에서 390px 폰 테두리 안에 보여 줍니다 (ParentPage와 같은 틀). */
+/** 학부모 공용 폰 틀(데스크톱은 테두리, 휴대폰은 전체 화면). */
 export function S4Phone({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex min-h-screen items-start justify-center bg-paper px-6 py-10">
-      <div className="w-[430px] rounded-[28px] border border-line bg-paper p-2.5">
-        <PhoneHost className="h-[844px] w-[390px] overflow-hidden rounded-[18px] bg-paper">{children}</PhoneHost>
-      </div>
-    </div>
-  )
+  return <PhoneFrame>{children}</PhoneFrame>
 }
 
 type ScreenProps = {

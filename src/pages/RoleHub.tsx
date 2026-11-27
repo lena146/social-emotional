@@ -43,10 +43,11 @@ export default function RoleHub({ role }: { role: 'teacher' | 'parent' }) {
         <button
           type="button"
           onClick={() => {
+            if (!window.confirm('이 브라우저에 저장된 입력과 진행자 기록을 모두 지울까요?')) return
             resetExperiment()
             setResetDone(true)
           }}
-          className="rounded-full bg-action px-5 py-3 font-medium text-on-action"
+          className="rounded-full border border-line bg-card px-5 py-3 font-medium text-ink hover:bg-soft"
         >
           처음부터 다시 하기
         </button>
