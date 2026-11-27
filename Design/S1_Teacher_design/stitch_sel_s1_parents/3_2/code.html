@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;background-color:#f1ebff;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-fixed": "#fcd7ff", "primary-fixed-dim": "#eab4f2", "surface-dim": "#dcd6f7", "on-secondary-fixed-variant": "#3b3a99", "surface-container-low": "#f7f1ff", "on-background": "#1b1830", "tertiary": "#0f0d1b", "on-secondary-container": "#2d2b8b", "on-error": "#ffffff", "on-tertiary-container": "#8e889b", "on-primary": "#ffffff", "on-tertiary-fixed-variant": "#484455", "surface-container": "#f1ebff", "on-primary-fixed-variant": "#61366b", "surface-container-highest": "#e5deff", "surface-container-high": "#ebe5ff", "outline-variant": "#d0c3ce", "secondary-fixed": "#e2dfff", "on-surface": "#1b1830", "secondary": "#5353b3", "inverse-on-surface": "#f4eeff", "inverse-primary": "#eab4f2", "on-tertiary-fixed": "#1c1a28", "on-primary-container": "#ab7ab4", "tertiary-fixed-dim": "#cac3d8", "primary-container": "#3a1245", "on-primary-fixed": "#30083c", "surface-container-lowest": "#ffffff", "surface-variant": "#e5deff", "outline": "#7e747e", "secondary-fixed-dim": "#c2c1ff", "secondary-container": "#9999fe", "surface": "#fcf8ff", "background": "#fcf8ff", "inverse-surface": "#312d47", "tertiary-container": "#252231", "error-container": "#ffdad6", "primary": "#1f002a", "on-error-container": "#93000a", "on-surface-variant": "#4d444d", "on-secondary": "#ffffff", "surface-bright": "#fcf8ff", "on-secondary-fixed": "#0b006b", "error": "#ba1a1a", "on-tertiary": "#ffffff", "tertiary-fixed": "#e6dff4", "surface-tint": "#7a4e84" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "gutter": "1.5rem", "margin-mobile": "1rem", "margin": "2rem", "gutter-mobile": "1rem", "space-xl": "2rem", "space-lg": "1.5rem", "space-sm": "0.75rem", "space-md": "1rem", "space-xs": "0.5rem" }, fontFamily: { "headline-sm": ["Noto Sans"], "headline-lg": ["Noto Sans"], "body-md": ["Noto Sans"], "headline-md": ["Noto Sans"], "label-lg": ["Noto Sans"], "body-strong": ["Noto Sans"], "label-md": ["Noto Sans"], "headline-lg-mobile": ["Noto Sans"], "body-lg": ["Noto Sans"] }, fontSize: { "headline-sm": ["20px", { "lineHeight": "30px", "fontWeight": "600" }], "headline-lg": ["32px", { "lineHeight": "44px", "fontWeight": "700" }], "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "34px", "fontWeight": "700" }], "label-lg": ["16px", { "lineHeight": "24px", "fontWeight": "500" }], "body-strong": ["16px", { "lineHeight": "26px", "fontWeight": "600" }], "label-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }], "headline-lg-mobile": ["26px", { "lineHeight": "36px", "fontWeight": "700" }], "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface-container font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface-container/80 backdrop-blur-xl pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between gap-space-xs"><div class="flex items-center gap-space-xs min-w-0"><button aria-label="뒤로 가기" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors text-on-surface" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface truncate">3월 리포트</h1></div><div class="flex items-center gap-space-xs"><button class="min-h-[44px] px-space-md py-space-xs rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors whitespace-nowrap" type="button">자료 읽는 법</button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface-container"><div class="flex flex-col w-full pb-10">
+<div class="px-margin-mobile pt-space-md flex flex-col gap-space-md">
+<!-- 상단 학생 및 교사 메타 정보 -->
+<div class="flex items-center justify-between gap-space-xs">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md">
+          2학년 1반 김서준
+        </span>
+<span class="inline-flex items-center px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md">
+          담임교사 이은지
+        </span>
+</div>
+<button class="inline-flex items-center px-space-md py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-md text-label-md shrink-0" onclick="document.getElementById('guide-dialog').classList.toggle('hidden')" type="button">
+        자료 읽는 법
+      </button>
+</div>
+<!-- 읽는 법 가이드 팝업 상자 (기본 숨김, 토글 가능) -->
+<div class="hidden rounded-[18px] bg-surface-container-lowest p-space-md flex flex-col gap-space-xs" id="guide-dialog">
+<div class="flex items-center justify-between">
+<span class="font-body-strong text-body-strong text-on-surface">자료를 읽으실 때 참고해 주세요</span>
+<button class="w-8 h-8 flex items-center justify-center rounded-full bg-surface-container text-on-surface-variant" onclick="document.getElementById('guide-dialog').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+        본 기록은 점수나 등급으로 아이를 판단하지 않습니다. 교실이라는 작은 사회 안에서 아이가 표현한 고유한 생각, 말, 관계 맺기의 과정을 정갈하게 담은 관찰 기록입니다.
+      </p>
+</div>
+<!-- 1. 한 달 요약과 담임교사의 설명 카드 -->
+<div class="rounded-[18px] bg-surface-container-lowest p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-lg text-label-lg text-secondary">3월의 관찰 소회</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">한 달 요약과 담임교사의 설명</h2>
+</div>
+<div class="rounded-[14px] bg-surface-container-low p-space-md">
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+          새 학기 3월 낯선 환경에서도 차분하게 자신만의 속도로 적응하며, 친구들의 말에 먼저 귀 기울여 주는 따뜻한 모습을 보여주었습니다. 갈등이나 아쉬운 순간에도 감정을 앞세우기보다 자신의 생각을 차분하게 전하려 노력했습니다. 서준이가 교실에 불어넣어 준 잔잔한 온기와 배려가 돋보인 한 달이었습니다.
+        </p>
+</div>
+<div class="flex justify-end pt-space-xs">
+<span class="font-body-strong text-body-strong text-on-surface-variant">2학년 1반 교실에서, 담임교사 이은지</span>
+</div>
+</div>
+<!-- 2. 기록 건수 막대 그래프 카드 -->
+<div class="rounded-[18px] bg-surface-container-lowest p-space-lg flex flex-col gap-space-md">
+<div class="flex items-baseline justify-between">
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">관찰 기록 현황</h2>
+<span class="font-body-md text-body-md text-on-surface-variant">3월 한 달간 교실에서 마주한 순간들</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-body-md text-body-md text-on-surface-variant">총 기록</span>
+<span class="font-headline-sm text-headline-sm text-primary-container">18건</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-md pt-space-xs">
+<!-- 마음 건강 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface">마음 건강</span>
+<span class="font-body-strong text-body-strong text-on-surface">4건</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+<div class="h-full rounded-full bg-[#8C8CF0]" style="width: 22.2%;"></div>
+</div>
+</div>
+<!-- 자기 인식 및 조절 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface">자기 인식 및 조절</span>
+<span class="font-body-strong text-body-strong text-on-surface">5건</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+<div class="h-full rounded-full bg-[#C8B6FA]" style="width: 27.7%;"></div>
+</div>
+</div>
+<!-- 타인과 긍정적 관계 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface">타인과 긍정적 관계</span>
+<span class="font-body-strong text-body-strong text-on-surface">6건</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+<div class="h-full rounded-full bg-[#C4F23A]" style="width: 33.3%;"></div>
+</div>
+</div>
+<!-- 건강한 공동체 -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="font-label-md text-label-md text-on-surface">건강한 공동체</span>
+<span class="font-body-strong text-body-strong text-on-surface">3건</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+<div class="h-full rounded-full bg-[#7AD7E0]" style="width: 16.6%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. 영역별 카드 4개 -->
+<div class="flex flex-col gap-space-md">
+<!-- 카드 1 [마음 건강] -->
+<div class="rounded-[18px] bg-surface-container-lowest p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center px-space-md py-1 rounded-full bg-[#E6E6FC] text-[#3B3BB3] font-label-md text-label-md">
+            마음 건강
+          </span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">낯선 환경 속 차분한 안정감</h3>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed pt-1">
+            새 학년 첫 주 낯선 교실 규칙을 천천히 익히며 긴장하지 않고 편안한 호흡으로 일과에 참여함.
+          </p>
+</div>
+<div class="pt-space-xs">
+<button class="w-full py-3 px-space-md rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5" type="button">
+<span>근거 기록 보기</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- 카드 2 [자기 인식 및 조절] -->
+<div class="rounded-[18px] bg-surface-container-lowest p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center px-space-md py-1 rounded-full bg-[#EFE8FD] text-[#4B2E91] font-label-md text-label-md">
+            자기 인식 및 조절
+          </span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">아쉬운 감정을 말로 전하기</h3>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+            블록 놀이 중 친구와 규칙이 맞지 않았을 때 화를 내지 않고 "내 생각은 이랬어"라며 정돈된 언어로 대화함.
+          </p>
+<!-- 포인트 인용 상자 -->
+<div class="rounded-[14px] bg-[#EFE8FD] p-space-md my-space-xs">
+<span class="font-label-md text-label-md text-secondary block pb-1">아이의 표현</span>
+<p class="font-body-strong text-body-strong text-[#3A1245] leading-relaxed">
+              "나는 이 방법이 더 좋다고 생각해서 조금 아쉬웠어"
+            </p>
+</div>
+</div>
+<div class="pt-space-xs">
+<button class="w-full py-3 px-space-md rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5" type="button">
+<span>근거 기록 보기</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- 카드 3 [타인과 긍정적 관계] -->
+<div class="rounded-[18px] bg-surface-container-lowest p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center px-space-md py-1 rounded-full bg-[#EEFBC4] text-[#3A4A00] font-label-md text-label-md">
+            타인과 긍정적 관계
+          </span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">짝꿍을 먼저 살피는 따뜻한 배려</h3>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed pt-1">
+            준비물을 미처 챙기지 못한 친구에게 흔쾌히 자신의 색연필을 건네며 끝까지 경청하는 모습을 보임.
+          </p>
+</div>
+<div class="pt-space-xs">
+<button class="w-full py-3 px-space-md rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5" type="button">
+<span>근거 기록 보기</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- 카드 4 [건강한 공동체] -->
+<div class="rounded-[18px] bg-surface-container-lowest p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center px-space-md py-1 rounded-full bg-[#DDF4F6] text-[#0F4A52] font-label-md text-label-md">
+            건강한 공동체
+          </span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">아침 정리와 화분 돌보기 실천</h3>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed pt-1">
+            등교 직후 가방과 외투를 스스로 정리하고 교실 창가 작은 화분에 물을 주는 역할을 솔선수범하여 맡음.
+          </p>
+</div>
+<div class="pt-space-xs">
+<button class="w-full py-3 px-space-md rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5" type="button">
+<span>근거 기록 보기</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 4. 집에서 해 볼 활동 3가지 카드 -->
+<div class="rounded-[18px] bg-surface-container-lowest p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-label-lg text-label-lg text-secondary">가정 연계 가이드</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">집에서 해 볼 활동 3가지</h2>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- 팁 1 -->
+<div class="rounded-[14px] bg-surface-container-low p-space-md flex gap-space-xs items-start">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-lowest text-primary font-body-strong text-body-strong shrink-0">1</span>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+            "오늘 교실에서 가장 즐겁게 웃었던 순간 하나 들려줄래?" 편안하게 묻기
+          </p>
+</div>
+<!-- 팁 2 -->
+<div class="rounded-[14px] bg-surface-container-low p-space-md flex gap-space-xs items-start">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-lowest text-primary font-body-strong text-body-strong shrink-0">2</span>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+            아쉬웠던 순간이 있었는지 물어보고, 그 마음을 말로 표현해 준 용기 칭찬하기
+          </p>
+</div>
+<!-- 팁 3 -->
+<div class="rounded-[14px] bg-surface-container-low p-space-md flex gap-space-xs items-start">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-surface-container-lowest text-primary font-body-strong text-body-strong shrink-0">3</span>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+            집에서도 스스로 정리할 수 있는 작은 역할을 정하고 고마움 표현하기
+          </p>
+</div>
+</div>
+</div>
+<!-- 5. 하단 액션 버튼 -->
+<div class="pt-space-xs">
+<button class="w-full min-h-[52px] py-space-md px-space-lg rounded-full bg-[#3A1245] text-on-primary font-headline-sm text-headline-sm flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+<span>선생님께 더 여쭤보기</span>
+</button>
+</div>
+</div>
+</div></main></body></html>

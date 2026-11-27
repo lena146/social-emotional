@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+
+  --color-paper: #f1f2f6;
+  --color-card: #ffffff;
+  --color-soft: #f6f7fa;
+  --color-line: #e2e4ec;
+  --color-ink: #1b1830;
+  --color-muted: #6b6f80;
+  --color-placeholder: #6b6f80;
+  --color-accent: #8c8cf0;
+  --color-on-accent: #ffffff;
+  --color-step: #e6e6fc;
+  --color-step-ink: #3b3bb3;
+  --color-action: #3a1245;
+  --color-on-action: #ffffff;
+  --color-point: #efe8fd;
+  --color-point-ink: #3a1245;
+
+  --color-bar-mind: #8c8cf0;
+  --color-bar-self: #c8b6fa;
+  --color-bar-relation: #c4f23a;
+  --color-bar-community: #7ad7e0;
+
+  --color-area-mind: #e6e6fc;
+  --color-area-mind-ink: #3b3bb3;
+  --color-area-self: #efe8fd;
+  --color-area-self-ink: #4b2e91;
+  --color-area-relation: #eefbc4;
+  --color-area-relation-ink: #3a4a00;
+  --color-area-community: #ddf4f6;
+  --color-area-community-ink: #0f4a52;
+
+  --color-surface: #f1f2f6;
+  --color-surface-low: #f6f7fa;
+  --color-surface-container: #f6f7fa;
+  --color-surface-high: #f6f7fa;
+  --color-surface-highest: #e2e4ec;
+  --color-on-surface: #1b1830;
+  --color-on-surface-variant: #6b6f80;
+  --color-outline-variant: #e2e4ec;
+  --color-primary: #8c8cf0;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #e6e6fc;
+  --color-primary-container: #e6e6fc;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  font-size: 16px;
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+button,
+a,
+select {
+  font-family: inherit;
+}
+
+.nowrap-label {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease;
+}
+
+.reveal.open {
+  grid-template-rows: 1fr;
+}
+
+.reveal > .reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.sheet-up {
+  animation: sheet-up 180ms ease-out;
+}

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<title>이음 사회정서학습 - 관찰 기록 선택</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #F1F2F6;
+        color: #1B1830;
+        font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 16px;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    /* Accent checkbox custom color */
+    input[type="checkbox"]:checked {
+      background-color: #8C8CF0;
+      border-color: #8C8CF0;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+</head>
+<body class="bg-[#F1F2F6] text-[#1B1830] min-h-screen antialiased flex flex-col">
+<!-- 상단 헤더 -->
+<header class="fixed top-0 left-0 right-0 z-40 bg-[#FFFFFF] h-20 px-8 flex items-center justify-between border-b border-[#F1F2F6]">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-[#EFE8FD] text-[#3A1245] flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">local_library</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-lg font-bold text-[#1B1830] tracking-tight">이음</span>
+<span class="text-xs text-[#3B3BB3] bg-[#E6E6FC] px-2.5 py-0.5 rounded-full font-medium">초등 사회정서학습</span>
+</div>
+<p class="text-xs text-[#6B6F80]">성장 관찰 및 가정 연계 리포트</p>
+</div>
+</div>
+<div class="h-6 w-px bg-[#F1F2F6] hidden md:block"></div>
+<div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-[#F6F7FA] rounded-full">
+<span class="material-symbols-outlined text-[16px] text-[#6B6F80]">calendar_today</span>
+<span class="text-xs font-semibold text-[#1B1830]">2025학년도 1학기 | 4학년 2반</span>
+</div>
+</div>
+<!-- 단계 인디케이터 (원형 그래픽 대신 깔끔한 알약 형태 및 텍스트) -->
+<div class="hidden lg:flex items-center gap-2">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6E6FC] text-[#3B3BB3] text-xs font-semibold">
+<span>1. 기록 선택</span>
+</div>
+<span class="text-[#6B6F80] text-xs">→</span>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6F7FA] text-[#6B6F80] text-xs font-medium">
+<span>2. 초안 생성</span>
+</div>
+<span class="text-[#6B6F80] text-xs">→</span>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6F7FA] text-[#6B6F80] text-xs font-medium">
+<span>3. 근거 검토</span>
+</div>
+<span class="text-[#6B6F80] text-xs">→</span>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6F7FA] text-[#6B6F80] text-xs font-medium">
+<span>4. 공유</span>
+</div>
+</div>
+<!-- 교사 정보 -->
+<div class="flex items-center gap-3">
+<div class="text-right">
+<span class="block text-sm font-bold text-[#1B1830] leading-tight">김서연 선생님</span>
+<span class="block text-xs text-[#6B6F80]">4학년 2반 담임 교사</span>
+</div>
+<div class="w-9 h-9 rounded-full bg-[#F6F7FA] text-[#1B1830] font-bold text-sm flex items-center justify-center border border-[#F1F2F6]">
+        김
+      </div>
+</div>
+</header>
+<div class="flex pt-24 px-6 gap-6 max-w-[1600px] w-full mx-auto pb-28">
+<!-- 사이드바 (화면 가장자리에서 띄운 흰색 둥근 기둥 모양 floating pill style) -->
+<aside class="w-64 shrink-0 self-start sticky top-24 bg-[#FFFFFF] rounded-[24px] p-5 flex flex-col justify-between min-h-[calc(100vh-8rem)]">
+<div class="space-y-6">
+<div class="px-2 pt-1">
+<div class="flex items-center gap-2 text-[#6B6F80] text-xs font-medium mb-1">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span>학급 리포트 관리</span>
+</div>
+<div class="text-lg font-bold text-[#1B1830]">학습자 성장 센터</div>
+</div>
+<nav class="space-y-1.5">
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full bg-[#E6E6FC] text-[#3B3BB3] font-semibold text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">fact_check</span>
+<span>1. 관찰 기록 선택</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#6B6F80] hover:bg-[#F6F7FA] hover:text-[#1B1830] text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span>2. 초안 생성</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#6B6F80] hover:bg-[#F6F7FA] hover:text-[#1B1830] text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">rate_review</span>
+<span>3. 근거 검토 및 수정</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#6B6F80] hover:bg-[#F6F7FA] hover:text-[#1B1830] text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>4. 학부모 발송 및 승인</span>
+</a>
+<div class="pt-5 pb-2 px-2">
+<span class="text-xs text-[#6B6F80] font-semibold">아카이브 및 통계</span>
+</div>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#6B6F80] hover:bg-[#F6F7FA] hover:text-[#1B1830] text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">groups</span>
+<span>학생 명부 및 프로필</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2.5 rounded-full text-[#6B6F80] hover:bg-[#F6F7FA] hover:text-[#1B1830] text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span>월별 누적 장부</span>
+</a>
+</nav>
+</div>
+<!-- 안내 상자 (포인트 배경 #EFE8FD, 글자 #3A1245) -->
+<div class="bg-[#EFE8FD] rounded-[18px] p-4 text-[#3A1245] space-y-1.5 mt-6">
+<div class="flex items-center gap-1.5 font-bold text-xs">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>교육행정정보시스템 연계 준비</span>
+</div>
+<p class="text-xs leading-relaxed text-[#3A1245]/90">
+          학기말 행동특성 및 종합의견 작성을 위한 객관적 관찰 기록이 체계적으로 연동됩니다.
+        </p>
+</div>
+</aside>
+<!-- 메인 컨텐츠 영역 -->
+<main class="flex-1 min-w-0 flex flex-col space-y-4">
+<!-- 상단 경로 및 동기화 상태 -->
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2 text-sm text-[#6B6F80]">
+<span>학급 리포트 관리</span>
+<span class="text-xs">›</span>
+<span>학생별 월간 리포트 생성</span>
+<span class="text-xs">›</span>
+<span class="text-[#3B3BB3] font-semibold bg-[#E6E6FC] px-2.5 py-0.5 rounded-full">김민준 학생 (10월 기록)</span>
+</div>
+<div class="flex items-center gap-1.5 text-xs text-[#6B6F80] bg-[#FFFFFF] px-3 py-1 rounded-full border border-[#F1F2F6]">
+<span class="w-2 h-2 rounded-full bg-[#8C8CF0]"></span>
+<span>실시간 교사 동기화 중</span>
+</div>
+</div>
+<!-- 학생 개요 카드 -->
+<section class="bg-[#FFFFFF] rounded-[18px] p-6 space-y-5">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="space-y-1.5">
+<div class="flex flex-wrap items-center gap-2">
+<h1 class="text-2xl font-bold text-[#1B1830] tracking-tight">김민준</h1>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80] font-medium">4학년 2반 14번</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#E6E6FC] text-[#3B3BB3] font-semibold">10월 정기 발송 대상</span>
+</div>
+<p class="text-base text-[#6B6F80]">
+              2025년 10월 사회정서학습 관찰 및 활동 누적 기록: <strong class="text-[#1B1830]">총 14건 중 8건 선택</strong>
+</p>
+</div>
+<!-- 상태 표시 (점수/퍼센트/그래프 배제한 텍스트 뱃지 형태) -->
+<div class="flex items-center gap-2 bg-[#F6F7FA] px-4 py-2.5 rounded-full self-start md:self-auto">
+<span class="w-2.5 h-2.5 rounded-full bg-[#8C8CF0]"></span>
+<span class="text-xs font-bold text-[#1B1830]">4대 영역 골고루 반영 완료</span>
+</div>
+</div>
+<!-- 안내 상자 (포인트 배경 #EFE8FD, 글자 #3A1245) -->
+<div class="p-4 bg-[#EFE8FD] rounded-[18px] flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-[#3A1245] shrink-0 mt-0.5">tips_and_updates</span>
+<p class="text-sm text-[#3A1245] leading-relaxed">
+            학부모에게 전달할 월간 리포트에 반영할 핵심 장면들을 선택해 주세요. 학생의 다면적인 성장을 온전히 전달하기 위해 <strong>각 4대 역량 영역별 최소 1건 이상</strong>을 담는 구성을 권장합니다.
+          </p>
+</div>
+<!-- 4개 영역별 기록 현황 요약 (규격 색상 적용, 퍼센트 없이 건수 표기) -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+<!-- 영역 1: 마음 건강 -->
+<div class="bg-[#F6F7FA] p-3.5 rounded-[18px] flex items-center justify-between border-l-4 border-[#8C8CF0]">
+<div>
+<span class="block text-xs text-[#6B6F80] font-medium">마음 건강</span>
+<span class="text-base font-bold text-[#3B3BB3]">2건 선택</span>
+</div>
+<span class="text-xs text-[#6B6F80]">전체 3건</span>
+</div>
+<!-- 영역 2: 자기 인식 및 조절 -->
+<div class="bg-[#F6F7FA] p-3.5 rounded-[18px] flex items-center justify-between border-l-4 border-[#C8B6FA]">
+<div>
+<span class="block text-xs text-[#6B6F80] font-medium">자기 인식 및 조절</span>
+<span class="text-base font-bold text-[#4B2E91]">2건 선택</span>
+</div>
+<span class="text-xs text-[#6B6F80]">전체 4건</span>
+</div>
+<!-- 영역 3: 타인과 긍정적 관계 -->
+<div class="bg-[#F6F7FA] p-3.5 rounded-[18px] flex items-center justify-between border-l-4 border-[#C4F23A]">
+<div>
+<span class="block text-xs text-[#6B6F80] font-medium">타인과 긍정적 관계</span>
+<span class="text-base font-bold text-[#3A4A00]">3건 선택</span>
+</div>
+<span class="text-xs text-[#6B6F80]">전체 4건</span>
+</div>
+<!-- 영역 4: 건강한 공동체 -->
+<div class="bg-[#F6F7FA] p-3.5 rounded-[18px] flex items-center justify-between border-l-4 border-[#7AD7E0]">
+<div>
+<span class="block text-xs text-[#6B6F80] font-medium">건강한 공동체</span>
+<span class="text-base font-bold text-[#0F4A52]">1건 선택</span>
+</div>
+<span class="text-xs text-[#6B6F80]">전체 3건</span>
+</div>
+</div>
+</section>
+<!-- 필터 및 제어 바 -->
+<section class="bg-[#FFFFFF] rounded-[18px] p-4 space-y-3">
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+<!-- 유형 선택 -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
+<span class="text-xs text-[#6B6F80] font-bold px-2 shrink-0">유형</span>
+<button class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#3A1245] text-[#FFFFFF] shrink-0" type="button">전체 (14)</button>
+<button class="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#6B6F80] hover:bg-[#F6F7FA] shrink-0" type="button">활동 결과물 (5)</button>
+<button class="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#6B6F80] hover:bg-[#F6F7FA] shrink-0" type="button">관찰 메모 (6)</button>
+<button class="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#6B6F80] hover:bg-[#F6F7FA] shrink-0" type="button">개별 자료 (3)</button>
+</div>
+<!-- 부가 옵션 -->
+<div class="flex items-center gap-3 shrink-0">
+<label class="flex items-center gap-2 cursor-pointer px-3 py-1.5 rounded-full bg-[#F6F7FA] text-xs font-medium text-[#1B1830]">
+<input checked="" class="w-4 h-4 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+<span>선택 항목만 모아보기 (8)</span>
+</label>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F6F7FA] text-xs text-[#6B6F80] font-medium" type="button">
+<span class="material-symbols-outlined text-[14px]">swap_vert</span>
+<span>최신 날짜순</span>
+</button>
+</div>
+</div>
+<!-- 영역 분류 필터 -->
+<div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-[#F1F2F6]">
+<span class="text-xs text-[#6B6F80] font-bold px-2 shrink-0">영역 분류</span>
+<button class="px-3 py-1 rounded-full text-xs font-semibold bg-[#E6E6FC] text-[#3B3BB3] shrink-0" type="button">전체 영역</button>
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#E6E6FC] text-[#3B3BB3] shrink-0" type="button">
+<span class="w-2 h-2 rounded-full bg-[#8C8CF0]"></span>
+<span>마음 건강 (3)</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#EFE8FD] text-[#4B2E91] shrink-0" type="button">
+<span class="w-2 h-2 rounded-full bg-[#C8B6FA]"></span>
+<span>자기 인식 및 조절 (4)</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#EEFBC4] text-[#3A4A00] shrink-0" type="button">
+<span class="w-2 h-2 rounded-full bg-[#C4F23A]"></span>
+<span>타인과 긍정적 관계 (4)</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#DDF4F6] text-[#0F4A52] shrink-0" type="button">
+<span class="w-2 h-2 rounded-full bg-[#7AD7E0]"></span>
+<span>건강한 공동체 (3)</span>
+</button>
+</div>
+</section>
+<!-- 기록 카드 목록 -->
+<section class="space-y-3">
+<!-- 기록 1 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 24일 (목)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">미술 협동화 그리기 시간</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">활동 결과물</span>
+</div>
+<!-- 영역 태그: 타인과 긍정적 관계 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEFBC4] text-[#3A4A00] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#C4F23A]"></span>
+<span>타인과 긍정적 관계</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                모둠 그림 주제 선정 시 친구들의 의견이 엇갈리자 "그럼 바다와 숲을 절반씩 나누어 그려보는 건 어떨까?"라며 창의적 절충안을 제안함. 내성적인 동료 학생이 소외되지 않도록 물감 배분을 챙기며 자연스러운 상호 존중 협업을 능동적으로 주도함.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<div class="flex items-center gap-1.5 bg-[#F6F7FA] px-3 py-1 rounded-full text-[#1B1830]">
+<span class="material-symbols-outlined text-[16px] text-[#8C8CF0]">image</span>
+<span>4모둠_가을협동화_완성작_김민준_배색파트</span>
+</div>
+<span>오후 2교시 미술실</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 2 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 21일 (월)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">아침 감정 날씨 점검</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">관찰 메모</span>
+</div>
+<!-- 영역 태그: 마음 건강 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6E6FC] text-[#3B3BB3] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#8C8CF0]"></span>
+<span>마음 건강</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                아침 감정 신호등 판에 '약간의 긴장' 상태표를 부착한 뒤 교사와의 짧은 면담에서 "주말 숙제를 다 끝내지 못해 불안했지만 학교 오는 길에 스스로 차분해지기로 다짐했다"고 자신의 감정 상태를 구체적이고 정직한 언어로 표현함.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<div class="flex items-center gap-1.5 bg-[#F6F7FA] px-3 py-1 rounded-full text-[#1B1830]">
+<span class="material-symbols-outlined text-[16px] text-[#3B3BB3]">edit_note</span>
+<span>감정 일기장 10월 3주차 기록 연동</span>
+</div>
+<span>아침 자율시간</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 3 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 17일 (목)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">체육 이어달리기 패배 후 대처</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">관찰 메모</span>
+</div>
+<!-- 영역 태그: 자기 인식 및 조절 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE8FD] text-[#4B2E91] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#C8B6FA]"></span>
+<span>자기 인식 및 조절</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                마지막 주자로서 역전을 허용하여 팀이 패배했을 때, 낙담하거나 책임을 돌리지 않고 호흡을 가다듬은 뒤 "다들 끝까지 열심히 뛰었어"라며 팀원들을 먼저 격려함. 상황을 유연하게 수용하고 조절하는 태도를 보임.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<span>체육관 4교시 활동 관찰</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 4 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 14일 (월)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">1인 1역 교실 식물 돌보기</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">개별 자료</span>
+</div>
+<!-- 영역 태그: 건강한 공동체 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF4F6] text-[#0F4A52] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#7AD7E0]"></span>
+<span>건강한 공동체</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                학급 화단의 식물 물주기 주기를 매일 아침 점검하고, 햇빛 방향에 맞추어 화분 배치를 자율적으로 변경함. 다른 학생이 당번 역할을 잊었을 때도 책망 대신 역할을 함께 완수하는 책임감을 보임.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<div class="flex items-center gap-1.5 bg-[#F6F7FA] px-3 py-1 rounded-full text-[#1B1830]">
+<span class="material-symbols-outlined text-[16px] text-[#0F4A52]">menu_book</span>
+<span>10월 학급 환경자치일지 기록</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 5 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 11일 (금)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">점심시간 보드게임 활동 중 규칙 분쟁 중재</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">관찰 메모</span>
+</div>
+<!-- 영역 태그: 타인과 긍정적 관계 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEFBC4] text-[#3A4A00] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#C4F23A]"></span>
+<span>타인과 긍정적 관계</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                모둠 놀이 중 규칙 해석 차이로 갈등이 생기자 공식 설명서를 가져와 친구들에게 차분히 읽어주며 의견을 조율함. 목소리를 높이지 않고 양측의 입장을 경청하며 원만한 타협을 이끌어냄.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<span>점심 자율시간 교실 관찰</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 6 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 08일 (화)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">수학 분수 연산 개별 성찰</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">활동 결과물</span>
+</div>
+<!-- 영역 태그: 자기 인식 및 조절 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE8FD] text-[#4B2E91] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#C8B6FA]"></span>
+<span>자기 인식 및 조절</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                통분 과정에서 계산 실수가 반복되자 조급해하지 않고 "최소공배수를 구할 때 서두르는 경향이 있다"며 스스로의 풀이 과정을 객관적으로 검토하고 끝까지 해결해냄.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<div class="flex items-center gap-1.5 bg-[#F6F7FA] px-3 py-1 rounded-full text-[#1B1830]">
+<span class="material-symbols-outlined text-[16px] text-[#4B2E91]">note_alt</span>
+<span>수학 배움공책 자가성찰 기록</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 7 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 07일 (월)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">독서 나눔 '내 마음의 모양'</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">활동 결과물</span>
+</div>
+<!-- 영역 태그: 마음 건강 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E6E6FC] text-[#3B3BB3] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#8C8CF0]"></span>
+<span>마음 건강</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                도서 속 주인공이 겪는 불안한 감정에 공감하며 자신의 경험을 솔직하게 털어놓음. 어려운 감정을 억누르지 않고 교실 안에서 진솔하게 나누는 자세를 보여줌.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<div class="flex items-center gap-1.5 bg-[#F6F7FA] px-3 py-1 rounded-full text-[#1B1830]">
+<span class="material-symbols-outlined text-[16px] text-[#3B3BB3]">book</span>
+<span>독서 감상 카드 기록</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 8 -->
+<div class="bg-[#FFFFFF] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input checked="" class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#1B1830]">10월 04일 (금)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#1B1830]">전학 온 짝꿍 교실 적응 지원</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] text-[#6B6F80]">관찰 메모</span>
+</div>
+<!-- 영역 태그: 타인과 긍정적 관계 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEFBC4] text-[#3A4A00] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#C4F23A]"></span>
+<span>타인과 긍정적 관계</span>
+</span>
+</div>
+<p class="text-base text-[#1B1830] leading-relaxed">
+                전입 온 학생이 학교 시설을 낯설어하자 급식실 동선과 식기 반납 위치를 친절하게 안내함. 쉬는 시간에도 먼저 다가가 편안하게 이야기를 나누며 학급 적응을 돕는 따뜻함을 보여줌.
+              </p>
+<div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#6B6F80]">
+<span>급식 및 자율시간 관찰</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 기록 9 (미선택 예시: 구역 배경 #F6F7FA 사용) -->
+<div class="bg-[#F6F7FA] rounded-[18px] p-5">
+<div class="flex items-start gap-3.5">
+<div class="pt-1">
+<input class="w-5 h-5 rounded text-[#8C8CF0] accent-[#8C8CF0] cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex-1 min-w-0 space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-sm font-bold text-[#6B6F80]">10월 02일 (수)</span>
+<span class="text-xs text-[#6B6F80]">·</span>
+<span class="text-base font-bold text-[#6B6F80]">도서관 서가 도서 정리 봉사</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#6B6F80]">활동 결과물</span>
+</div>
+<!-- 영역 태그: 건강한 공동체 -->
+<span class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF4F6] text-[#0F4A52] text-xs font-semibold">
+<span class="w-2 h-2 rounded-full bg-[#7AD7E0]"></span>
+<span>건강한 공동체</span>
+</span>
+</div>
+<p class="text-base text-[#6B6F80] leading-relaxed">
+                학급 문고의 분류 번호를 확인하며 삐뚤어진 책등을 가지런히 정돈함. 정숙을 지키며 맡은 구역의 도서 정리를 차분히 완수함.
+              </p>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- 하단 고정 실행 바 -->
+<div class="fixed bottom-0 left-0 right-0 z-30 p-4 bg-[#FFFFFF] border-t border-[#F1F2F6]">
+<div class="max-w-[1600px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+<!-- 선택 요약 -->
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-[#EFE8FD] text-[#3A1245] flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">checklist</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-base font-bold text-[#1B1830]">선택된 기록 8건</span>
+<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#F6F7FA] font-medium text-[#6B6F80]">예상 리포트 분량: 약 2쪽</span>
+</div>
+<p class="text-xs text-[#6B6F80]">
+            마음 건강 2 · 자기 인식 및 조절 2 · 타인과 긍정적 관계 3 · 건강한 공동체 1 (4대 영역 모두 충족)
+          </p>
+</div>
+</div>
+<!-- 액션 버튼 -->
+<div class="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-end">
+<button class="px-5 py-2.5 rounded-full text-sm font-semibold text-[#6B6F80] hover:bg-[#F6F7FA] hover:text-[#1B1830] transition-colors" type="button">
+          선택 초기화
+        </button>
+<!-- 핵심 액션 버튼: 배경 #3A1245, 글자 #FFFFFF, 알약 모양(rounded-full) -->
+<button class="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold bg-[#3A1245] hover:opacity-90 text-[#FFFFFF] transition-all" type="button">
+<span>리포트 초안 만들기</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</body></html>

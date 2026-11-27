@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>근거 기록 - 3월 리포트</title>
+<!-- Tailwind CSS v3 CDN with forms & container-queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Pretendard Web Font -->
+<link as="style" crossorigin="" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet"/>
+<!-- BEGIN: Custom Font & Style Setup -->
+<style data-purpose="typography">
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      letter-spacing: -0.02em;
+    }
+  </style>
+<style data-purpose="layout-fixes">
+    /* Custom scrollbar hiding for clean native app appearance */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<!-- END: Custom Font & Style Setup -->
+</head>
+<body class="bg-[#F3F0FA] text-[#1B1830] flex justify-center min-h-screen select-none antialiased">
+<!-- Mobile Screen Shell Container (Simulating iOS Viewport) -->
+<div class="relative w-full max-w-[430px] min-h-screen bg-[#F3F0FA] overflow-hidden flex flex-col justify-end">
+<!-- BEGIN: Background Screen Simulation (Dimmed SCREEN_3 Representation) -->
+<div aria-hidden="true" class="absolute inset-0 px-4 pt-12 pb-6 opacity-35 filter blur-[1px] pointer-events-none overflow-hidden" data-purpose="background-context-screen">
+<!-- Top App Bar -->
+<div class="flex items-center justify-between mb-5">
+<div class="flex items-center space-x-2">
+<div class="w-6 h-6 flex items-center justify-center">
+<svg class="w-5 h-5 text-[#1B1830]" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+</div>
+<span class="text-xl font-bold text-[#1B1830]">3월 리포트</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="bg-white text-xs px-3 py-1.5 rounded-full font-medium shadow-sm">자료 읽는 법</span>
+<div class="w-8 h-8 rounded-full bg-[#3A1245] text-white flex items-center justify-center text-xs">●</div>
+</div>
+</div>
+<!-- Student & Teacher Badges -->
+<div class="flex flex-col space-y-1.5 mb-5 items-start">
+<span class="bg-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm text-[#1B1830]">2학년 1반 김서준</span>
+<span class="bg-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm text-[#1B1830]">담임교사 이은지</span>
+</div>
+<!-- Monthly Summary Card -->
+<div class="bg-white rounded-[24px] p-5 mb-4 shadow-sm">
+<span class="text-xs text-[#8C8CF0] font-semibold">3월의 관찰 소회</span>
+<h3 class="text-base font-bold mt-1 mb-3">한 달 요약과 담임교사의 설명</h3>
+<div class="bg-[#F6F7FA] p-3.5 rounded-xl text-xs leading-relaxed text-[#1B1830]">
+          새 학기 3월 낯선 환경에서도 차분하게 자신만의 속도로 적응하며...
+        </div>
+</div>
+<!-- Observation Record Breakdown Card -->
+<div class="bg-white rounded-[24px] p-5 shadow-sm">
+<h3 class="text-base font-bold mb-3">관찰 기록 현황</h3>
+<div class="h-3 w-full bg-[#F6F7FA] rounded-full mb-3"></div>
+<div class="h-3 w-full bg-[#F6F7FA] rounded-full"></div>
+</div>
+</div>
+<!-- END: Background Screen Simulation -->
+<!-- BEGIN: Backdrop Overlay -->
+<div class="absolute inset-0 bg-[#1B1830]/40 backdrop-blur-[2px] z-10 transition-opacity" data-purpose="sheet-backdrop"></div>
+<!-- END: Backdrop Overlay -->
+<!-- BEGIN: BottomSheet -->
+<section aria-labelledby="sheet-title" aria-modal="true" class="relative z-20 w-full max-h-[90vh] bg-white rounded-t-[28px] flex flex-col overflow-hidden animate-slide-up shadow-2xl" data-purpose="evidence-record-bottom-sheet" role="dialog">
+<!-- Bottom Sheet Drag Handle Bar -->
+<div class="pt-3 pb-2 flex justify-center items-center bg-white" data-purpose="sheet-handle">
+<div class="w-10 h-1.5 bg-[#D1D5DB] rounded-full"></div>
+</div>
+<!-- BEGIN: BottomSheet Header -->
+<header class="px-5 py-3 flex items-center justify-between border-b border-[#F6F7FA] bg-white shrink-0" data-purpose="sheet-header">
+<div class="flex items-center space-x-2.5">
+<h2 class="text-xl font-bold text-[#1B1830]" id="sheet-title">근거 기록 상세</h2>
+<!-- Domain Tag Pill -->
+<span class="bg-[#EFE8FD] text-[#3A1245] text-xs font-semibold px-2.5 py-1 rounded-full">
+            자기 인식 및 조절
+          </span>
+</div>
+<!-- Close Button (Pill shaped icon button) -->
+<button aria-label="닫기" class="w-8 h-8 rounded-full bg-[#F6F7FA] flex items-center justify-center text-[#6B6F80] hover:text-[#1B1830] transition-colors" data-purpose="close-button" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</header>
+<!-- END: BottomSheet Header -->
+<!-- BEGIN: Scrollable Content Area -->
+<div class="overflow-y-auto px-5 py-4 space-y-5 no-scrollbar text-[#1B1830]" data-purpose="sheet-body-content">
+<!-- Activity Date & Context Block -->
+<!-- This container displays the exact date, period, and educational situation -->
+<section class="bg-[#F6F7FA] rounded-[18px] p-4 space-y-2 border border-slate-100" data-purpose="activity-context">
+<div class="flex items-start">
+<span class="text-xs font-semibold text-[#6B6F80] w-14 shrink-0 pt-0.5">활동 일시</span>
+<span class="text-sm font-medium text-[#1B1830]">2025년 3월 18일 (화) 3교시</span>
+</div>
+<div class="flex items-start">
+<span class="text-xs font-semibold text-[#6B6F80] w-14 shrink-0 pt-0.5">상황 맥락</span>
+<span class="text-sm font-medium text-[#1B1830]">블록 놀이 및 협동 조별 활동 시간</span>
+</div>
+</section>
+<!-- Observation Scene Detail -->
+<section class="space-y-3" data-purpose="observation-detail">
+<h3 class="text-base font-bold text-[#1B1830] flex items-center gap-1.5">
+<span class="w-1.5 h-4 bg-[#8C8CF0] rounded-full inline-block"></span>
+            선생님의 관찰 장면
+          </h3>
+<p class="text-[15px] leading-relaxed text-[#1B1830] tracking-normal font-normal">
+            블록으로 성을 쌓는 과정에서 친구와 규칙에 대한 생각이 달라 의견 충돌이 있었습니다. 서준이는 감정을 앞세우거나 언성을 높이지 않고, 잠시 숨을 고른 후 정돈된 언어로 대화하며 타협점을 찾으려 노력했습니다.
+          </p>
+<!-- Child's Exact Utterance Highlight Box -->
+<!-- This container emphasizes the authentic verbal response recorded by the teacher -->
+<div class="bg-[#EFE8FD] rounded-[16px] p-4 text-[#3A1245] space-y-1.5" data-purpose="child-expression-quote">
+<div class="flex items-center space-x-1.5">
+<svg class="w-4 h-4 text-[#4B2E91]" fill="currentColor" viewbox="0 0 24 24">
+<path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"></path>
+</svg>
+<span class="text-xs font-bold text-[#3A1245]">아이의 실제 표현</span>
+</div>
+<p class="text-[15px] font-semibold leading-relaxed pl-1">
+              "나는 이 방법이 더 좋다고 생각해서 조금 아쉬웠어"
+            </p>
+</div>
+</section>
+<!-- Artifact Image Record Block -->
+<section class="space-y-2.5 pt-1" data-purpose="artifact-media-container">
+<h3 class="text-base font-bold text-[#1B1830] flex items-center gap-1.5">
+<span class="w-1.5 h-4 bg-[#8C8CF0] rounded-full inline-block"></span>
+            활동 결과물 및 기록
+          </h3>
+<!-- Student Activity Drawing and Worksheet Artifact -->
+<div class="overflow-hidden rounded-[18px] border border-gray-100 bg-[#F6F7FA]" data-purpose="artifact-image-wrapper">
+<img alt="An authentic elementary school student's colored pencil drawing on paper with simple handwriting notes and classroom stickers, warm natural classroom desk surface, neat educational student worksheet artifact." class="w-full h-auto object-cover max-h-[220px]" loading="lazy" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlXDkYyJWwXsE8zBskKuZgujfmzUvVjPuTarpFnivl5L1alv4iINPa8HHST3RTYoyzWnxItb98sMQ9f--5Zor_5Gy7KQRhl4_hsPkHWpeqXjy5U-f_08OcFoeEYiGCq_qeYbawzIdWQaQdoiC3tRMsN1LkBi23OV2aBEK_gJ1oH_a9smYjUUeNHdsfy67RZmfrL6gGXPU-ADMWjeoU9iBkHGuTgEKres1gMrgntDE"/>
+</div>
+<figcaption class="text-xs text-[#6B6F80] px-1 font-medium">
+            서준이가 활동 후 스스로 정리한 생각 나눔 활동지
+          </figcaption>
+</section>
+<!-- Activity Keyword Tags -->
+<section class="space-y-2.5 pt-1" data-purpose="activity-tag-group">
+<h3 class="text-sm font-bold text-[#1B1830]">관련 활동 태그</h3>
+<div class="flex flex-wrap gap-2">
+<span class="bg-[#F6F7FA] text-[#1B1830] text-xs px-3 py-1.5 rounded-full font-medium">#감정표현연습</span>
+<span class="bg-[#F6F7FA] text-[#1B1830] text-xs px-3 py-1.5 rounded-full font-medium">#규칙이해</span>
+<span class="bg-[#F6F7FA] text-[#1B1830] text-xs px-3 py-1.5 rounded-full font-medium">#대안제시</span>
+<span class="bg-[#F6F7FA] text-[#1B1830] text-xs px-3 py-1.5 rounded-full font-medium">#차분한소통</span>
+</div>
+</section>
+</div>
+<!-- END: Scrollable Content Area -->
+<!-- BEGIN: Bottom Fixed Action Bar -->
+<footer class="p-4 bg-white border-t border-[#F6F7FA] shrink-0" data-purpose="sheet-actions">
+<button class="w-full h-12 bg-[#3A1245] text-white rounded-full font-semibold text-base flex items-center justify-center active:opacity-90 transition-opacity" data-purpose="confirm-action-button" type="button">
+          확인 완료
+        </button>
+</footer>
+<!-- END: Bottom Fixed Action Bar -->
+</section>
+<!-- END: BottomSheet -->
+</div>
+<!-- END: Mobile Shell -->
+</body></html>

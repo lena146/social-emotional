@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+
+<html lang="ko"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="mobile_stack" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    @layer base {
+      html, body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #F1F2F6;
+        color: #1B1830;
+        font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .pt-safe {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+    }
+    * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[#F1F2F6] text-[#1B1830] min-h-screen flex flex-col">
+<!-- 상단바 -->
+<header class="sticky top-0 z-50 bg-[#FFFFFF] border-b border-[#F1F2F6] pt-safe">
+<div class="h-14 px-4 max-w-[640px] mx-auto flex items-center justify-between">
+<button aria-label="뒤로 가기" class="w-10 h-10 flex items-center justify-center rounded-full text-[#1B1830] active:bg-[#F6F7FA]" onclick="history.back()">
+<span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span>
+</button>
+<h1 class="text-[17px] font-bold text-[#1B1830] tracking-tight">3월 사회정서학습 리포트</h1>
+<div class="w-10 h-10"></div>
+</div>
+</header>
+<!-- 메인 본문 -->
+<main class="flex-1 w-full max-w-[640px] mx-auto px-4 py-5 flex flex-col gap-4 pb-safe">
+<!-- 학기 / 월 선택 단계 탭 -->
+<div class="flex items-center gap-2">
+<span class="px-3.5 py-1.5 rounded-full text-[14px] font-medium bg-[#FFFFFF] text-[#6B6F80]">
+        1학기
+      </span>
+<span class="px-3.5 py-1.5 rounded-full text-[14px] font-semibold bg-[#E6E6FC] text-[#3B3BB3]">
+        3월
+      </span>
+<span class="px-3.5 py-1.5 rounded-full text-[14px] font-medium bg-[#FFFFFF] text-[#6B6F80]">
+        4월
+      </span>
+<span class="px-3.5 py-1.5 rounded-full text-[14px] font-medium bg-[#FFFFFF] text-[#6B6F80]">
+        5월
+      </span>
+</div>
+<!-- 학생 및 담임 정보 카드 -->
+<section class="bg-[#FFFFFF] rounded-[18px] p-5 flex flex-col gap-3">
+<div class="flex flex-col gap-1">
+<span class="text-[13px] font-medium text-[#6B6F80]">월간 성장 기록</span>
+<h2 class="text-[20px] font-bold text-[#1B1830] leading-snug">김서준 학생의 마음 성장 이야기</h2>
+</div>
+<div class="flex flex-wrap items-center gap-2 pt-1">
+<div class="inline-flex items-center gap-1.5 bg-[#F6F7FA] px-3.5 py-1.5 rounded-full">
+<span class="text-[14px] font-semibold text-[#1B1830]">2학년 1반 김서준</span>
+</div>
+<div class="inline-flex items-center gap-1.5 bg-[#F6F7FA] px-3.5 py-1.5 rounded-full">
+<span class="text-[14px] font-medium text-[#6B6F80]">담임 이은지 선생님</span>
+</div>
+</div>
+</section>
+<!-- 1. 담임교사의 월간 마음 편지 -->
+<section class="bg-[#FFFFFF] rounded-[18px] p-6 flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#3A1245]"></span>
+<h3 class="text-[18px] font-bold text-[#1B1830]">선생님이 바라본 서준이의 한 달</h3>
+</div>
+<div class="flex flex-col gap-3 text-[17px] leading-[1.75] text-[#1B1830]">
+<p>
+          새 학기가 시작된 3월, 낯선 교실과 새로운 친구들 사이에서 서준이는 차분하고 따뜻한 마음으로 하루하루를 채워나갔습니다. 처음에는 조금 조심스러워하던 모습도 있었지만, 금세 주변 친구들의 이야기에 귀를 기울이며 다정하게 다가가는 모습이 참 인상 깊었습니다.
+        </p>
+<p>
+          특히 마음이 급해지거나 속상한 순간에도 서두르지 않고 자신의 생각을 차분한 말로 건네려 노력하는 서준이의 모습에서 한 뼘 더 자란 내면의 힘을 느낄 수 있었습니다. 교실에 잔잔한 온기를 더해준 서준이의 3월을 진심으로 응원합니다.
+        </p>
+</div>
+<div class="text-right pt-2">
+<span class="text-[14px] text-[#6B6F80]">2학년 1반 교실에서, 이은지 드림</span>
+</div>
+</section>
+<!-- 섹션 구분 제목 -->
+<div class="pt-2 px-1">
+<h3 class="text-[18px] font-bold text-[#1B1830]">사회정서학습 4대 영역별 관찰 내용</h3>
+</div>
+<!-- 영역 1: 마음 건강 -->
+<article class="bg-[#FFFFFF] rounded-[18px] p-6 flex flex-col gap-3">
+<div class="w-10 h-1.5 rounded-full bg-[#8C8CF0]"></div>
+<div class="flex items-center justify-between">
+<span class="px-3 py-1 rounded-full text-[13px] font-semibold bg-[#E6E6FC] text-[#3B3BB3]">
+          마음 건강
+        </span>
+</div>
+<h4 class="text-[17px] font-bold text-[#1B1830]">새로운 환경 적응과 차분한 마음가짐</h4>
+<p class="text-[16px] leading-[1.7] text-[#1B1830]">
+        새 학년 새 교실이라는 낯선 변화 속에서도 긴장하기보다는 교실 규칙을 천천히 익히며 안정적으로 적응해 나갔습니다. 낯선 상황에서도 차분하게 숨을 고르고 자신의 페이스를 유지하는 마음의 안정감이 돋보였습니다.
+      </p>
+</article>
+<!-- 영역 2: 자기 인식 및 조절 -->
+<article class="bg-[#FFFFFF] rounded-[18px] p-6 flex flex-col gap-3">
+<div class="w-10 h-1.5 rounded-full bg-[#C8B6FA]"></div>
+<div class="flex items-center justify-between">
+<span class="px-3 py-1 rounded-full text-[13px] font-semibold bg-[#EFE8FD] text-[#4B2E91]">
+          자기 인식 및 조절
+        </span>
+</div>
+<h4 class="text-[17px] font-bold text-[#1B1830]">속상하거나 의견이 다를 때 말로 차분히 표현하기</h4>
+<p class="text-[16px] leading-[1.7] text-[#1B1830]">
+        놀이 시간에 친구와 의견이 맞지 않아 아쉬웠던 순간, 감정을 격하게 드러내거나 침묵하기보다 자신의 감정을 정확하게 파악하고 이를 정돈된 언어로 전했습니다.
+      </p>
+<!-- 포인트 배경 상자: 아이의 말 강조 -->
+<div class="bg-[#EFE8FD] rounded-[14px] p-4 mt-1">
+<span class="text-[13px] font-semibold text-[#4B2E91] block mb-1">서준이가 교실에서 건넨 말</span>
+<p class="text-[16px] font-bold text-[#3A1245] leading-[1.6]">
+          “나는 이 방법이 더 좋다고 생각해서 조금 아쉬웠어”
+        </p>
+</div>
+</article>
+<!-- 영역 3: 타인과 긍정적 관계 -->
+<article class="bg-[#FFFFFF] rounded-[18px] p-6 flex flex-col gap-3">
+<div class="w-10 h-1.5 rounded-full bg-[#C4F23A]"></div>
+<div class="flex items-center justify-between">
+<span class="px-3 py-1 rounded-full text-[13px] font-semibold bg-[#EEFBC4] text-[#3A4A00]">
+          타인과 긍정적 관계
+        </span>
+</div>
+<h4 class="text-[17px] font-bold text-[#1B1830]">짝꿍에게 색연필을 건네고 눈을 맞추는 배려</h4>
+<p class="text-[16px] leading-[1.7] text-[#1B1830]">
+        모둠 활동 중 준비물을 미처 가져오지 못한 짝꿍을 먼저 발견하고 흔쾌히 자신의 필기도구를 나누어 주었습니다. 친구가 말할 때 고개를 끄덕이며 진심으로 귀를 기울이는 다정한 태도로 원만한 교우 관계를 형성하고 있습니다.
+      </p>
+</article>
+<!-- 영역 4: 건강한 공동체 -->
+<article class="bg-[#FFFFFF] rounded-[18px] p-6 flex flex-col gap-3">
+<div class="w-10 h-1.5 rounded-full bg-[#7AD7E0]"></div>
+<div class="flex items-center justify-between">
+<span class="px-3 py-1 rounded-full text-[13px] font-semibold bg-[#DDF4F6] text-[#0F4A52]">
+          건강한 공동체
+        </span>
+</div>
+<h4 class="text-[17px] font-bold text-[#1B1830]">아침 정리와 화분 돌보기 등 자발적 규칙 실천</h4>
+<p class="text-[16px] leading-[1.7] text-[#1B1830]">
+        등교 직후 스스로 가방과 알림장을 가지런히 정리하고 교실 창가의 작은 화분에 물을 주는 역할을 솔선수범하여 맡았습니다. 우리 반 공동체를 아끼는 따뜻한 책임감을 보여주었습니다.
+      </p>
+</article>
+<!-- 3. 가정 연계 대화 안내 카드 -->
+<section class="bg-[#FFFFFF] rounded-[18px] p-6 flex flex-col gap-4">
+<div class="flex flex-col gap-1">
+<h3 class="text-[18px] font-bold text-[#1B1830]">가정 연계 대화 안내</h3>
+<p class="text-[14px] text-[#6B6F80]">
+          저녁 식사 시간이나 잠자리에 들기 전, 편안한 분위기 속에서 대화를 나누어 보세요.
+        </p>
+</div>
+<div class="flex flex-col gap-2.5">
+<div class="bg-[#F6F7FA] rounded-[14px] p-4 flex flex-col gap-1">
+<span class="text-[13px] font-semibold text-[#8C8CF0]">첫 번째 질문</span>
+<p class="text-[16px] text-[#1B1830] leading-[1.6]">
+            “오늘 교실에서 친구랑 같이 웃었던 순간이 있었어? 어떤 이야기였는지 엄마, 아빠도 궁금해.”
+          </p>
+</div>
+<div class="bg-[#F6F7FA] rounded-[14px] p-4 flex flex-col gap-1">
+<span class="text-[13px] font-semibold text-[#8C8CF0]">두 번째 질문</span>
+<p class="text-[16px] text-[#1B1830] leading-[1.6]">
+            “서준이가 이번 달 교실에서 스스로 해내서 가장 뿌듯했던 일이 있다면 하나만 들려줄래?”
+          </p>
+</div>
+</div>
+</section>
+<!-- 4. 하단 핵심 버튼 및 인터랙티브 답장 영역 -->
+<section class="flex flex-col gap-3 pt-2 pb-6">
+<button class="w-full bg-[#3A1245] text-[#FFFFFF] rounded-full py-4 px-6 text-[17px] font-bold text-center active:opacity-90" id="open-reply-btn" type="button">
+        선생님께 따뜻한 답장 보내기
+      </button>
+<!-- 답장 작성 폼 -->
+<div class="hidden bg-[#FFFFFF] rounded-[18px] p-5 flex-col gap-3" id="reply-container">
+<div class="flex items-center justify-between">
+<h4 class="text-[16px] font-bold text-[#1B1830]">이은지 선생님께 전하는 말씀</h4>
+<button class="text-[13px] text-[#6B6F80] px-2 py-1" id="close-reply-btn" type="button">
+            닫기
+          </button>
+</div>
+<!-- 빠른 선택 구역 -->
+<div class="flex flex-wrap gap-2">
+<button class="quick-chip bg-[#F6F7FA] text-[#1B1830] text-[13px] px-3 py-1.5 rounded-full" type="button">
+            따뜻한 말씀 감사드립니다.
+          </button>
+<button class="quick-chip bg-[#F6F7FA] text-[#1B1830] text-[13px] px-3 py-1.5 rounded-full" type="button">
+            집에서도 아이와 깊이 이야기 나눌게요.
+          </button>
+</div>
+<textarea class="w-full bg-[#F6F7FA] text-[#1B1830] placeholder-[#6B6F80] text-[15px] p-3.5 rounded-[14px] border-0 focus:ring-1 focus:ring-[#8C8CF0] outline-none" id="reply-text" placeholder="선생님께 드릴 격려와 감사 인사를 작성해 주세요." rows="3"></textarea>
+<button class="w-full bg-[#3A1245] text-[#FFFFFF] rounded-full py-3 text-[16px] font-bold text-center active:opacity-90" id="send-reply-btn" type="button">
+          답장 전달하기
+        </button>
+</div>
+<!-- 답장 전송 완료 안내 -->
+<div class="hidden bg-[#FFFFFF] rounded-[18px] p-5 text-center flex-col gap-1" id="reply-success">
+<p class="text-[16px] font-bold text-[#3B3BB3]">답장이 선생님께 전달되었습니다.</p>
+<p class="text-[14px] text-[#6B6F80]">소중한 마음을 나누어 주셔서 감사합니다.</p>
+</div>
+</section>
+</main>
+<script>
+    (function() {
+      const openBtn = document.getElementById('open-reply-btn');
+      const closeBtn = document.getElementById('close-reply-btn');
+      const container = document.getElementById('reply-container');
+      const sendBtn = document.getElementById('send-reply-btn');
+      const successBox = document.getElementById('reply-success');
+      const textarea = document.getElementById('reply-text');
+      const chips = document.querySelectorAll('.quick-chip');
+
+      openBtn.addEventListener('click', function() {
+        openBtn.classList.add('hidden');
+        container.classList.remove('hidden');
+        container.classList.add('flex');
+        textarea.focus();
+      });
+
+      closeBtn.addEventListener('click', function() {
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        openBtn.classList.remove('hidden');
+      });
+
+      chips.forEach(function(chip) {
+        chip.addEventListener('click', function() {
+          const text = chip.textContent.trim();
+          textarea.value = textarea.value ? textarea.value + ' ' + text : text;
+          textarea.focus();
+        });
+      });
+
+      sendBtn.addEventListener('click', function() {
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        successBox.classList.remove('hidden');
+        successBox.classList.add('flex');
+      });
+    })();
+  </script>
+</body></html>
