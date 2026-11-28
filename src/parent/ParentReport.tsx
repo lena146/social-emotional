@@ -47,6 +47,7 @@ const MAP_CELL: Record<AreaId, string> = {
 
 const LINK = 'text-[#4b3fb0]'
 const CARD_STEP = 260 // 영역 카드 너비 250 + 간격 10
+const GLANCE_STEP = 178 // 한눈에 칸 너비 170 + 간격 8
 const CHANGE_TONE = ['bg-[#f1f2f6]', 'bg-line', 'bg-mint']
 
 /** 영역 이름 칩 (Figma: 13.8px 굵게, 진한 면). */
@@ -82,6 +83,7 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
   const [page, setPage] = useState(0)
   const [mapOpen, setMapOpen] = useState(false)
   const carouselRef = useSwipeScroll<HTMLDivElement>(CARD_STEP)
+  const glanceRef = useSwipeScroll<HTMLDivElement>(GLANCE_STEP)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -156,8 +158,15 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
             </div>
           </section>
 
-          <h2 className="mt-2.5 text-[17px] font-bold tracking-[-0.01em] text-ink">이번 달 한눈에</h2>
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
+          <div className="mt-2.5 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold tracking-[-0.01em] text-ink">이번 달 한눈에</h2>
+            <span className="text-[13.3px] text-muted">{GLANCE.length}개 · 옆으로 넘겨요</span>
+          </div>
+          <div
+            ref={glanceRef}
+            className="-mx-4 mt-2.5 flex cursor-grab snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4 select-none [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="이번 달 한눈에"
+          >
             {GLANCE.map((tile) => (
               <button
                 key={tile.name}
@@ -168,9 +177,9 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
                     navigate(tile.to)
                   } else if (tile.target) goSummary(tile.target)
                 }}
-                className={`relative flex h-[140px] min-w-0 flex-col justify-end rounded-[16px] border border-line px-2.5 pb-2 text-left ${tile.tone} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+                className={`relative flex h-[140px] w-[170px] shrink-0 snap-start flex-col justify-end rounded-[16px] border border-line px-2.5 pb-2 text-left ${tile.tone} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
               >
-                <img src={characterUrl(tile.character)} alt="" aria-hidden className="absolute top-2 left-1/2 h-[64px] w-auto max-w-[calc(100%-12px)] -translate-x-1/2 object-contain" />
+                <img src={characterUrl(tile.character)} alt="" aria-hidden draggable={false} className="absolute top-2 left-1/2 h-[64px] w-auto max-w-[calc(100%-12px)] -translate-x-1/2 object-contain" />
                 <span className="text-[11px] leading-[1.6] font-bold text-ink">{tile.label}</span>
                 <span className="text-sm leading-[1.3] font-bold text-ink">{tile.name}</span>
               </button>
