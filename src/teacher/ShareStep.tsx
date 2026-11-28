@@ -1,5 +1,5 @@
 import { GUARDIANS } from '../data/mock.ts'
-import { CheckIcon, CheckRow, SMALL_SECONDARY } from './parts.tsx'
+import { CheckIcon, CheckRow, SMALL_PRIMARY, SMALL_SECONDARY } from './parts.tsx'
 import ParentPreview, { type PreviewTarget } from './ParentPreview.tsx'
 
 /** 보내기 전 살펴보기 한 줄. ok가 아니면 노란 ! 와 함께 버튼(미리보기에서 보기 · 고치러 가기)이 붙습니다. */
@@ -9,6 +9,8 @@ export type ShareCheck = {
   title: string
   sub: string
   action?: { label: string; onClick: () => void }
+  /** 그 자리에서 바로 고치는 버튼. 있으면 action은 옆의 작은 글자 링크로 내려갑니다. */
+  fix?: { label: string; onClick: () => void }
 }
 
 type Props = {
@@ -46,7 +48,22 @@ export default function ShareStep({ checks, scope, previewScope, onScope, teache
                   <b className="block text-[14.5px] leading-[1.5] font-bold text-ink">{check.title}</b>
                   <span className="block text-[13.8px] leading-[1.5] text-muted">{check.sub}</span>
                 </div>
-                {!check.ok && check.action ? (
+                {!check.ok && check.fix ? (
+                  <div className="flex shrink-0 items-center gap-3">
+                    {check.action ? (
+                      <button
+                        type="button"
+                        className="text-[14.3px] font-semibold text-muted underline underline-offset-2 hover:text-ink"
+                        onClick={check.action.onClick}
+                      >
+                        {check.action.label}
+                      </button>
+                    ) : null}
+                    <button type="button" className={SMALL_PRIMARY} onClick={check.fix.onClick}>
+                      {check.fix.label}
+                    </button>
+                  </div>
+                ) : !check.ok && check.action ? (
                   <button type="button" className={SMALL_SECONDARY} onClick={check.action.onClick}>
                     {check.action.label}
                   </button>

@@ -400,8 +400,9 @@ function OriginTable({
             {exposed > 0 ? '이 기록에 다른 아이 정보가 함께 있어요' : '다른 아이 정보를 모두 가렸어요'}
           </b>
           <p className="mt-0.5 text-[13.8px] text-muted">
-            {[names ? `친구 이름 ${names}개` : '', homes ? `가정 이야기 ${homes}줄` : ''].filter(Boolean).join(' · ')} ·{' '}
-            {exposed > 0 ? '학부모에게 보내기 전에 가려 주세요.' : '학부모에게는 오른쪽 글로 보여요.'}
+            {exposed > 0
+              ? `${[names ? `친구 이름 ${names}개` : '', homes ? `가정 이야기 ${homes}줄` : ''].filter(Boolean).join(' · ')}가 들어 있어요 · 학부모에게 보내기 전에 가려 주세요.`
+              : '학부모에게는 오른쪽 글로 보여요.'}
           </p>
         </div>
       ) : null}

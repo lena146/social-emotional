@@ -57,8 +57,9 @@ import {
  * 학부모 화면은 이 값을 읽지 않고, 교사 화면도 학부모 화면이 읽는 저장값에는 아무것도 쓰지 않습니다.
  * v4: v0.4 화면(핵심 기록 바꾸기·가리기·출처 더하기·표현 점검)으로 바뀌어 키를 새로 씁니다.
  * v5: 기록 고르기를 아무것도 고르지 않은 상태로 시작하도록 바뀌어 키를 새로 씁니다.
+ * v6: 1-3 원문 예시가 「이름: 친구가 쓴 말」 줄만 남도록 바뀌어(가린 줄 번호가 달라짐) 키를 새로 씁니다.
  */
-const DRAFT_KEY = "sel-s1-teacher-draft-v5";
+const DRAFT_KEY = "sel-s1-teacher-draft-v6";
 
 const STEPS = [
   { id: 1, label: "기록 고르기" },
@@ -498,15 +499,35 @@ export default function TeacherPage() {
   const noSource = areaSentences.filter(
     (sentence) => sourcesOf(sentence.id).length === 0,
   );
-  const exposed = (() => {
-    for (const sentence of areaSentences) {
-      for (const recordId of sourcesOf(sentence.id)) {
-        if (ORIGIN_LINES[recordId] && exposedCount(recordId, masks[recordId]) > 0)
-          return { sentence, recordId };
-      }
-    }
-    return null;
-  })();
+  /** 출처 기록 가운데 원문에 다른 아이 정보가 있는 기록 (가렸든 안 가렸든). */
+  const otherInfoSources = areaSentences.flatMap((sentence) =>
+    sourcesOf(sentence.id)
+      .filter((recordId) => ORIGIN_LINES[recordId])
+      .map((recordId) => ({ sentence, recordId })),
+  );
+  const exposedAll = otherInfoSources.filter(
+    ({ recordId }) => exposedCount(recordId, masks[recordId]) > 0,
+  );
+  const exposed = exposedAll[0] ?? null;
+
+  /** 이 기록의 다른 아이 이름을 모두 「친구」로 (1-3·1-4 같은 상태). 5초 안에 되돌릴 수 있어요. */
+  function maskNames(recordIds: string[]) {
+    const targets = [...new Set(recordIds)];
+    setMasks((current) => {
+      const next = { ...current };
+      for (const recordId of targets)
+        next[recordId] = { ...(current[recordId] ?? NO_MASK), names: true };
+      return next;
+    });
+    showUndo("이름을 모두 「친구」로 가렸어요", () =>
+      setMasks((current) => {
+        const next = { ...current };
+        for (const recordId of targets)
+          next[recordId] = { ...(current[recordId] ?? NO_MASK), names: false };
+        return next;
+      }),
+    );
+  }
 
   const checks: ShareCheck[] = [
     openAreas.length === 0
@@ -572,15 +593,28 @@ export default function TeacherPage() {
           {
             id: "others",
             ok: false,
-            title: "출처 기록에 다른 아이 정보가 남아 있어요",
-            sub: `${RECORDS.find((record) => record.id === exposed.recordId)?.activity ?? ""} · 친구 이름이나 가정 이야기를 가려 주세요`,
+            title: "출처 기록에 다른 아이 이름이 남아 있어요",
+            sub: `${RECORDS.find((record) => record.id === exposed.recordId)?.activity ?? ""} · 친구 이름을 「친구」로 가려 주세요`,
+            fix: {
+              label: "이름 모두 「친구」로 가리기",
+              onClick: () => maskNames(exposedAll.map((item) => item.recordId)),
+            },
             action: {
               label: "가리러 가기",
               onClick: () => openSource(exposed.sentence.id),
             },
           },
         ]
-      : []),
+      : otherInfoSources.length > 0
+        ? [
+            {
+              id: "others",
+              ok: true,
+              title: "다른 아이 이름을 모두 가렸어요",
+              sub: "학부모에게는 「친구」로 보여요",
+            },
+          ]
+        : []),
     {
       id: "memo",
       ok: true,
@@ -845,21 +879,7 @@ export default function TeacherPage() {
                 [id]: (current[id] ?? []).filter((item) => item !== recordId),
               }));
             }}
-            onMaskNames={(recordId) => {
-              setMasks((current) => ({
-                ...current,
-                [recordId]: { ...(current[recordId] ?? NO_MASK), names: true },
-              }));
-              showUndo("이름을 모두 「친구」로 가렸어요", () =>
-                setMasks((current) => ({
-                  ...current,
-                  [recordId]: {
-                    ...(current[recordId] ?? NO_MASK),
-                    names: false,
-                  },
-                })),
-              );
-            }}
+            onMaskNames={(recordId) => maskNames([recordId])}
             onToggleLine={(recordId, index) =>
               setMasks((current) => {
                 const mask = current[recordId] ?? NO_MASK;

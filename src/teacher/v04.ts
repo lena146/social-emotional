@@ -91,7 +91,7 @@ export const ORIGIN_LINES: Record<string, OriginLine[]> = {
   r07: [
     { kind: 'name', name: '민서', text: '기다려 줘서 고마워' },
     { kind: 'name', name: '도윤', text: '놀이 규칙을 잘 설명해 줘' },
-    { kind: 'home', text: '주말에 동생이랑 싸워서 속상했대' },
+    { kind: 'name', name: '지안', text: '같이 놀자고 먼저 말해 줘' },
     { kind: 'ok', text: '잘 웃어 · 친절해' },
   ],
 }

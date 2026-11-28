@@ -141,13 +141,8 @@ export default function S2TeacherPage() {
 
   let primary: ReactNode = null
   let back: ReactNode = null
-  if (state.step === 1) {
-    primary = (
-      <Primary disabled={selected !== 'haram' || working !== null} onClick={prepare}>
-        <PendingLabel pending={working === 'gather'} label={`${pickedName} 상담 준비하기`} pendingLabel="자료 모으는 중…" />
-      </Primary>
-    )
-  } else if (state.step === 2) {
+  // 1단계: 「하람 상담 준비하기」는 오른쪽 「상담에 모일 자료」 칸 안에만 둡니다(머리·아래 바에는 없음).
+  if (state.step === 2) {
     back = <Secondary onClick={() => goStep(1)}>이전</Secondary>
     primary = (
       <Primary disabled={wait.pending !== null} onClick={start}>
@@ -161,7 +156,7 @@ export default function S2TeacherPage() {
         {state.finished ? '다음: 상담일지' : '상담 마치기 · AI가 상담일지로 정리'}
       </Primary>
     )
-  } else {
+  } else if (state.step === 4) {
     back = <Secondary onClick={() => goStep(3)}>이전</Secondary>
     primary = (
       <Primary disabled={wait.pending !== null} onClick={share}>
@@ -185,7 +180,7 @@ export default function S2TeacherPage() {
     )
 
   const footer =
-    working || state.shared ? null : (
+    working || state.shared || state.step === 1 ? null : (
       <Footer note={state.step === 2 && state.present ? `확인할 것 ${checkedCount}개를 학부모에게 미리 보냈어요.` : undefined}>
         {back}
         {primary}
@@ -241,7 +236,7 @@ export default function S2TeacherPage() {
                 onClick={prepare}
                 className="w-full rounded-full bg-action py-3 text-[14.5px] font-bold text-on-action focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
               >
-                하람 상담 준비하기
+                <PendingLabel pending={working === 'gather'} label={`${pickedName} 상담 준비하기`} pendingLabel="자료 모으는 중…" />
               </button>
             }
           />
