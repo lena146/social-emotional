@@ -38,9 +38,13 @@ export default function S2TeacherPage() {
   // 상담 시작·공유: 누른 순간 로그, 잠깐 뒤 다음 화면.
   const wait = usePending<'start' | 'share'>()
 
-  useEffect(() => saveS2(S2_TEACHER_KEY, state), [state])
+  useEffect(() => {
+    saveS2(S2_TEACHER_KEY, state)
+  }, [state])
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
-  useEffect(() => window.scrollTo(0, 0), [state.step, state.shared])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [state.step, state.shared])
 
   // 브라우저 뒤로가기·앞으로가기를 화면 안 단계 이동으로 받습니다.
   const view = state.shared ? 'done' : String(state.step)

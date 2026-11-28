@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SCENARIOS } from '../lib/role.ts'
+import { resetExperiment } from '../lib/storage.ts'
 
 export default function RoleHub({ role }: { role: 'teacher' | 'parent' }) {
   const list = SCENARIOS[role]
@@ -17,12 +18,12 @@ export default function RoleHub({ role }: { role: 'teacher' | 'parent' }) {
             {'pre' in s ? (
               <Link
                 to={s.pre.to}
-                className="mb-2 block rounded-[18px] bg-card px-5 py-4 text-base font-semibold text-step-ink transition hover:bg-soft md:px-6"
+                className="mb-2 block rounded-[18px] border border-line bg-card px-5 py-4 text-base font-semibold text-step-ink transition hover:bg-soft md:px-6"
               >
                 과업 {s.no} · {s.pre.label}
               </Link>
             ) : null}
-            <Link to={s.to} className="block rounded-[18px] bg-card px-5 py-6 transition hover:bg-soft md:px-6">
+            <Link to={s.to} className="block rounded-[18px] border border-line bg-card px-5 py-6 transition hover:bg-soft md:px-6">
               <span className="text-sm font-semibold text-step-ink">과업 {s.no}</span>
               <span className="mt-1 block text-xl font-semibold">{s.title}</span>
               <span className="mt-2 block text-base leading-7 text-muted">{s.desc}</span>
@@ -30,6 +31,22 @@ export default function RoleHub({ role }: { role: 'teacher' | 'parent' }) {
           </li>
         ))}
       </ol>
+
+      {/* 검수·시연용: 입력하고 진행한 내용을 모두 지우고 과업 #1 첫 화면 상태로 되돌립니다. */}
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+        <p className="text-sm text-muted">처음부터 다시 해 보려면 진행한 내용을 지워요.</p>
+        <button
+          type="button"
+          onClick={() => {
+            if (!window.confirm('지금까지 입력하고 진행한 내용을 모두 지우고 처음 상태로 돌릴까요?')) return
+            resetExperiment()
+            window.location.replace(window.location.pathname)
+          }}
+          className="rounded-full border border-line-strong px-4 py-2 text-sm font-semibold text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          진행 초기화
+        </button>
+      </div>
     </main>
   )
 }

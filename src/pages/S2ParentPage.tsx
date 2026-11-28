@@ -14,7 +14,9 @@ export default function S2ParentPage() {
   // 답 보내기·확인했어요: 누른 순간 로그, 잠깐 뒤 다음 화면. 기다리는 동안 다른 이동은 막습니다.
   const wait = usePending<'send' | 'confirm'>()
 
-  useEffect(() => saveS2(S2_PARENT_KEY, state), [state])
+  useEffect(() => {
+    saveS2(S2_PARENT_KEY, state)
+  }, [state])
 
   function patch(next: Partial<ParentState>) {
     if (wait.isBusy() && next.screen) return

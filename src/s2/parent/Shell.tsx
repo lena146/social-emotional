@@ -19,7 +19,9 @@ type Props = {
 
 export default function Shell({ title, back, right, scrollKey, action, children }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
-  useEffect(() => scroller.current?.scrollTo(0, 0), [scrollKey])
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 0)
+  }, [scrollKey])
 
   const backInner = (
     <>

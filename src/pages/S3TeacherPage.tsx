@@ -47,7 +47,9 @@ export default function S3TeacherPage() {
   const reply = usePending<'reply'>()
   const move = usePending<'next' | 'confirm'>()
 
-  useEffect(() => saveS3State(state), [state])
+  useEffect(() => {
+    saveS3State(state)
+  }, [state])
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [step, done])
