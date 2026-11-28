@@ -1,51 +1,89 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { STUDENT_NAME, chipRequest, type ActivityId, type ChipId } from '../data/mockS3.ts'
+import { useEffect, useRef, useState } from 'react'
 import { bumpS3, logS3Confirmed } from '../lib/logS3.ts'
 import { useStepHistory } from '../lib/useStepHistory.ts'
-import AiPanel from '../s3/AiPanel.tsx'
-import { matchChip, newId, respond, swapOutcome, undoPlan, type Outcome } from '../s3/chat.ts'
+import ActivityStep from '../s3/ActivityStep.tsx'
 import ConfirmStep from '../s3/ConfirmStep.tsx'
-import PlanStep from '../s3/PlanStep.tsx'
-import { loadS3State, saveS3State, type ChatMsg, type S3State, type S3Step } from '../s3/state.ts'
+import GoalStep from '../s3/GoalStep.tsx'
+import { activitiesFor, adjustsOf, loadS3State, saveS3State, type S3State, type S3Step } from '../s3/state.ts'
+import {
+  CLASS_INFO,
+  CUSTOM_GOAL_REASON,
+  GOALS,
+  LIBRARY_ACTIVITIES,
+  MORNING_TO_CLOSING,
+  RESUGGEST_MORE,
+  RESUGGEST_TIME_WORDS,
+  STUDENT_BY_ID,
+} from '../s3/v04.ts'
 import { PendingLabel, StepFade, usePending, WAIT } from '../ui/Loading.tsx'
+import { StepHead } from '../teacher/parts.tsx'
 import TeacherChrome, { ChromeFooter as Footer, ChromePrimary as Primary, ChromeSecondary as Secondary } from '../teacher/TeacherChrome.tsx'
 
 const S3_STEPS = [
-  { id: 1, label: 'AI와 계획 세우기' },
-  { id: 2, label: '확정' },
+  { id: 1, label: '목표 정하기' },
+  { id: 2, label: '활동 고르기' },
+  { id: 3, label: '계획 확정' },
 ] as const
 
-const HEAD: Record<S3Step, { title: string; sub: string; primary: string }> = {
+const HEAD: Record<S3Step, { title: string; sub: string; primary: string; pending: string }> = {
   1: {
-    title: 'AI와 계획 세우기',
-    sub: `반 전체 목표와 ${STUDENT_NAME}이 기록으로 AI가 지원을 추천했어요. 오른쪽 대화로 학급 사정에 맞게 바꿔요.`,
-    primary: '이 계획으로 확정',
+    title: '10월 사회정서학습 목표 정하기',
+    sub: '우리 반 10월 기록을 바탕으로 학급 공동 목표를 정하고, 따로 목표가 필요한 학생을 체크해요.',
+    primary: '활동 고르기',
+    pending: '활동 제안 받는 중…',
   },
   2: {
-    title: '계획 확정',
-    sub: '확정할 계획안을 한 장으로 모았어요. 읽어 보고 확정해요.',
+    title: '목표에 맞는 활동 고르기',
+    sub: '학급 목표에는 반 전체 활동을, 개별 목표에는 학급 활동 안에서 할 조정을 골라요. 제안마다 까닭을 함께 봐요.',
+    primary: '계획 확정으로',
+    pending: '계획서 만드는 중…',
+  },
+  3: {
+    title: '10월 사회정서학습 계획',
+    sub: '학급 전체 계획과 개별 학생 계획을 한 장으로 모았어요. 읽어 보고 확정해요.',
     primary: '확정하고 마치기',
+    pending: '확정하는 중…',
   },
 }
 
-function Head({ title, sub, action }: { title: string; sub: string; action?: ReactNode }) {
-  return (
-    <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-5">
-      <div className="min-w-0">
-        <h1 className="text-[28px] leading-tight font-extrabold tracking-[-0.02em]">{title}</h1>
-        <p className="mt-1.5 text-[14.5px] text-muted">{sub}</p>
-      </div>
-      {action ? <div className="hidden shrink-0 md:block">{action}</div> : null}
-    </div>
-  )
+/** 「✦ 다시 제안받기」 각본: 시간 이야기면 아침 활동을 종례로 바꾸고, 아니면 다음 제안을 하나 더. */
+function resuggestOutcome(current: S3State, text: string): { next: S3State; note: string } {
+  const timeAsk = RESUGGEST_TIME_WORDS.some((word) => text.includes(word))
+  if (timeAsk) {
+    const index = current.list.findIndex((a) => MORNING_TO_CLOSING[a.id])
+    if (index >= 0) {
+      const from = current.list[index]
+      const to = MORNING_TO_CLOSING[from.id]
+      const list = [...current.list]
+      list[index] = to
+      const picked = current.picked.includes(from.id) ? [...current.picked.filter((id) => id !== from.id), to.id] : current.picked
+      return {
+        next: { ...current, list, picked, fresh: [...current.fresh, to.id] },
+        note: `✦ 「${from.title}」를 「${to.title}」로 바꿨어요. 나머지 활동은 그대로예요.`,
+      }
+    }
+  }
+  const more = RESUGGEST_MORE[current.goal].find((a) => !current.list.some((x) => x.id === a.id))
+  if (!more) return { next: current, note: '✦ 지금 기록으로는 더 제안할 활동이 없어요. 「+ 학급 자료실에서 더 찾기」로 찾아보세요.' }
+  return {
+    next: { ...current, list: [...current.list, more], fresh: [...current.fresh, more.id] },
+    note: `✦ 「${more.title}」를 새로 제안했어요. 고르면 계획에 들어가요.`,
+  }
+}
+
+function toggle(list: string[], id: string) {
+  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
 }
 
 export default function S3TeacherPage() {
   const [state, setState] = useState<S3State>(loadS3State)
-  const { step, plan, changed, chat, done } = state
-  // AI 답 대기(입력 중 말풍선)와 단계 이동 대기(버튼 안 점). 기다리는 동안 다시 눌러도 한 번만 처리합니다.
-  const reply = usePending<'reply'>()
+  const [suggestNote, setSuggestNote] = useState<string | null>(null)
+  const { step, done } = state
   const move = usePending<'next' | 'confirm'>()
+  const library = usePending<'library'>()
+  const suggest = usePending<'suggest'>()
+  const stateRef = useRef(state)
+  stateRef.current = state
 
   useEffect(() => {
     saveS3State(state)
@@ -54,142 +92,170 @@ export default function S3TeacherPage() {
     window.scrollTo({ top: 0 })
   }, [step, done])
 
-  // 브라우저 뒤로가기·앞으로가기를 단계 이동으로 받습니다. 확정 뒤는 'done'.
   useStepHistory(done ? 'done' : String(step), (view) => {
     if (view === 'done') return
     const next = Number(view)
-    if (next === 1 || next === 2) goStep(next)
+    if (next === 1 || next === 2 || next === 3) goStep(next)
   })
+
+  /** 목표가 바뀌었으면 3-2 목록을 그 목표의 제안으로 새로 채웁니다. */
+  function withList(current: S3State): S3State {
+    if (current.listGoal === current.goal) return current
+    const { list, picked } = activitiesFor(current.goal)
+    return { ...current, listGoal: current.goal, list, picked, libraryFound: false, fresh: [] }
+  }
 
   function goStep(next: S3Step) {
     if (move.isBusy()) return
-    setState((current) => ({ ...current, step: next, done: false }))
+    setSuggestNote(null)
+    setState((current) => withList({ ...current, step: next, done: false }))
   }
 
-  /**
-   * 요청은 바로 대화에 올리고, AI 답은 잠깐(입력 중 말풍선) 뒤에 붙입니다.
-   * 답은 그때의 계획으로 계산합니다. 새 변경이 오면 아직 답하지 않은 앞 변경은 그대로 반영된 것으로 닫습니다.
-   */
-  function ask(userText: string | null, outcomeFor: (plan: S3State['plan']) => Outcome, log: () => void) {
-    if (reply.isBusy()) return
-    log()
-    reply.run(
-      'reply',
-      WAIT.reply,
-      () => apply(outcomeFor, null),
-      () => {
-        if (userText) setState((current) => ({ ...current, chat: [...current.chat, { id: newId(), role: 'user', text: userText }] }))
-      },
+  // ---------- 3-1 ----------
+  function setGoal(goal: S3State['goal']) {
+    bumpS3('goalChanges')
+    setState((current) => {
+      const { reason: _drop, ...edits } = current.edits
+      void _drop
+      return { ...current, goal, edits }
+    })
+  }
+
+  function setCustomGoal(text: string) {
+    bumpS3('customGoals')
+    setState((current) => {
+      const { reason: _drop, ...edits } = current.edits
+      void _drop
+      return { ...current, goal: 'custom', customGoal: text, edits }
+    })
+  }
+
+  function toggleStudent(id: string) {
+    bumpS3('studentToggles')
+    setState((current) => {
+      const adjustPicks = current.adjustPicks[id]
+        ? current.adjustPicks
+        : { ...current.adjustPicks, [id]: adjustsOf(id).filter((a) => a.picked).map((a) => a.id) }
+      return { ...current, checked: toggle(current.checked, id), adjustPicks }
+    })
+  }
+
+  function typeGoal(id: string, text: string) {
+    setState((current) => ({ ...current, typedGoals: { ...current.typedGoals, [id]: text } }))
+  }
+
+  // ---------- 3-2 ----------
+  function pick(id: string) {
+    bumpS3('activityToggles')
+    setState((current) => ({ ...current, picked: toggle(current.picked, id) }))
+  }
+
+  function adjust(studentId: string, adjustId: string) {
+    bumpS3('adjustToggles')
+    setState((current) => {
+      const { [`adjust:${studentId}`]: _drop, ...edits } = current.edits
+      void _drop
+      return { ...current, adjustPicks: { ...current.adjustPicks, [studentId]: toggle(current.adjustPicks[studentId] ?? [], adjustId) }, edits }
+    })
+  }
+
+  function findLibrary() {
+    if (library.isBusy()) return
+    bumpS3('libraryFinds')
+    library.run('library', WAIT.ai, () =>
+      setState((current) => {
+        const add = LIBRARY_ACTIVITIES.filter((a) => !current.list.some((x) => x.id === a.id))
+        return { ...current, list: [...current.list, ...add], libraryFound: true, fresh: [...current.fresh, ...add.map((a) => a.id)] }
+      }),
     )
   }
 
-  function apply(outcomeFor: (plan: S3State['plan']) => Outcome, userText: string | null) {
-    setState((current) => {
-      const outcome = outcomeFor(current.plan)
-      const closed = outcome.undoable
-        ? current.chat.map((msg): ChatMsg => (msg.role === 'ai' && msg.status === 'open' ? { ...msg, status: 'none' } : msg))
-        : current.chat
-      const added: ChatMsg[] = []
-      if (userText) added.push({ id: newId(), role: 'user', text: userText })
-      added.push({
-        id: newId(),
-        role: 'ai',
-        reply: outcome.reply,
-        activity: outcome.plan.activity,
-        prev: outcome.undoable ? current.plan : null,
-        status: outcome.undoable ? 'open' : 'none',
-      })
-      return { ...current, plan: outcome.plan, changed: outcome.changed.length > 0 ? outcome.changed : current.changed, chat: [...closed, ...added] }
+  function resuggest(text: string) {
+    if (suggest.isBusy()) return
+    bumpS3('resuggests')
+    setSuggestNote(null)
+    suggest.run('suggest', WAIT.reply, () => {
+      const { next: updated, note } = resuggestOutcome(stateRef.current, text)
+      setState(updated)
+      setSuggestNote(note)
     })
   }
 
-  function askChip(chip: ChipId) {
-    ask(chipRequest(chip, plan.slot), (current) => respond(current, chip), () => bumpS3('chipRequests'))
+  // ---------- 3-3 ----------
+  function editDoc(key: string, text: string) {
+    bumpS3('docEdits')
+    setState((current) => ({ ...current, edits: { ...current.edits, [key]: text } }))
   }
 
-  function askTyped(text: string) {
-    const chip = matchChip(text)
-    ask(text, (current) => respond(current, chip), () => {
-      bumpS3('typedRequests')
-      if (!chip) bumpS3('unmatched')
+  function next() {
+    if (move.isBusy() || suggest.isBusy() || library.isBusy()) return
+    const to = (step + 1) as S3Step
+    move.run('next', WAIT.send, () => {
+      setSuggestNote(null)
+      setState((current) => withList({ ...current, step: to, done: false }))
     })
-  }
-
-  function swap(id: ActivityId) {
-    ask(null, (current) => swapOutcome(current, id), () => bumpS3('swaps'))
-  }
-
-  function setStatus(id: string, status: 'liked' | 'undone') {
-    setState((current) => {
-      const target = current.chat.find((msg) => msg.id === id)
-      if (!target || target.role !== 'ai' || target.status !== 'open') return current
-      return {
-        ...current,
-        plan: status === 'undone' && target.prev ? undoPlan(current.plan, target.prev) : current.plan,
-        changed: status === 'undone' ? [] : current.changed,
-        chat: current.chat.map((msg) => (msg.id === id ? { ...target, status } : msg)),
-      }
-    })
-  }
-
-  function toConfirm() {
-    if (reply.isBusy()) return
-    move.run('next', WAIT.send, () => setState((current) => ({ ...current, step: 2, done: false })))
   }
 
   function confirm() {
     if (move.isBusy()) return
     logS3Confirmed()
-    move.run('confirm', WAIT.send, () => setState((current) => ({ ...current, step: 2, done: true })))
+    move.run('confirm', WAIT.send, () => setState((current) => ({ ...current, step: 3, done: true })))
   }
 
+  const goal = GOALS.find((g) => g.id === state.goal)
+  const goalTitle = goal?.title ?? state.customGoal ?? ''
+  const goalArea = goal?.area ?? null
+  const goalReason = goal?.reason ?? CUSTOM_GOAL_REASON
+  // 체크했지만 개별 목표를 아직 쓰지 않은 학생 (제안 없는 학생)
+  const missing = state.checked.filter((id) => !STUDENT_BY_ID.get(id)?.goal && !state.typedGoals[id]?.trim())
+
   const head = HEAD[step]
-  const primaryAction = step === 1 ? toConfirm : confirm
   const primary = done ? null : (
-    <Primary onClick={primaryAction}>
-      <PendingLabel pending={move.pending !== null} label={head.primary} pendingLabel={step === 1 ? '계획 정리하는 중…' : '확정하는 중…'} />
+    <Primary onClick={step === 3 ? confirm : next}>
+      <PendingLabel pending={move.pending !== null} label={head.primary} pendingLabel={head.pending} />
     </Primary>
   )
 
   const footer = done ? null : (
-    <Footer>
-      {step === 2 ? <Secondary onClick={() => goStep(1)}>이전</Secondary> : null}
+    <Footer
+      note={
+        step === 1 && missing.length > 0
+          ? `${missing.map((id) => STUDENT_BY_ID.get(id)?.name).join(', ')}의 개별 목표를 아직 쓰지 않았어요. 3단계 계획서에서도 고칠 수 있어요.`
+          : undefined
+      }
+    >
+      {step > 1 ? <Secondary onClick={() => goStep((step - 1) as S3Step)}>이전</Secondary> : null}
       {primary}
     </Footer>
   )
 
   return (
-    <TeacherChrome
-      step={step}
-      draftReady
-      onStep={(next) => goStep(next === 2 ? 2 : 1)}
-      steps={S3_STEPS}
-      context={`개별 지원 준비 · ${STUDENT_NAME}`}
-      footer={footer}
-    >
-      <Head title={done ? '계획을 확정했어요' : head.title} sub={done ? '확정한 계획이에요. 다음 과업으로 넘어가도 돼요.' : head.sub} action={primary} />
+    <TeacherChrome step={step} draftReady onStep={(n) => goStep(n === 3 ? 3 : n === 2 ? 2 : 1)} steps={S3_STEPS} context={CLASS_INFO.context} footer={footer}>
+      <StepHead
+        title={done ? '계획을 확정했어요' : head.title}
+        sub={done ? '확정한 계획이에요. 학급 계획은 주간 수업 계획에, 개별 계획은 학생 기록에 이어져요.' : head.sub}
+        action={primary}
+      />
       <StepFade stepKey={done ? 'done' : String(step)}>
-      {step === 1 ? (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-          <PlanStep plan={plan} changed={changed} onSwap={swap} />
-          <AiPanel
-            chat={chat}
-            typing={reply.pending !== null}
-            onChip={askChip}
-            onType={askTyped}
-            onLike={(id) => {
-              bumpS3('likes')
-              setStatus(id, 'liked')
-            }}
-            onUndo={(id) => {
-              bumpS3('undos')
-              setStatus(id, 'undone')
-            }}
+        {step === 1 ? (
+          <GoalStep state={state} onGoal={setGoal} onCustomGoal={setCustomGoal} onToggleStudent={toggleStudent} onTypeGoal={typeGoal} />
+        ) : step === 2 ? (
+          <ActivityStep
+            state={state}
+            goalTitle={goalTitle}
+            goalArea={goalArea}
+            libraryPending={library.pending !== null}
+            suggestPending={suggest.pending !== null}
+            suggestNote={suggestNote}
+            onPick={pick}
+            onAdjust={adjust}
+            onLibrary={findLibrary}
+            onResuggest={resuggest}
+            onMaterial={() => bumpS3('materialViews')}
           />
-        </div>
-      ) : (
-        <ConfirmStep plan={plan} done={done} />
-      )}
+        ) : (
+          <ConfirmStep state={state} goalTitle={goalTitle} goalArea={goalArea} goalReason={goalReason} onEdit={editDoc} />
+        )}
       </StepFade>
     </TeacherChrome>
   )
