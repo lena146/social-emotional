@@ -1,16 +1,16 @@
-import { CHIPS, CHIP_KEYWORDS, type ChatTopic, type ChipId } from '../../data/mockChat.ts'
+import { CHIP_KEYWORDS, CHIP_LABEL, type ChatTopic, type ChipId } from '../../data/mockChat.ts'
 
-// v0.3에서 기록·답이 바뀌어 키를 새로 씁니다.
-const CHAT_KEY = 'sel-parent-chat-v3'
+// v0.4에서 질문 칩(더 확인할 곳)과 답 모양이 바뀌어 키를 새로 씁니다. 학부모 브라우저 안에서만 쓰는 값입니다.
+const CHAT_KEY = 'sel-parent-chat-v4'
 
 export type AnswerKey = ChipId | 'clarify' | 'draftIntro'
 
 export type ChatMsg =
   | { id: string; role: 'user'; text: string; chip: ChipId | null; matched: ChipId | null }
-  | { id: string; role: 'ai'; answer: AnswerKey }
+  | { id: string; role: 'ai'; answer: AnswerKey; /** 「선생님께 여쭤 볼까요?」 카드를 닫았는지 */ offerClosed?: boolean }
   | { id: string; role: 'draft'; text: string; original: string; sent: boolean }
 
-/** 대화를 연 자리. 문장(문장 id)이나 영역(area-…), 요약(summary)에 연결해 저장합니다. */
+/** 대화를 연 자리. 요약(summary)이나 활동(activity-기록 id)에 연결해 저장합니다. */
 export type ChatContext = {
   key: string
   topic: ChatTopic
@@ -19,7 +19,7 @@ export type ChatContext = {
   recordIds: string[] // 「어떤 기록?」에 답할 기록
 }
 
-const CHIP_IDS = new Set<string>(CHIPS.map((chip) => chip.id))
+const CHIP_IDS = new Set<string>(Object.keys(CHIP_LABEL))
 const ANSWER_KEYS = new Set<string>([...CHIP_IDS, 'clarify', 'draftIntro'])
 
 function validMsg(value: unknown): value is ChatMsg {
@@ -33,7 +33,7 @@ function validMsg(value: unknown): value is ChatMsg {
       (msg.matched === null || CHIP_IDS.has(msg.matched as string))
     )
   }
-  if (msg.role === 'ai') return ANSWER_KEYS.has(msg.answer as string)
+  if (msg.role === 'ai') return ANSWER_KEYS.has(msg.answer as string) && (msg.offerClosed === undefined || typeof msg.offerClosed === 'boolean')
   if (msg.role === 'draft') {
     return typeof msg.text === 'string' && typeof msg.original === 'string' && typeof msg.sent === 'boolean'
   }

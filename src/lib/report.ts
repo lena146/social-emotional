@@ -1,58 +1,7 @@
-import { HOME_ACTIVITIES, RECORDS, TEACHER_NOTE_DEFAULT, defaultSharedReport, visibleSentences } from '../data/mock.ts'
-import { loadSharedReport, type SharedReport } from './storage.ts'
+import { HOME_ACTIVITIES, RECORDS, TEACHER_NOTE_DEFAULT, visibleSentences } from '../data/mock.ts'
+import type { SharedReport } from './storage.ts'
 
-export function fallbackReport(): SharedReport {
-  const base = defaultSharedReport()
-  return {
-    records: base.records,
-    sentences: base.sentences,
-    homeActivities: base.homeActivities,
-    teacherNote: base.teacherNote,
-  }
-}
-
-const AREA_IDS = new Set<string>(['mind', 'self', 'relation', 'community'])
-
-function isText(value: unknown): value is string {
-  return typeof value === 'string'
-}
-
-/** 저장된 리포트에서 모양이 깨진 항목을 걸러 냅니다. 남는 기록이 없으면 기본 리포트를 씁니다. */
-function sanitize(report: SharedReport): SharedReport | null {
-  const records = report.records.filter(
-    (record) =>
-      record &&
-      isText(record.id) &&
-      isText(record.date) &&
-      isText(record.weekday) &&
-      isText(record.activity) &&
-      isText(record.content) &&
-      AREA_IDS.has(record.area),
-  )
-  if (records.length === 0) return null
-  const sentences = report.sentences.filter(
-    (sentence) =>
-      sentence &&
-      isText(sentence.id) &&
-      isText(sentence.text) &&
-      isText(sentence.section) &&
-      Array.isArray(sentence.evidenceIds),
-  )
-  const homeActivities = report.homeActivities.filter(
-    (item) => item && isText(item.id) && isText(item.title) && isText(item.how) && isText(item.why),
-  )
-  return { records, sentences, homeActivities, teacherNote: report.teacherNote }
-}
-
-export function readParentReport(): SharedReport {
-  let stored: SharedReport | null = null
-  try {
-    stored = loadSharedReport()
-  } catch {
-    stored = null
-  }
-  return (stored && sanitize(stored)) ?? fallbackReport()
-}
+// 학부모 화면은 이 값을 읽지 않습니다(고정 예시 데이터, src/data/parentReport.ts). 교사 화면 안에서만 씁니다.
 
 /**
  * 교사 화면 상태 → 학부모에게 보낼 리포트.
