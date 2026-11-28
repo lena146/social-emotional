@@ -121,7 +121,7 @@ export default function S4ParentPage() {
   }
 
   return (
-    <S4Phone>
+    <S4Phone tabs={step === 0 || step === 4}>
       <Screen
         title={step === 4 ? '완료' : STEP_TITLES[step]}
         count={step < 4 ? `${step + 1} / ${STEP_TITLES.length}` : undefined}

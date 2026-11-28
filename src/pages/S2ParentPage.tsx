@@ -77,7 +77,7 @@ export default function S2ParentPage() {
   }
 
   return (
-    <PhoneFrame>
+    <PhoneFrame tab={state.screen === 'history' || state.screen === 'done' || state.screen === 'items' ? 'counsel' : undefined}>
       <StepFade stepKey={state.screen} className="h-full">
         {screen}
       </StepFade>

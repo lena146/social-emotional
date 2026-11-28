@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { FileText } from 'lucide-react'
 import { PERIOD, REPORT_SHARED_DATE } from '../data/mock.ts'
 import { readParentReport } from '../lib/report.ts'
@@ -43,7 +42,7 @@ export default function ParentPage() {
   }
 
   return (
-    <PhoneFrame>
+    <PhoneFrame tab="report">
           <StepFade stepKey={opened ? 'report' : 'cover'} className="h-full">
           {opened ? (
             <ParentReport report={report} end={<TaskEnd current="/new/parent" quiet />} />
@@ -67,9 +66,6 @@ export default function ParentPage() {
                   <PendingLabel pending={opening.pending !== null} label="리포트 열기" pendingLabel="리포트 여는 중…" />
                 </button>
               </article>
-              <Link to="/" className="mt-8 text-center text-base font-medium text-accent underline">
-                처음으로
-              </Link>
             </div>
           )}
           </StepFade>

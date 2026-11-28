@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
+import { TEACHER_MENU } from '../app/nav.ts'
 import { PERIOD, STUDENT } from '../data/mock.ts'
 import { Character } from '../ui/index.ts'
 
@@ -34,6 +35,27 @@ type Props = {
  * - 1023px 이하: 머리줄 아래에 단계 한 줄(넘치면 그 줄만 가로로 밀림). 머리줄은 붙어 따라오지 않습니다.
  */
 export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHER_STEPS, context, children, footer }: Props) {
+  const { pathname } = useLocation()
+  const menu = (variant: 'side' | 'row') => (
+    <nav aria-label="메뉴" className={variant === 'side' ? 'flex flex-col gap-1' : 'flex gap-1 overflow-x-auto'}>
+      {TEACHER_MENU.map((item) => {
+        const on = pathname === item.to
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            aria-current={on ? 'page' : undefined}
+            className={`rounded-xl text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter ${
+              variant === 'side' ? 'px-3.5 py-2.5' : 'shrink-0 px-3 py-1.5 text-sm'
+            } ${on ? 'bg-white/12 font-extrabold text-white' : 'font-semibold text-white/70 hover:bg-white/8 hover:text-white'}`}
+          >
+            {item.label}
+          </NavLink>
+        )
+      })}
+    </nav>
+  )
+
   const nav = (variant: 'side' | 'row') => (
     <nav className={variant === 'side' ? 'mt-2 flex flex-col gap-1.5' : 'flex gap-1 overflow-x-auto'} aria-label="화면 단계">
       {steps.map((item) => {
@@ -78,14 +100,12 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
       {/* 넓은 화면: 진한 왼쪽 메뉴 */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col gap-1.5 bg-ink px-4 py-6 text-white xl:flex">
         <div className="px-2 pb-4">{logo}</div>
-        <p className="mb-1 px-2 text-xs text-white/60">{context ?? `${STUDENT.name} · ${PERIOD.label}`}</p>
-        {nav('side')}
-        <div className="mt-auto flex flex-col gap-2 px-2 text-xs text-white/60">
-          <Link to="/" className="font-semibold hover:text-white">
-            처음으로
-          </Link>
-          <span>{STUDENT.classLabel} 담임교사</span>
+        {menu('side')}
+        <div className="mt-4 border-t border-white/10 pt-4">
+          <p className="mb-1 px-2 text-xs text-white/60">{context ?? `${STUDENT.name} · ${PERIOD.label}`}</p>
+          {nav('side')}
         </div>
+        <div className="mt-auto px-2 text-xs text-white/60">{STUDENT.classLabel} 담임교사</div>
       </aside>
 
       {/* 좁은 화면: 위쪽 진한 줄 */}
@@ -93,10 +113,9 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
         <div className="flex h-14 items-center justify-between gap-4 px-4 md:px-6">
           {logo}
           <div className="hidden min-w-0 lg:block">{nav('row')}</div>
-          <Link to="/" className="text-sm font-semibold text-white/75 hover:text-white">
-            처음으로
-          </Link>
+          <div className="hidden md:block">{menu('row')}</div>
         </div>
+        <div className="border-t border-white/10 px-3 py-2 md:hidden">{menu('row')}</div>
         <div className="border-t border-white/10 px-3 py-2 md:px-5 lg:hidden">{nav('row')}</div>
       </header>
 

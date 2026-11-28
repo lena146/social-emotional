@@ -8,7 +8,7 @@ import { PendingLabel } from '../../ui/Loading.tsx'
 type Props = {
   title: string
   /** 뒤로: 함수면 화면 안 이동, 문자열이면 그 주소로. */
-  back: (() => void) | string
+  back?: (() => void) | string
   right?: ReactNode
   /** 바뀌면 스크롤을 맨 위로. */
   scrollKey?: string
@@ -35,7 +35,9 @@ export default function Shell({ title, back, right, scrollKey, action, children 
   return (
     <div className="flex h-full flex-col bg-white">
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3.5 pr-[18px] pl-3">
-        {typeof back === 'string' ? (
+        {back === undefined ? (
+          <b className="truncate text-[15.5px] font-extrabold">{title}</b>
+        ) : typeof back === 'string' ? (
           <Link to={back} className={backClass} aria-label={`뒤로 · ${title}`}>
             {backInner}
           </Link>

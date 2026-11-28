@@ -22,7 +22,7 @@ export function ItemsScreen({
 }) {
   const ready = Boolean(state.home.trim() || state.ask.trim())
   return (
-    <Shell title="선생님이 보낸 자료" back="/" right="1 / 1" action={{ label: '보내기', onClick: onSend, disabled: !ready, pending: pending ? '보내는 중…' : null }}>
+    <Shell title="선생님이 보낸 자료" right="1 / 1" action={{ label: '보내기', onClick: onSend, disabled: !ready, pending: pending ? '보내는 중…' : null }}>
       <PCard look={SENT_AREA_T} className="flex flex-col items-center !py-[18px] text-center">
         <Character name={AREA_CHARACTER[SENT_TO_PARENT.area]} size="md" className="!h-24" decorative />
         <Label className="mt-1.5">{COUNSEL_INFO.counselDateLabel.replace(/\(.\).*/, '')} 상담 전에 봐 주세요</Label>

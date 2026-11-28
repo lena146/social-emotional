@@ -7,8 +7,8 @@ import { PendingLabel } from '../ui/Loading.tsx'
 export const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 /** 학부모 공용 폰 틀(데스크톱은 테두리, 휴대폰은 전체 화면). */
-export function S4Phone({ children }: { children: ReactNode }) {
-  return <PhoneFrame>{children}</PhoneFrame>
+export function S4Phone({ children, tabs = false }: { children: ReactNode; tabs?: boolean }) {
+  return <PhoneFrame tab={tabs ? 'practice' : undefined}>{children}</PhoneFrame>
 }
 
 type ScreenProps = {
