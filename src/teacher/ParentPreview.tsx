@@ -10,7 +10,7 @@ import { AREA_CHIP, AREA_ORDER } from './parts.tsx'
 /**
  * 1-4 오른쪽 「학부모 화면 미리보기 · 휴대폰」.
  * 피그마 v0.4 「1-5 리포트 받기」와 같은 화면을 고정 예시 데이터로 그려 줄여 보여 줍니다(교사 화면 안의 미리보기).
- * 학부모 앱의 데이터나 저장값은 읽지도 쓰지도 않습니다. 교사가 고친 「담임 한마디」·「알 수 있는 범위」만 이 미리보기에 비춥니다.
+ * 학부모 앱의 데이터나 저장값은 읽지도 쓰지도 않습니다. 교사가 고친 「담임 한마디」·「알 수 있는 범위」와 1-4에서 바로 고친 영역 확인·표현·이름 가리기만 이 미리보기에 비춥니다.
  */
 
 const PHONE_W = 390
@@ -62,16 +62,26 @@ const JOURNEY = [
 export const PREVIEW_SCOPE_DEFAULT = '10월 교실 수업 기록 10건으로 만들었어요. 쉬는 시간이나 집에서의 모습은 담기지 않았어요.'
 
 /** 미리보기에서 찾아갈 수 있는 부분. */
-export type PreviewTarget = 'summary' | 'glance' | 'journey' | 'note' | 'scope' | `area-${AreaId}`
+export type PreviewTarget = 'summary' | 'glance' | 'journey' | 'expr' | 'note' | 'scope' | 'areas' | `area-${AreaId}`
 
-type Props = {
+/** 1-4에서 바로 고친 내용이 미리보기에 비치도록 넘겨받는 지금 상태 (교사 화면 안에서만). */
+export type PreviewState = {
+  /** 아직 담임이 확인하지 않은 영역 */
+  openAreas: AreaId[]
+  /** 표현 점검 문장의 지금 글 (뺐으면 null) */
+  exprText: string | null
+  /** 긍정적 관계 카드에 실리는 친구들이 남긴 말 (가렸으면 이름이 「친구」) */
+  friendWords: { name: string; text: string }[]
+}
+
+type Props = PreviewState & {
   teacherNote: string
   scope: string
   /** 「미리보기에서 보기」: 그 부분으로 스크롤하고 1초 반짝입니다. nonce가 바뀔 때마다 다시. */
   flash: { target: PreviewTarget; nonce: number } | null
 }
 
-export default function ParentPreview({ teacherNote, scope, flash }: Props) {
+export default function ParentPreview({ teacherNote, scope, flash, openAreas, exprText, friendWords }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
 
@@ -119,7 +129,9 @@ export default function ParentPreview({ teacherNote, scope, flash }: Props) {
                 <br />
                 10월 리포트
               </h1>
-              <p className="mt-2 text-[13.3px] text-muted">10월 수업 기록 10건 · 담임 선생님 확인 10/30</p>
+              <p className="mt-2 text-[13.3px] text-muted">
+                10월 수업 기록 10건 · {openAreas.length > 0 ? `담임 선생님 확인 전 영역 ${openAreas.length}개` : '담임 선생님 확인 10/30'}
+              </p>
 
               <section data-preview="summary" className="mt-4 rounded-[20px] bg-lav-t px-4 py-4">
                 <div className="text-[13.3px] font-bold text-[#4B3BA8]">한 달 요약</div>
@@ -160,9 +172,23 @@ export default function ParentPreview({ teacherNote, scope, flash }: Props) {
                         className="w-[248px] shrink-0 rounded-[16px] border border-line bg-white p-3"
                       >
                         <ActivitySheet id={card.sheet} />
-                        <span className={`mt-3 inline-flex rounded-full px-3 py-0.5 text-[13.8px] font-bold ${AREA_CHIP[area]}`}>{AREA_NAME[area]}</span>
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className={`inline-flex rounded-full px-3 py-0.5 text-[13.8px] font-bold ${AREA_CHIP[area]}`}>{AREA_NAME[area]}</span>
+                          {openAreas.includes(area) ? (
+                            <span data-preview-draft={area} className="rounded-full bg-butter px-2 py-0.5 text-[11px] font-bold">AI 초안 · 확인 전</span>
+                          ) : null}
+                        </div>
                         <h3 className="mt-2 text-[15px] leading-snug font-black">{card.title}</h3>
                         <p className="mt-1 text-[14.3px] leading-[1.55]">{card.body}</p>
+                        {area === 'relation' && friendWords.length > 0 ? (
+                          <ul data-preview="friend-words" className="mt-2 space-y-0.5 text-[13.3px] leading-[1.5]">
+                            {friendWords.map((word, index) => (
+                              <li key={index}>
+                                <b className="font-bold">{word.name}</b>: “{word.text}”
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                         <div className="mt-2.5 rounded-[10px] bg-lav-t px-2.5 py-2">
                           <div className="text-[11px] font-bold text-muted">어떤 활동에서 보였나요</div>
                           <div className="text-[13.3px] font-bold text-[#4B3BA8]">{card.seen} ›</div>
@@ -189,6 +215,11 @@ export default function ParentPreview({ teacherNote, scope, flash }: Props) {
                 <p className="mt-2.5 text-[14.3px] leading-[1.6]">
                   친구들 곁에서 지켜보던 하람이가, 월말에는 짝에게 먼저 "같이 해도 돼?"라고 물었어요. 짝과 둘이 있을 때의 장면이에요.
                 </p>
+                {exprText ? (
+                  <p data-preview="expr" className="mt-1.5 text-[14.3px] leading-[1.6]">
+                    {exprText}
+                  </p>
+                ) : null}
               </section>
 
               {teacherNote.trim() ? (
