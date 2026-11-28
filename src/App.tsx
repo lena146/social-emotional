@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { ROLE } from './lib/role.ts'
+import DesignSystemPage from './pages/DesignSystemPage.tsx'
 import FacilitatorPage from './pages/FacilitatorPage.tsx'
 import ParentPage from './pages/ParentPage.tsx'
 import RoleHub from './pages/RoleHub.tsx'
@@ -26,6 +27,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={ROLE === 'facilitator' ? <FacilitatorPage /> : <RoleHub role={ROLE} />} />
       <Route path="/facilitator" element={<FacilitatorPage />} />
+      <Route path="/ds" element={<DesignSystemPage />} />
       <Route path="/new/teacher" element={<TeacherPage />} />
       <Route path="/new/parent" element={<ParentPage />} />
       <Route path="/new/s2/teacher" element={<S2TeacherPage />} />
