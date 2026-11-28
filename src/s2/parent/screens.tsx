@@ -22,25 +22,35 @@ export function ItemsScreen({
 }) {
   const ready = Boolean(state.home.trim() || state.ask.trim())
   return (
-    <Shell title="선생님이 보낸 자료" back="/" right="1 / 1" action={{ label: '답 보내기', onClick: onSend, disabled: !ready, pending: pending ? '보내는 중…' : null }}>
+    <Shell title="선생님이 보낸 자료" back="/" right="1 / 1" action={{ label: '보내기', onClick: onSend, disabled: !ready, pending: pending ? '보내는 중…' : null }}>
       <PCard look={SENT_AREA_T} className="flex flex-col items-center !py-[18px] text-center">
         <Character name={AREA_CHARACTER[SENT_TO_PARENT.area]} size="md" className="!h-24" decorative />
         <Label className="mt-1.5">{COUNSEL_INFO.counselDateLabel.replace(/\(.\).*/, '')} 상담 전에 봐 주세요</Label>
         <h1 className="text-[19px] leading-7 font-extrabold">{SENT_TO_PARENT.title}</h1>
       </PCard>
 
-      <PCard className="flex flex-col gap-2.5">
-        {SENT_TO_PARENT.materials.map((sheet) => (
-          <div key={sheet} className="flex items-start gap-2.5">
-            <ActivitySheet id={sheet} className="w-[120px] shrink-0" />
-            <p className="min-w-0 flex-1 text-[14px] leading-6">{materialOf(sheet)?.text}</p>
-          </div>
-        ))}
-      </PCard>
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-[17px] font-extrabold">관련 활동</h2>
+        <span className="text-[13px] text-muted">{SENT_TO_PARENT.materials.length}개</span>
+      </div>
+      {SENT_TO_PARENT.materials.map((sheet) => {
+        const m = materialOf(sheet)
+        return (
+          <PCard key={sheet} className="!p-0 overflow-hidden">
+            <ActivitySheet id={sheet} className="rounded-none border-0" />
+            <div className="px-3.5 py-3">
+              <b className="text-[14.5px]">{m?.name}</b>
+              <p className="mt-1 text-[14px] leading-6">{m?.text}</p>
+            </div>
+          </PCard>
+        )
+      })}
+
+      <h2 className="text-[17px] font-extrabold">선생님이 궁금한 점</h2>
 
       <PCard>
         <label className="block">
-          <Label>선생님이 궁금한 점 · {SENT_TO_PARENT.teacherAsk}</Label>
+          <Label>{SENT_TO_PARENT.teacherAsk}</Label>
           <textarea
             rows={2}
             className={`${FIELD} mt-2 resize-none`}

@@ -23,7 +23,7 @@ const HEAD: Record<S3Step, { title: string; sub: string; primary: string }> = {
   },
   2: {
     title: '계획 확정',
-    sub: '지금 시작할 지원과 더 준비할 조건, 학부모와 상의할 것을 확인하고 확정해요.',
+    sub: '확정할 계획안을 한 장으로 모았어요. 읽어 보고 확정해요.',
     primary: '확정하고 마치기',
   },
 }
