@@ -4,7 +4,7 @@
  */
 export const TEACHER_MENU = [
   { to: '/new/teacher', label: '리포트', steps: ['기록 고르기', '리포트 초안', '출처 확인·수정', '공유'] },
-  { to: '/new/s2/teacher', label: '학부모 상담', steps: ['함께 볼 자료', '상담 준비', '상담 기록'] },
+  { to: '/new/s2/teacher', label: '학부모 상담', steps: ['학생 고르기', '상담 준비', '상담 중 기록', '상담일지'] },
   { to: '/new/s3/teacher', label: '개별 지원', steps: ['AI와 계획 세우기', '확정'] },
 ] as const
 
