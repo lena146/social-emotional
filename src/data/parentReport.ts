@@ -32,10 +32,18 @@ export const SUMMARY = {
 
 export type SummaryKey = (typeof SUMMARY.points)[number]['key']
 
-/** 이번 달 한눈에: 두 칸. 누르면 한 달 요약의 같은 줄로 갑니다. */
-export const GLANCE: { target: SummaryKey; label: string; name: string; character: 'str-wait' | 'str-approach'; tone: string }[] = [
+/**
+ * 이번 달 한눈에: 세 칸. 앞 두 칸은 누르면 한 달 요약의 같은 줄로 가고,
+ * 「마음 가꾸기」 칸은 실천 탭의 오늘의 실천(4-1)으로 갑니다. 이름은 실천 탭의 오늘 해 볼 실천과 같습니다.
+ */
+export type GlanceTile = { label: string; name: string; character: 'str-wait' | 'str-approach' | 'scene-bed'; tone: string } & (
+  | { target: SummaryKey; to?: undefined }
+  | { to: string; target?: undefined }
+)
+export const GLANCE: GlanceTile[] = [
   { target: 'strength', label: '돋보인 점', name: '기다려 주기', character: 'str-wait', tone: 'bg-lav-t' },
   { target: 'hope', label: '기대되는 점', name: '먼저 다가가기', character: 'str-approach', tone: 'bg-mint-t' },
+  { to: '/new/s4/parent', label: '마음 가꾸기', name: '잠들기 전 이야기', character: 'scene-bed', tone: 'bg-sky-t' },
 ]
 
 /** 네 영역에서 본 하람이 (옆으로 넘기는 카드). 「어떤 활동에서 보였나요」는 firstRecordId의 활동 자세히로 갑니다. */
