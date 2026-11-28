@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { TEACHER_MENU } from '../app/nav.ts'
@@ -37,7 +37,8 @@ type Props = {
  */
 export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHER_STEPS, context, children, footer }: Props) {
   const { pathname } = useLocation()
-  const menu = (variant: 'side' | 'row') => (
+  const logoTaps = useRef<number[]>([])
+  const menu =(variant: 'side' | 'row') => (
     <nav aria-label="메뉴" className={variant === 'side' ? 'flex flex-col gap-1' : 'flex gap-1 overflow-x-auto'}>
       {TEACHER_MENU.map((item) => {
         const on = pathname === item.to
@@ -151,8 +152,17 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
     </nav>
   )
 
+  // 숨은 초기화(검수용): 「이음」 로고를 3초 안에 5번 누르면 main.tsx의 ?reset 처리로 진행 내용을 지우고 처음 화면으로.
+  const onLogoTap = () => {
+    const now = Date.now()
+    logoTaps.current = [...logoTaps.current.filter((t) => now - t < 3000), now]
+    if (logoTaps.current.length >= 5) {
+      logoTaps.current = []
+      window.location.assign('/?reset')
+    }
+  }
   const logo = (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-2.5 select-none" onClick={onLogoTap}>
       <Character name="cast-mongi" size="xs" decorative />
       <span className="text-lg font-extrabold">이음</span>
     </div>

@@ -56,8 +56,9 @@ import {
  * 새로고침해도 작업이 남도록 교사 화면 상태를 이 브라우저에 저장합니다(교사 화면만 읽음).
  * 학부모 화면은 이 값을 읽지 않고, 교사 화면도 학부모 화면이 읽는 저장값에는 아무것도 쓰지 않습니다.
  * v4: v0.4 화면(핵심 기록 바꾸기·가리기·출처 더하기·표현 점검)으로 바뀌어 키를 새로 씁니다.
+ * v5: 기록 고르기를 아무것도 고르지 않은 상태로 시작하도록 바뀌어 키를 새로 씁니다.
  */
-const DRAFT_KEY = "sel-s1-teacher-draft-v4";
+const DRAFT_KEY = "sel-s1-teacher-draft-v5";
 
 const STEPS = [
   { id: 1, label: "기록 고르기" },
@@ -105,7 +106,7 @@ function initialState(): Saved {
     step: 1,
     draftReady: false,
     sharedDone: false,
-    selectedIds: [...RECOMMENDED_IDS],
+    selectedIds: [],
     picks: [...AI_PICKS],
     appliedIds: [],
     sentenceText: {},
@@ -648,7 +649,7 @@ export default function TeacherPage() {
         },
         note:
           selectedIds.length === 0
-            ? "기록을 한 건 이상 골라 주세요."
+            ? "기록을 한 건 이상 골라 주세요. 「추천대로 담기」로 한 번에 담을 수 있어요."
             : `선택 ${selection.total}건 · ${selection.missing.length === 0 ? "영역 4개 모두 포함" : `영역 ${selection.areaCount}개 포함`} · 관찰 메모는 원문이 아니라 고른 줄만 학부모에게 보여요`,
       };
     }
@@ -762,8 +763,8 @@ export default function TeacherPage() {
             picks={picks}
             onToggle={toggleRecord}
             onRecommend={() => {
-              setSelectedIds([...RECOMMENDED_IDS]);
-              setPicks([...AI_PICKS]);
+              // 추천 = 예전 처음 선택값 + 지금 핵심 기록 카드가 가리키는 기록
+              setSelectedIds([...RECOMMENDED_IDS, ...picks].reduce(addId, [] as string[]));
             }}
             onSwap={(from, to) => {
               setPicks((current) =>

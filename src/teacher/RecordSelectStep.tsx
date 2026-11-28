@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
-import { AREA_RECORD_ORDER, RECORDS, RECORD_DAYS, recordLines } from '../data/mock.ts'
+import { Check, X } from 'lucide-react'
+import { AREA_RECORD_ORDER, RECOMMENDED_IDS, RECORDS, RECORD_DAYS, recordLines } from '../data/mock.ts'
 import type { AreaId, SelRecord } from '../data/mock.ts'
 import { ActivitySheet } from '../ui/index.ts'
 import { AREA_NAME } from '../ui/Chip.tsx'
@@ -33,11 +33,13 @@ type Props = {
   onSwap: (from: string, to: string) => void
 }
 
-/** 1-1 기록 고르기: 숫자 칩 + AI가 고른 핵심 기록 5(누르면 원문 서랍) + 영역별 기록 4칸. */
+/** 1-1 기록 고르기: 숫자 칩 + 영역별 기록 4칸 + AI가 고른 핵심 기록 5(누르면 원문 서랍). 처음엔 아무것도 고르지 않은 상태. */
 export default function RecordSelectStep({ selectedIds, picks, onToggle, onRecommend, onSwap }: Props) {
   const selected = new Set(selectedIds)
   const summary = selectionSummary(selectedIds)
   const [drawerId, setDrawerId] = useState<string | null>(null)
+  // 추천한 기록(예전 처음 선택값 + 핵심 기록 카드)이 모두 체크돼 있으면 「추천대로 담았어요」로 눌린 모양.
+  const recommended = [...RECOMMENDED_IDS, ...picks].every((id) => selected.has(id))
 
   return (
     <div className="flex flex-col gap-5">
@@ -49,55 +51,7 @@ export default function RecordSelectStep({ selectedIds, picks, onToggle, onRecom
         />
       </div>
 
-      <section className="rounded-summary border border-line bg-card px-5 py-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">AI가 고른 핵심 기록 {picks.length}</h2>
-            <p className="mt-0.5 text-[14.3px] text-muted">
-              네 영역이 고루 담기도록 골랐어요. 카드마다 고른 까닭을 볼 수 있고, 빼거나 바꿀 수 있어요.
-            </p>
-          </div>
-          <button type="button" className={SMALL_SECONDARY} onClick={onRecommend}>
-            추천대로 담기
-          </button>
-        </div>
-        <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {picks.map((id) => {
-            const record = BY_ID.get(id)
-            const meta = RECORD_META[id]
-            if (!record || !meta) return null
-            const on = selected.has(id)
-            return (
-              <li key={id} className="min-w-0">
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  aria-label={`${record.activity} 원문 보기${on ? '' : ' (빠짐)'}`}
-                  onClick={() => setDrawerId(id)}
-                  className="group block w-full rounded-input text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-                >
-                  <span className="mb-1.5 block text-[13.3px] text-muted">
-                    {meta.kind} · {meta.pickDate ?? meta.date}
-                  </span>
-                  <span className={`block transition-opacity ${on ? '' : 'opacity-40'}`}>
-                    <RecordPicture record={record} className="transition-shadow group-hover:shadow-pick" />
-                  </span>
-                  <span className="mt-2.5 block text-[15px] leading-snug font-bold text-ink">{record.activity}</span>
-                  <span className="mt-1.5 flex items-center gap-1.5">
-                    <KindChip record={record} />
-                    {on ? null : <span className="text-[13.8px] font-bold text-muted">빠짐</span>}
-                  </span>
-                  <span className="mt-2 block text-[13.8px] leading-[1.5] text-muted">
-                    <b className="font-bold text-ink">고른 까닭</b> {meta.why}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
-
-      <div className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
+      <div className="flex flex-wrap items-baseline gap-x-2.5">
         <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">영역별 기록</h2>
         <span className="text-[14px] text-muted">
           {RECORDS.length}건 중 {selectedIds.length}건 선택 · 기록 종류와 날짜를 함께 보여요
@@ -114,7 +68,7 @@ export default function RecordSelectStep({ selectedIds, picks, onToggle, onRecom
                   const record = BY_ID.get(id)
                   if (!record) return null
                   const meta = RECORD_META[id]
-                  const skipped = !selected.has(id) && meta?.skipped ? ` · ${meta.skipped}` : ''
+                  const skipped = recommended && !selected.has(id) && meta?.skipped ? ` · ${meta.skipped}` : ''
                   return (
                     <CheckRow key={id} checked={selected.has(id)} onChange={() => onToggle(id)} sub={`${recordLabel(id)}${skipped}`}>
                       {record.activity}
@@ -126,6 +80,66 @@ export default function RecordSelectStep({ selectedIds, picks, onToggle, onRecom
           )
         })}
       </div>
+
+      <section className="mt-1 rounded-summary border border-line bg-card px-5 py-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-xl font-extrabold tracking-[-0.02em] text-ink">AI가 고른 핵심 기록 {picks.length}</h2>
+            <p className="mt-0.5 text-[14.3px] text-muted">
+              네 영역이 고루 담기도록 골랐어요. 「추천대로 담기」를 누르면 위 영역별 기록에 추천한 기록이 한 번에 체크돼요.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-pressed={recommended}
+            className={recommended ? `${SMALL_PRIMARY} gap-1.5` : SMALL_SECONDARY}
+            onClick={onRecommend}
+          >
+            {recommended ? (
+              <>
+                <Check className="size-4" strokeWidth={3} aria-hidden />
+                추천대로 담았어요
+              </>
+            ) : (
+              '추천대로 담기'
+            )}
+          </button>
+        </div>
+        <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {picks.map((id) => {
+            const record = BY_ID.get(id)
+            const meta = RECORD_META[id]
+            if (!record || !meta) return null
+            const on = selected.has(id)
+            return (
+              <li key={id} className="min-w-0">
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`${record.activity} 원문 보기${on ? '' : ' (안 담음)'}`}
+                  onClick={() => setDrawerId(id)}
+                  className="group block w-full rounded-input text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                >
+                  <span className="mb-1.5 block text-[13.3px] text-muted">
+                    {meta.kind} · {meta.pickDate ?? meta.date}
+                  </span>
+                  <span className={`block transition-opacity ${on ? '' : 'opacity-40'}`}>
+                    <RecordPicture record={record} className="transition-shadow group-hover:shadow-pick" />
+                  </span>
+                  <span className="mt-2.5 block text-[15px] leading-snug font-bold text-ink">{record.activity}</span>
+                  <span className="mt-1.5 flex items-center gap-1.5">
+                    <KindChip record={record} />
+                    {on ? null : <span className="text-[13.8px] font-bold text-muted">안 담음</span>}
+                  </span>
+                  <span className="mt-2 block text-[13.8px] leading-[1.5] text-muted">
+                    <b className="font-bold text-ink">고른 까닭</b> {meta.why}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
 
       {drawerId ? (
         <RecordDrawer
@@ -263,7 +277,7 @@ function RecordDrawer({
 
         <div className="mt-6 flex flex-wrap gap-2">
           <button type="button" className={selected ? SMALL_SECONDARY : SMALL_PRIMARY} onClick={onToggle}>
-            {selected ? '빼기' : '다시 담기'}
+            {selected ? '빼기' : '담기'}
           </button>
           <button
             type="button"
@@ -275,7 +289,7 @@ function RecordDrawer({
             다른 기록으로 바꾸기
           </button>
         </div>
-        {!selected ? <p className="mt-2 text-[13.8px] text-muted">이 기록은 리포트에서 빠져 있어요.</p> : null}
+        {!selected ? <p className="mt-2 text-[13.8px] text-muted">이 기록은 아직 리포트에 담지 않았어요.</p> : null}
 
         {swapOpen ? (
           <div className="mt-4 rounded-input border border-line p-3">

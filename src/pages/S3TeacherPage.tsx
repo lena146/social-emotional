@@ -254,7 +254,7 @@ export default function S3TeacherPage() {
             onMaterial={() => bumpS3('materialViews')}
           />
         ) : (
-          <ConfirmStep state={state} goalTitle={goalTitle} goalArea={goalArea} goalReason={goalReason} onEdit={editDoc} />
+          <ConfirmStep state={state} goalTitle={goalTitle} goalArea={goalArea} goalReason={goalReason} onEdit={editDoc} confirmAction={primary} />
         )}
       </StepFade>
     </TeacherChrome>

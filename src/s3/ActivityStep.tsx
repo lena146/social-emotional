@@ -20,27 +20,69 @@ type Props = {
   onMaterial: () => void
 }
 
-/** 3-2 활동 고르기: 왼쪽 반 전체 활동, 오른쪽 개별 학생 조정. */
+type Tab = 'class' | 'student'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'class', label: '학급 공동 목표' },
+  { id: 'student', label: '개별 학생 계획' },
+]
+
+/** 3-2 활동 고르기: 맨 위 진한 토글로 「학급 공동 목표」(반 전체 활동) / 「개별 학생 계획」(학생별 조정)을 나눠 봅니다. */
 export default function ActivityStep(props: Props) {
   const { state } = props
+  const [tab, setTab] = useState<Tab>('class')
   return (
-    <div className="grid items-start gap-[18px] xl:grid-cols-[minmax(0,1fr)_440px]">
-      <ClassActivities {...props} />
-      <section aria-labelledby="s3-adjust" className="flex flex-col gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h2 id="s3-adjust" className="text-[18px] leading-[1.5] font-bold text-ink">
-            개별 학생 · 학급 활동 안에서 조정
-          </h2>
-          <p className="text-[14px] leading-[1.5] text-muted">따로 시간을 더 쓰지 않고, 고른 학급 활동 안에서 한 가지씩 조정해요.</p>
+    <div className="flex flex-col gap-[18px]">
+      <div role="tablist" aria-label="활동 고르기 보기" className="inline-flex self-start rounded-full bg-soft p-1">
+        {TABS.map((t) => {
+          const on = tab === t.id
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`s3-tab-${t.id}`}
+              aria-selected={on}
+              aria-controls={`s3-panel-${t.id}`}
+              onClick={() => setTab(t.id)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[15px] leading-5 font-bold whitespace-nowrap transition-colors ${FOCUS} ${
+                on ? 'bg-ink text-white shadow-sm' : 'text-ink hover:bg-line/60'
+              }`}
+            >
+              {t.label}
+              <span className={`text-[13.3px] font-semibold ${on ? 'text-white/70' : 'text-muted'}`}>
+                {t.id === 'class' ? `${state.list.filter((a) => state.picked.includes(a.id)).length}개` : `${state.checked.length}명`}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {tab === 'class' ? (
+        <div role="tabpanel" id="s3-panel-class" aria-labelledby="s3-tab-class">
+          <ClassActivities {...props} />
         </div>
-        {state.checked.length === 0 ? (
-          <p className="rounded-[16px] border border-dashed border-line-strong px-4 py-5 text-[14px] leading-[1.5] text-muted">
-            개별 목표를 둔 학생이 없어요. 「1. 목표 정하기」에서 학생을 체크하면 여기에 나와요.
-          </p>
-        ) : (
-          state.checked.map((id) => <StudentCard key={id} id={id} state={state} onAdjust={props.onAdjust} />)
-        )}
-      </section>
+      ) : (
+        <section role="tabpanel" id="s3-panel-student" aria-labelledby="s3-tab-student" className="flex flex-col gap-3">
+          <div className="flex flex-col gap-0.5">
+            <h2 id="s3-adjust" className="text-[18px] leading-[1.5] font-bold text-ink">
+              개별 학생 · 학급 활동 안에서 조정
+            </h2>
+            <p className="text-[14px] leading-[1.5] text-muted">따로 시간을 더 쓰지 않고, 고른 학급 활동 안에서 한 가지씩 조정해요.</p>
+          </div>
+          {state.checked.length === 0 ? (
+            <p className="rounded-[16px] border border-dashed border-line-strong px-4 py-5 text-[14px] leading-[1.5] text-muted">
+              개별 목표를 둔 학생이 없어요. 「1. 목표 정하기」에서 학생을 체크하면 여기에 나와요.
+            </p>
+          ) : (
+            <div className="grid items-start gap-3 md:grid-cols-2">
+              {state.checked.map((id) => (
+                <StudentCard key={id} id={id} state={state} onAdjust={props.onAdjust} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   )
 }
