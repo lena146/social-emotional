@@ -3,3 +3,5 @@ export { default as Card, AreaCard, CharacterCard, StrengthCard } from './Card.t
 export { default as Character, AREA_CHARACTER, CHARACTER_LABEL, CHARACTER_SIZE, characterUrl } from './Character.tsx'
 export type { CharacterName, CharacterSize } from './Character.tsx'
 export { default as Chip, AREA_NAME, ChipRow, SourceChip } from './Chip.tsx'
+export { ActivitySheet, SHEET_LABEL } from './ActivitySheet.tsx'
+export type { SheetId } from './ActivitySheet.tsx'

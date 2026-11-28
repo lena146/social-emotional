@@ -54,7 +54,7 @@ export const AREAS: Area[] = [
 export const STUDENT = {
   name: '하람', // 가상의 이름
   grade: 2,
-  classLabel: '2학년 3반',
+  classLabel: '2학년 4반',
   teacher: '담임교사',
 };
 
