@@ -1,7 +1,7 @@
-// S2 화면 저장 (localStorage, 키 이름은 s2로 시작). 읽기 실패·형식 오류는 기본값으로 돌아갑니다.
+// S2 화면 저장 (localStorage). v0.3에서 상태 모양이 바뀌어 키 끝에 -v3을 붙였습니다. 읽기 실패·형식 오류는 기본값으로 돌아갑니다.
 
-export const S2_TEACHER_KEY = 's2-teacher'
-export const S2_PARENT_KEY = 's2-parent'
+export const S2_TEACHER_KEY = 's2-teacher-v3'
+export const S2_PARENT_KEY = 's2-parent-v3'
 
 export function loadS2<T>(key: string, fallback: T, valid: (data: unknown) => data is T): T {
   try {

@@ -1,40 +1,50 @@
-// S2(FF09) 진행자용 관찰 기록. 참여자 화면에는 보이지 않습니다.
-const S2_LOG_KEY = 's2-log'
+// 과업 #2 상담(FF09·FF10) 진행자용 관찰 기록. 참여자 화면에는 보이지 않습니다.
+// v0.3에서 화면이 바뀌어 키를 새로 씁니다(옛 s2-log 값은 읽지 않음).
+const S2_LOG_KEY = 's2-log-v3'
 
 export type S2Log = {
-  /** 교사: 출처 태그에 0.5초 이상 마우스를 올린 횟수 */
-  tagHovers: number
-  /** 교사: 출처 태그를 누른 횟수 */
-  tagClicks: number
-  /** 교사: 요약 문장·질문의 "출처 보기"를 눌러 학교·가정 모습을 강조한 횟수 */
-  summaryChecks: number
-  /** 교사: 고친 AI 요약 문장 id */
-  editedSummaryIds: string[]
-  /** 교사: 고친 질문 초안 id */
+  /** 교사: 보낼 때 담은 주제 수 */
+  topicsSent: number
+  /** 교사: 보낼 때 고른 자료 수 */
+  materialsSent: number
+  /** 교사: 보낼 때 고른 「물어볼 점」 칩 수 */
+  asksSent: number
+  /** 교사: 추천 주제의 자료 체크를 바꾼 횟수 */
+  materialToggles: number
+  /** 교사: 직접 만든 주제 수 */
+  customTopics: number
+  /** 교사: 고친 질문 id */
   editedQuestionIds: string[]
   /** 교사: 직접 추가한 질문 수 */
   addedQuestions: number
-  /** 교사: 나눈 내용을 적은 질문 수 (공유 시점) */
-  memoCount: number
-  /** 학부모: "기록 보기"를 연 횟수 (자료 보기 단계) */
-  parentRecordOpens: number
-  /** 학부모: 답한 항목 수 (보낸 시점) */
+  /** 교사: AI 상담 요약을 고쳤는지 (0/1) */
+  summaryEdited: number
+  /** 교사: 공유할 때 나눈 내용을 적은 질문 수 */
+  recordedQuestions: number
+  /** 교사: 공유할 때 적은 정한 일(학교·가정) 칸 수 */
+  actionCount: number
+  /** 학부모: 보낼 때 채운 칸 수 (0~2) */
   parentAnswered: number
-  /** 학부모: 상담 기록에서 연결된 기록을 연 횟수 */
-  parentCounselRecordOpens: number
+  /** 학부모: 상담 자세히에서 「자료별」 탭을 연 횟수 */
+  parentMaterialTab: number
+  /** 학부모: 상담 자세히에서 「할 일」 탭을 연 횟수 */
+  parentTodoTab: number
 }
 
 const EMPTY: S2Log = {
-  tagHovers: 0,
-  tagClicks: 0,
-  summaryChecks: 0,
-  editedSummaryIds: [],
+  topicsSent: 0,
+  materialsSent: 0,
+  asksSent: 0,
+  materialToggles: 0,
+  customTopics: 0,
   editedQuestionIds: [],
   addedQuestions: 0,
-  memoCount: 0,
-  parentRecordOpens: 0,
+  summaryEdited: 0,
+  recordedQuestions: 0,
+  actionCount: 0,
   parentAnswered: 0,
-  parentCounselRecordOpens: 0,
+  parentMaterialTab: 0,
+  parentTodoTab: 0,
 }
 
 function num(value: unknown) {
@@ -48,23 +58,25 @@ function ids(value: unknown) {
 export function loadS2Log(): S2Log {
   try {
     const raw = localStorage.getItem(S2_LOG_KEY)
-    if (!raw) return { ...EMPTY, editedSummaryIds: [], editedQuestionIds: [] }
-    const data = JSON.parse(raw) as Partial<S2Log> | null
-    if (!data || typeof data !== 'object') return { ...EMPTY, editedSummaryIds: [], editedQuestionIds: [] }
+    const data = raw ? (JSON.parse(raw) as Partial<S2Log> | null) : null
+    if (!data || typeof data !== 'object') return { ...EMPTY, editedQuestionIds: [] }
     return {
-      tagHovers: num(data.tagHovers),
-      tagClicks: num(data.tagClicks),
-      summaryChecks: num(data.summaryChecks),
-      editedSummaryIds: ids(data.editedSummaryIds),
+      topicsSent: num(data.topicsSent),
+      materialsSent: num(data.materialsSent),
+      asksSent: num(data.asksSent),
+      materialToggles: num(data.materialToggles),
+      customTopics: num(data.customTopics),
       editedQuestionIds: ids(data.editedQuestionIds),
       addedQuestions: num(data.addedQuestions),
-      memoCount: num(data.memoCount),
-      parentRecordOpens: num(data.parentRecordOpens),
+      summaryEdited: num(data.summaryEdited),
+      recordedQuestions: num(data.recordedQuestions),
+      actionCount: num(data.actionCount),
       parentAnswered: num(data.parentAnswered),
-      parentCounselRecordOpens: num(data.parentCounselRecordOpens),
+      parentMaterialTab: num(data.parentMaterialTab),
+      parentTodoTab: num(data.parentTodoTab),
     }
   } catch {
-    return { ...EMPTY, editedSummaryIds: [], editedQuestionIds: [] }
+    return { ...EMPTY, editedQuestionIds: [] }
   }
 }
 
@@ -76,35 +88,42 @@ function update(change: (log: S2Log) => S2Log) {
   }
 }
 
-function addId(list: string[], id: string) {
-  return list.includes(id) ? list : [...list, id]
-}
-
 export const logS2 = {
-  tagHover: () => update((log) => ({ ...log, tagHovers: log.tagHovers + 1 })),
-  tagClick: () => update((log) => ({ ...log, tagClicks: log.tagClicks + 1 })),
-  summaryCheck: () => update((log) => ({ ...log, summaryChecks: log.summaryChecks + 1 })),
-  summaryEdit: (id: string) => update((log) => ({ ...log, editedSummaryIds: addId(log.editedSummaryIds, id) })),
+  sent: (topics: number, materials: number, asks: number) =>
+    update((log) => ({ ...log, topicsSent: topics, materialsSent: materials, asksSent: asks })),
+  materialToggle: () => update((log) => ({ ...log, materialToggles: log.materialToggles + 1 })),
+  customTopic: () => update((log) => ({ ...log, customTopics: log.customTopics + 1 })),
   questionEdit: (id: string) =>
-    update((log) => ({ ...log, editedQuestionIds: addId(log.editedQuestionIds, id) })),
+    update((log) => ({
+      ...log,
+      editedQuestionIds: log.editedQuestionIds.includes(id) ? log.editedQuestionIds : [...log.editedQuestionIds, id],
+    })),
   questionAdd: () => update((log) => ({ ...log, addedQuestions: log.addedQuestions + 1 })),
-  memoCount: (count: number) => update((log) => ({ ...log, memoCount: count })),
-  parentRecordOpen: () => update((log) => ({ ...log, parentRecordOpens: log.parentRecordOpens + 1 })),
+  summaryEdit: () => update((log) => ({ ...log, summaryEdited: 1 })),
+  shared: (recorded: number, actions: number) =>
+    update((log) => ({ ...log, recordedQuestions: recorded, actionCount: actions })),
   parentAnswered: (count: number) => update((log) => ({ ...log, parentAnswered: count })),
-  parentCounselRecordOpen: () =>
-    update((log) => ({ ...log, parentCounselRecordOpens: log.parentCounselRecordOpens + 1 })),
+  parentTab: (tab: 'material' | 'todo') =>
+    update((log) =>
+      tab === 'material'
+        ? { ...log, parentMaterialTab: log.parentMaterialTab + 1 }
+        : { ...log, parentTodoTab: log.parentTodoTab + 1 },
+    ),
 }
 
 /** 진행자 화면에 붙일 표시 항목 */
 export const S2_LOG_ITEMS: { label: string; read: (log: S2Log) => number }[] = [
-  { label: '교사 · 출처 태그에 0.5초 이상 올린 횟수', read: (log) => log.tagHovers },
-  { label: '교사 · 출처 태그를 누른 횟수', read: (log) => log.tagClicks },
-  { label: '교사 · 요약·질문에서 출처를 확인한 횟수', read: (log) => log.summaryChecks },
-  { label: '교사 · 고친 AI 요약 문장 수', read: (log) => log.editedSummaryIds.length },
+  { label: '교사 · 보낸 주제 수', read: (log) => log.topicsSent },
+  { label: '교사 · 보낸 자료 수', read: (log) => log.materialsSent },
+  { label: '교사 · 고른 「물어볼 점」 수', read: (log) => log.asksSent },
+  { label: '교사 · 자료 체크를 바꾼 횟수', read: (log) => log.materialToggles },
+  { label: '교사 · 직접 만든 주제 수', read: (log) => log.customTopics },
   { label: '교사 · 고친 질문 수', read: (log) => log.editedQuestionIds.length },
   { label: '교사 · 직접 추가한 질문 수', read: (log) => log.addedQuestions },
-  { label: '교사 · 나눈 내용을 적은 질문 수', read: (log) => log.memoCount },
-  { label: '학부모 · "기록 보기"를 연 횟수', read: (log) => log.parentRecordOpens },
-  { label: '학부모 · 답한 항목 수', read: (log) => log.parentAnswered },
-  { label: '학부모 · 상담 기록에서 연결된 기록을 연 횟수', read: (log) => log.parentCounselRecordOpens },
+  { label: '교사 · AI 상담 요약을 고쳤는지(1=예)', read: (log) => log.summaryEdited },
+  { label: '교사 · 나눈 내용을 적은 질문 수', read: (log) => log.recordedQuestions },
+  { label: '교사 · 적은 정한 일 칸 수', read: (log) => log.actionCount },
+  { label: '학부모 · 보낼 때 채운 칸 수', read: (log) => log.parentAnswered },
+  { label: '학부모 · 「자료별」 탭을 연 횟수', read: (log) => log.parentMaterialTab },
+  { label: '학부모 · 「할 일」 탭을 연 횟수', read: (log) => log.parentTodoTab },
 ]
