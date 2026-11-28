@@ -529,6 +529,60 @@ export default function TeacherPage() {
     );
   }
 
+  /** 1-4에서 바로: 보이는 영역 문장을 모두 「확인함」으로 (2·3단계와 같은 appliedIds). 5초 안에 되돌릴 수 있어요. */
+  function confirmAllAreas() {
+    const before = appliedIds;
+    setAppliedIds((current) =>
+      areaSentences.reduce((list, sentence) => addId(list, sentence.id), current),
+    );
+    setFlash({ target: "areas", nonce: Date.now() });
+    showUndo("네 영역을 모두 확인함으로 바꿨어요", () => setAppliedIds(before));
+  }
+
+  /** 1-4에서 바로: 표현 점검 제안 문장으로 (2단계 「제안으로 바꾸기」와 같은 상태). */
+  function replaceExpressionHere() {
+    replaceExpression();
+    setFlash({ target: "expr", nonce: Date.now() });
+  }
+
+  /** 1-4에서 바로: 출처가 빠진 문장에 원래 출처를 다시 붙입니다. */
+  function restoreSourcesHere() {
+    const targets = noSource.map((sentence) => sentence.id);
+    const beforeRemoved = removedSources;
+    const beforeAdded = addedSources;
+    setRemovedSources((current) => {
+      const next = { ...current };
+      for (const id of targets) delete next[id];
+      return next;
+    });
+    setAddedSources((current) => {
+      const next = { ...current };
+      for (const id of targets) {
+        const base = (EVIDENCE[id] ?? []).filter((recordId) => selectedIds.includes(recordId));
+        if (base.length === 0) next[id] = [...(EVIDENCE[id] ?? [])];
+      }
+      return next;
+    });
+    showUndo("원래 출처를 다시 붙였어요", () => {
+      setRemovedSources(beforeRemoved);
+      setAddedSources(beforeAdded);
+    });
+  }
+
+  const recordName = (recordId: string) =>
+    RECORDS.find((record) => record.id === recordId)?.activity ?? "";
+  const exposedRecordIds = [...new Set(exposedAll.map((item) => item.recordId))];
+  const exposedNames = [
+    ...new Set(
+      exposedRecordIds.flatMap((recordId) =>
+        (ORIGIN_LINES[recordId] ?? [])
+          .filter((line, index) => line.kind === "name" && !(masks[recordId] ?? NO_MASK).hidden.includes(index))
+          .map((line) => (line.kind === "name" ? line.name : "")),
+      ),
+    ),
+  ];
+  const shortText = (text: string) => (text.length > 26 ? `${text.slice(0, 25)}…` : text);
+
   const checks: ShareCheck[] = [
     openAreas.length === 0
       ? {
@@ -544,8 +598,14 @@ export default function TeacherPage() {
           id: "areas",
           ok: false,
           title: `아직 확인하지 않은 영역이 ${openAreas.length}개 있어요`,
-          sub: `확인 전: ${openAreas.map((area) => AREA_NAME[area]).join(", ")} · AI 초안 그대로 보내져요`,
-          action: {
+          sub: "확인하지 않으면 AI 초안 그대로 보내져요",
+          change: {
+            label: "확인 전",
+            from: openAreas.map((area) => AREA_NAME[area]).join(" · "),
+            to: "확인함",
+          },
+          fix: { label: "한 번에 확인하기", onClick: confirmAllAreas },
+          link: {
             label: "미리보기에서 보기",
             onClick: () =>
               setFlash({ target: `area-${openAreas[0]}`, nonce: Date.now() }),
@@ -563,18 +623,28 @@ export default function TeacherPage() {
           ok: false,
           title: `출처가 없는 문장이 ${noSource.length}개 있어요`,
           sub: "출처가 없는 문장은 학부모 화면에서 빠져요",
-          action: {
-            label: "고치러 가기",
-            onClick: () => openSource(noSource[0].id),
+          change: {
+            label: "출처",
+            from: noSource.length === 1 ? shortText(noSource[0].text) : `문장 ${noSource.length}개`,
+            to: [...new Set(noSource.flatMap((sentence) => EVIDENCE[sentence.id] ?? []))]
+              .map(recordName)
+              .join(" · "),
           },
+          fix: { label: "원래 출처 다시 붙이기", onClick: restoreSourcesHere },
         },
     exprLeft > 0
       ? {
           id: "expr",
           ok: false,
           title: "부족한 점처럼 읽힐 표현이 1건 남아 있어요",
-          sub: `${EXPRESSION_CHECK.short} 문장 · 리포트 초안의 표현 점검에서 고칠 수 있어요`,
-          action: { label: "고치러 가기", onClick: () => setStep(2) },
+          sub: `${EXPRESSION_CHECK.short} 대신 기록에 있는 장면으로 바꿔요`,
+          change: {
+            label: "문장",
+            from: exprSentence?.text ?? "",
+            to: EXPRESSION_CHECK.suggestion,
+            strike: true,
+          },
+          fix: { label: "제안 문장으로 바꾸기", onClick: replaceExpressionHere },
         }
       : {
           id: "expr",
@@ -594,14 +664,18 @@ export default function TeacherPage() {
             id: "others",
             ok: false,
             title: "출처 기록에 다른 아이 이름이 남아 있어요",
-            sub: `${RECORDS.find((record) => record.id === exposed.recordId)?.activity ?? ""} · 친구 이름을 「친구」로 가려 주세요`,
+            sub: `${exposedRecordIds.map(recordName).join(" · ")} 원문 · 학부모에게는 「친구」로 보여요`,
+            change: {
+              label: "이름",
+              from: exposedNames.join(" · "),
+              to: "친구",
+            },
             fix: {
               label: "이름 모두 「친구」로 가리기",
-              onClick: () => maskNames(exposedAll.map((item) => item.recordId)),
-            },
-            action: {
-              label: "가리러 가기",
-              onClick: () => openSource(exposed.sentence.id),
+              onClick: () => {
+                maskNames(exposedRecordIds);
+                setFlash({ target: "area-relation", nonce: Date.now() });
+              },
             },
           },
         ]
@@ -622,6 +696,20 @@ export default function TeacherPage() {
       sub: "학부모에게는 고른 줄만 보여요",
     },
   ];
+  /** 미리보기에 비출 지금 상태. 친구들이 남긴 말은 출처로 붙은 기록의 원문 줄(가린 줄 제외). */
+  const friendRecordIds = [...new Set(otherInfoSources.map((item) => item.recordId))];
+  const preview = {
+    openAreas,
+    exprText: exprSentence && expr.state !== "removed" ? exprSentence.text : null,
+    friendWords: friendRecordIds.flatMap((recordId) => {
+      const mask = masks[recordId] ?? NO_MASK;
+      return (ORIGIN_LINES[recordId] ?? []).flatMap((line, index) =>
+        line.kind === "name" && !mask.hidden.includes(index)
+          ? [{ name: mask.names ? "친구" : line.name, text: line.text }]
+          : [],
+      );
+    }),
+  };
   const warnings = checks.filter((check) => !check.ok).length;
 
   const guardianCount = GUARDIANS.filter(
@@ -912,6 +1000,7 @@ export default function TeacherPage() {
               setGuardianOn((current) => ({ ...current, [id]: on }))
             }
             flash={flash}
+            preview={preview}
           />
         )}
       </StepFade>
