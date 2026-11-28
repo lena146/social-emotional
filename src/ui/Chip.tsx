@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { AreaId } from '../data/mock.ts'
 
 /**
- * 칩 (디자인 시스템 v2 · 7. 부품).
+ * 칩 (디자인 시스템 v2 · 7. 부품). 테두리 없는 파스텔 면 + ink 글자. 출처 칩만 1px 점선.
  * 체크·배지는 글자 뒤에 붙이지 않는다. 문장과 같이 쓸 때는 <ChipRow>로 줄 끝 별도 칸에 둔다.
  */
 
@@ -14,10 +14,10 @@ export const AREA_NAME: Record<AreaId, string> = {
 }
 
 const AREA_CHIP: Record<AreaId, string> = {
-  mind: 'bg-area-mind text-area-mind-ink',
-  self: 'bg-area-self text-area-self-ink',
-  relation: 'bg-area-relation text-area-relation-ink',
-  community: 'bg-area-community text-area-community-ink',
+  mind: 'bg-area-mind',
+  self: 'bg-area-self',
+  relation: 'bg-area-relation',
+  community: 'bg-area-community',
 }
 
 const AREA_DOT: Record<AreaId, string> = {
@@ -27,40 +27,40 @@ const AREA_DOT: Record<AreaId, string> = {
   community: 'bg-bar-community',
 }
 
-const PILL = 'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold leading-5'
+const PILL = 'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-0.5 text-[13px] font-semibold leading-5 text-ink'
 
 type ChipProps =
   | { kind: 'area'; area: AreaId; children?: ReactNode }
   | { kind: 'memo'; children?: ReactNode }
   | { kind: 'ai'; children?: ReactNode }
   | { kind: 'confirmed'; children?: ReactNode }
-  | { kind: 'need'; children?: ReactNode }
+  | { kind: 'pick'; children?: ReactNode }
 
-/** 영역 · 관찰 메모 · ✦ AI 초안 · ✓ 확인 · 시간이 필요한 부분 */
+/** 영역 · 관찰 메모 · ✦ AI 초안(lav) · ✓ 확인(mint) · 선택/추천(butter). 「시간이 필요한 부분」은 칩이 아니라 Card tone="need". */
 export default function Chip(props: ChipProps) {
   switch (props.kind) {
     case 'area':
       return <span className={`${PILL} ${AREA_CHIP[props.area]}`}>{props.children ?? AREA_NAME[props.area]}</span>
     case 'memo':
       return (
-        <span className={`${PILL} border border-dashed border-memo-line bg-memo text-memo-ink`}>{props.children ?? '관찰 메모'}</span>
+        <span className={`${PILL} border border-dashed border-memo-line bg-memo`}>{props.children ?? '관찰 메모'}</span>
       )
     case 'ai':
       return (
-        <span className={`${PILL} bg-ai text-ai-ink`}>
+        <span className={`${PILL} bg-ai`}>
           <span aria-hidden>✦</span>
           {props.children ?? 'AI 초안'}
         </span>
       )
     case 'confirmed':
       return (
-        <span className={`${PILL} bg-action text-on-action`}>
+        <span className={`${PILL} bg-confirm`}>
           <span aria-hidden>✓</span>
           {props.children ?? '확인'}
         </span>
       )
-    case 'need':
-      return <span className={`${PILL} bg-need text-need-ink`}>{props.children ?? '시간이 필요한 부분'}</span>
+    case 'pick':
+      return <span className={`${PILL} bg-pick`}>{props.children ?? '추천'}</span>
   }
 }
 
@@ -83,15 +83,15 @@ export function SourceChip({ label, area, prefix = '출처', onClick, pressed }:
     </>
   )
   const cls =
-    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-card px-2.5 py-0.5 text-[12.5px] leading-5 text-muted'
+    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-line-strong bg-card px-2.5 py-px text-[12.5px] leading-5 text-muted'
   if (!onClick) return <span className={cls}>{inner}</span>
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className={`${cls} hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-        pressed ? 'border-accent text-ink' : ''
+      className={`${cls} hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        pressed ? 'border-solid border-ink text-ink' : ''
       }`}
     >
       {inner}

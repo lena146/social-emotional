@@ -3,57 +3,80 @@
 @theme {
   --font-sans: Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 
-  /* 디자인 시스템 v2 (spec/design/디자인시스템.html) — 따뜻한 미색 바탕, 영역 색 = 캐릭터 색 */
-  --color-paper: #f7f5f1;
-  --color-card: #ffffff;
-  --color-soft: #fbfaf7;
-  --color-line: #e7e3dc;
-  --color-ink: #1b1830;
+  /* 디자인 시스템 v2 (spec/design/디자인시스템.html, 대표 OK 2026-11-28)
+     진한 색은 ink 하나(캐릭터 선 색), 바탕 흰색, 면 색은 캐릭터 6색(진한 면 = 칩·선택, 옅은 면 -t = 카드 바탕) */
+  --color-ink: #2b2540;
   --color-line-ink: #2b2540;
-  --color-muted: #6b6f80;
-  --color-placeholder: #6b6f80;
-  --color-accent: #8c8cf0;
+  --color-muted: #5b5770;
+  --color-placeholder: #5b5770;
+  --color-paper: #ffffff;
+  --color-card: #ffffff;
+  --color-soft: #f3f1f6;
+  --color-line: #e8e4ee;
+  --color-line-strong: #d9d4e2;
+
+  /* 캐릭터 6색 */
+  --color-peach: #ffc2a8;
+  --color-peach-t: #fff1ea;
+  --color-lav: #cdbdfb;
+  --color-lav-t: #f4f0fe;
+  --color-mint: #a8e3cf;
+  --color-mint-t: #ecf8f3;
+  --color-butter: #ffe08a;
+  --color-butter-t: #fff8dd;
+  --color-pink: #ffb8d2;
+  --color-pink-t: #fff0f6;
+  --color-sky: #a9d4ff;
+  --color-sky-t: #eef6ff;
+
+  /* 역할 이름 (기존 화면 클래스 유지용) */
+  --color-accent: #2b2540;
   --color-on-accent: #ffffff;
-  --color-action: #3a1245;
+  --color-action: #2b2540;
   --color-on-action: #ffffff;
-
-  /* ✦ AI 초안 */
-  --color-ai: #ecebff;
-  --color-ai-ink: #3b3bb3;
-  /* 단계 표시(v1 이름 유지, AI 색과 같은 계열) */
-  --color-step: #ecebff;
-  --color-step-ink: #3b3bb3;
-  --color-point: #efe9fe;
-  --color-point-ink: #3a1245;
-
-  /* 상태 */
+  --color-step: #ffe08a;
+  --color-step-ink: #2b2540;
+  --color-point: #f4f0fe;
+  --color-point-ink: #2b2540;
+  --color-ai: #cdbdfb;
+  --color-ai-ink: #2b2540;
+  --color-confirm: #a8e3cf;
+  --color-pick: #ffe08a;
+  --color-pick-t: #fff8dd;
   --color-hl: #fff1b8;
-  --color-need: #e8f3ff;
-  --color-need-ink: #1f4e8c;
-  --color-memo: #f1efe9;
-  --color-memo-ink: #5a5446;
-  --color-memo-line: #b9b2a0;
-  --color-box-line: #c9c4bb;
+  --color-need: #eef6ff;
+  --color-need-ink: #2b2540;
+  --color-memo: #f7f3ec;
+  --color-memo-ink: #5b5770;
+  --color-memo-line: #c9c1b2;
+  --color-box-line: #d9d4e2;
 
-  /* 4영역: 바탕 / 글자 / 막대 */
-  --color-area-mind: #ffede5;
-  --color-area-mind-ink: #9a3b1e;
-  --color-bar-mind: #ffa585;
-  --color-area-self: #efe9fe;
-  --color-area-self-ink: #4b2e91;
-  --color-bar-self: #b9a4f7;
-  --color-area-relation: #e2f5ee;
-  --color-area-relation-ink: #1f6b4c;
-  --color-bar-relation: #6fcfae;
-  --color-area-community: #fff5d1;
-  --color-area-community-ink: #7a5500;
-  --color-bar-community: #f2c14e;
+  /* 4영역: 마음=peach, 자기 조절=lav, 관계=mint, 공동체=butter (칩=진한 면, 카드=옅은 면) */
+  --color-area-mind: #ffc2a8;
+  --color-area-mind-t: #fff1ea;
+  --color-area-mind-ink: #2b2540;
+  --color-bar-mind: #ffc2a8;
+  --color-area-self: #cdbdfb;
+  --color-area-self-t: #f4f0fe;
+  --color-area-self-ink: #2b2540;
+  --color-bar-self: #cdbdfb;
+  --color-area-relation: #a8e3cf;
+  --color-area-relation-t: #ecf8f3;
+  --color-area-relation-ink: #2b2540;
+  --color-bar-relation: #a8e3cf;
+  --color-area-community: #ffe08a;
+  --color-area-community-t: #fff8dd;
+  --color-area-community-ink: #2b2540;
+  --color-bar-community: #ffe08a;
 
-  /* 모양 */
+  /* 모양: 입력 12 · 카드 18 · 큰 틀 20 · 버튼·칩 999 */
   --radius-input: 12px;
-  --radius-card: 20px;
-  --radius-summary: 24px;
-  --shadow-float: 0 12px 32px rgb(27 24 48 / 0.12);
+  --radius-card: 18px;
+  --radius-summary: 20px;
+  /* 고른 것·가장 중요한 카드 하나에만 */
+  --shadow-pick: 0 2px 0 rgb(43 37 64 / 0.14);
+  /* 떠 있는 패널(출처 패널, AI 대화창)에만 */
+  --shadow-float: 0 8px 24px rgb(43 37 64 / 0.1);
 }
 
 html,

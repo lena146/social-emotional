@@ -57,7 +57,7 @@ export default function DesignSystemPage() {
           <SourceChip label="쉬는 시간 관찰" area="relation" onClick={() => setOpen((v) => !v)} pressed={open} />
           <Chip kind="ai" />
           <Chip kind="confirmed" />
-          <Chip kind="need" />
+          <Chip kind="pick" />
         </div>
         <Card className="mt-4 max-w-xl">
           <ChipRow end={<><Chip kind="confirmed" /></>}>
@@ -75,7 +75,7 @@ export default function DesignSystemPage() {
           </Card>
           <StrengthCard strength="str-wait" end={<Chip kind="ai" />}>강점 카드</StrengthCard>
           <Card tone="unknown">이 리포트만으로는 알기 어려운 것</Card>
-          <Card tone="paper">paper 카드</Card>
+          <Card className="bg-butter-t">선택 강조 카드</Card>
           <Card className="shadow-float">떠 있는 패널(그림자 하나)</Card>
         </div>
       </Section>

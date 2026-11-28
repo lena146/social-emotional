@@ -22,13 +22,13 @@ export const CHARACTER_LABEL = {
   'emo-bored': '심심해요',
   'emo-sad': '속상해요',
   'emo-angry': '화나요',
-  // 강점 (리포트 「확인된 강점」)
-  'str-wait': '기다려 주는 친구',
-  'str-steady': '꾸준한 일꾼',
-  'str-approach': '먼저 다가가는 친구',
-  'str-speak': '마음을 말하는 친구',
-  'str-help': '친구를 돕는 손길',
-  'str-together': '함께하는 친구',
+  // 강점 (리포트 「확인된 강점」): 행동 이름으로만 쓴다. 「~하는 친구」 같은 별칭은 성격 유형처럼 읽혀 쓰지 않는다.
+  'str-wait': '기다려 주기',
+  'str-steady': '꾸준히 해내기',
+  'str-approach': '먼저 다가가기',
+  'str-speak': '마음 말하기',
+  'str-help': '친구 돕기',
+  'str-together': '함께하기',
   // 사회정서학습 4영역
   'area-mind': '마음 건강',
   'area-self': '자기 인식·조절',
