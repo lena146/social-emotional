@@ -1,19 +1,17 @@
 // 진행자용 관찰 기록 — 과업 #1 학부모 리포트(FF01·FF02)와 AI 대화(FF10).
 // sourceLog.ts 와 같은 방식으로 localStorage 한 키에 숫자를 모읍니다. 참여자 화면에는 보이지 않습니다.
-import type { WonderId } from '../data/mockExplain.ts'
+// v0.3: 리포트 홈이 활동 카드(4-B)로, 해석 범위가 「리포트를 읽는 법」 세 화면으로 바뀌어 키를 새로 씁니다.
 
-const PARENT_LOG_KEY = 'sel-parent-log'
+const PARENT_LOG_KEY = 'sel-parent-log-v3'
 
 export type ParentLog = {
   // FF01
-  recordOpens: number // 「기록 보기」로 관찰 기록 시트를 연 횟수 (어디서 열든)
-  areaOpens: number // 영역 카드를 펼친 횟수
+  activityOpens: number // 활동 카드를 눌러 「활동 자세히」를 연 횟수
+  recordOpens: number // AI 대화의 참고 기록 등에서 수업 활동 기록 시트를 연 횟수
   // FF02
-  scopeOpens: number // 「알 수 있는 것 / 알기 어려운 것」 상자를 연 횟수
-  wonderPicks: Record<WonderId, number> // 고른 궁금증 유형
-  contactOpens: number // 문의처 카드를 펼친 횟수
-  homeMemos: number // 「집과 학교」 메모를 저장한 횟수
-  explainToChat: number // FF02 → FF10(AI에게 더 묻기)으로 넘어간 횟수
+  guideOpens: number // 「이 리포트를 읽는 법」을 연 횟수
+  guideFinished: number // 세 화면 끝(3 / 3)까지 본 횟수
+  guideToAsk: number // 읽는 법에서 「선생님께 물을 질문으로 남기기」를 연 횟수
   // FF10
   chatOpens: number // AI 대화를 연 횟수
   chatQuestions: number // AI에게 한 질문 수 (칩 + 직접 입력)
@@ -22,20 +20,18 @@ export type ParentLog = {
   easierRequests: number // 「더 쉽게」 요청 수
   exampleRequests: number // 「예를 들어」 요청 수
   refusals: number // 판단 거절 답을 받은 수
-  // 선생님께 남긴 질문 (FF10 정리 + 리포트 아래 「선생님께 질문 남기기」)
+  // 선생님께 남긴 질문 (FF10 정리 + 읽는 법 「선생님께 물을 질문으로 남기기」)
   questionsSent: number
   questionsEdited: number // 초안을 고쳐서 남긴 수
 }
 
 function empty(): ParentLog {
   return {
+    activityOpens: 0,
     recordOpens: 0,
-    areaOpens: 0,
-    scopeOpens: 0,
-    wonderPicks: { again: 0, home: 0, feeling: 0, expert: 0 },
-    contactOpens: 0,
-    homeMemos: 0,
-    explainToChat: 0,
+    guideOpens: 0,
+    guideFinished: 0,
+    guideToAsk: 0,
     chatOpens: 0,
     chatQuestions: 0,
     chatFreeText: 0,
@@ -48,7 +44,7 @@ function empty(): ParentLog {
   }
 }
 
-type CountKey = Exclude<keyof ParentLog, 'wonderPicks'>
+type CountKey = keyof ParentLog
 
 export function loadParentLog(): ParentLog {
   const base = empty()
@@ -62,17 +58,9 @@ export function loadParentLog(): ParentLog {
   try {
     const data = JSON.parse(raw) as Partial<ParentLog> | null
     if (!data || typeof data !== 'object') return base
-    for (const key of Object.keys(base) as (keyof ParentLog)[]) {
-      if (key === 'wonderPicks') continue
+    for (const key of Object.keys(base) as CountKey[]) {
       const value = data[key]
       if (typeof value === 'number' && Number.isFinite(value)) base[key] = value
-    }
-    const picks = data.wonderPicks
-    if (picks && typeof picks === 'object') {
-      for (const id of Object.keys(base.wonderPicks) as WonderId[]) {
-        const value = picks[id]
-        if (typeof value === 'number' && Number.isFinite(value)) base.wonderPicks[id] = value
-      }
     }
     return base
   } catch {
@@ -93,32 +81,12 @@ export function countParent(key: CountKey, by = 1) {
   save({ ...current, [key]: current[key] + by })
 }
 
-export function countWonder(id: WonderId) {
-  const current = loadParentLog()
-  save({ ...current, wonderPicks: { ...current.wonderPicks, [id]: current.wonderPicks[id] + 1 } })
-}
-
-const WONDER_SHORT: Record<WonderId, string> = {
-  again: '다른 때에도',
-  home: '집과 학교',
-  feeling: '그때 마음',
-  expert: '전문 상담',
-}
-
 /** 진행자 화면에 붙일 항목 (라벨, 값 읽기). */
 export const PARENT_LOG_ITEMS: { group: string; label: string; read: (log: ParentLog) => string | number }[] = [
-  { group: 'FF01', label: '관찰 기록 시트를 연 횟수', read: (log) => log.recordOpens },
-  { group: 'FF01', label: '영역 카드를 펼친 횟수', read: (log) => log.areaOpens },
-  { group: 'FF02', label: '「알 수 있는 것 / 알기 어려운 것」을 연 횟수', read: (log) => log.scopeOpens },
-  {
-    group: 'FF02',
-    label: '고른 궁금증 유형',
-    read: (log) =>
-      (Object.keys(WONDER_SHORT) as WonderId[]).map((id) => `${WONDER_SHORT[id]} ${log.wonderPicks[id]}`).join(' · '),
-  },
-  { group: 'FF02', label: '문의처 카드를 연 횟수', read: (log) => log.contactOpens },
-  { group: 'FF02', label: '집과 학교 메모를 저장한 횟수', read: (log) => log.homeMemos },
-  { group: 'FF02', label: 'AI에게 더 묻기로 넘어간 횟수', read: (log) => log.explainToChat },
+  { group: 'FF01', label: '활동 카드를 눌러 자세히 본 횟수', read: (log) => log.activityOpens },
+  { group: 'FF01', label: '수업 활동 기록 시트를 연 횟수', read: (log) => log.recordOpens },
+  { group: 'FF02', label: '「이 리포트를 읽는 법」을 연 횟수 (끝까지 본 횟수)', read: (log) => `${log.guideOpens} (${log.guideFinished})` },
+  { group: 'FF02', label: '읽는 법에서 선생님께 질문 남기기를 연 횟수', read: (log) => log.guideToAsk },
   { group: 'FF10', label: 'AI 대화를 연 횟수', read: (log) => log.chatOpens },
   { group: 'FF10', label: '질문 수 (직접 입력)', read: (log) => `${log.chatQuestions} (${log.chatFreeText})` },
   { group: 'FF10', label: '답변의 참고 기록을 연 횟수', read: (log) => log.chatRecordOpens },

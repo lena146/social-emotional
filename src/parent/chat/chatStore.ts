@@ -1,6 +1,7 @@
 import { CHIPS, CHIP_KEYWORDS, type ChatTopic, type ChipId } from '../../data/mockChat.ts'
 
-const CHAT_KEY = 'sel-parent-chat'
+// v0.3에서 기록·답이 바뀌어 키를 새로 씁니다.
+const CHAT_KEY = 'sel-parent-chat-v3'
 
 export type AnswerKey = ChipId | 'clarify' | 'draftIntro'
 

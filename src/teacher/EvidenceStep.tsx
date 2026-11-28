@@ -1,321 +1,280 @@
-import { useState, type ReactNode } from 'react'
-import { RECORDS, SECTION_LABELS, visibleSentences } from '../data/mock.ts'
-import type { DraftSentence, HomeActivity, SectionId, SelRecord } from '../data/mock.ts'
-import { formatRecordDate } from '../lib/date.ts'
-import { SentenceSources } from './SourceTags.tsx'
+import { useEffect, useState } from 'react'
+import { RECORDS, SHEET_BY_RECORD, recordLines } from '../data/mock.ts'
+import type { AreaId, DraftSentence } from '../data/mock.ts'
+import { ActivitySheet, Button, Card, Chip } from '../ui/index.ts'
+import { AREA_DOT, AREA_ORDER, AreaHead, RecordChip, SentenceRow } from './parts.tsx'
 
-const SECTION_ORDER = Object.keys(SECTION_LABELS) as SectionId[]
+const BY_ID = new Map(RECORDS.map((record) => [record.id, record]))
 
 type Props = {
-  selectedIds: string[]
-  sentenceText: Record<string, string>
-  deletedIds: string[]
-  teacherNote: string
-  homeActivities: HomeActivity[]
-  onSentenceText: (id: string, text: string) => void
-  onDelete: (id: string) => void
-  onRestore: (id: string) => void
-  onTeacherNote: (value: string) => void
-  onHomeActivity: (id: string, patch: Partial<Pick<HomeActivity, 'title' | 'how' | 'why'>>) => void
-  focusRecordId: string | null
-  onFocusRecord: (id: string | null) => void
+  sentences: DraftSentence[]
+  /** 원래 초안 문장 (고친 글과 비교·되돌리기용). */
+  originalText: Record<string, string>
+  appliedIds: string[]
+  removedSources: Record<string, string[]>
+  focusId: string | null
+  onFocus: (id: string) => void
+  onApply: (id: string) => void
+  /** 「문장과 맞음」: 적용하고 초안 화면으로 돌아갑니다. */
+  onMatch: (id: string) => void
+  onText: (id: string, text: string) => void
+  onRemoveSource: (id: string, recordId: string) => void
+  onRestoreSources: (id: string) => void
 }
 
+function areaOf(sentence: DraftSentence): AreaId | null {
+  const area = sentence.section.replace('area-', '')
+  return (AREA_ORDER as string[]).includes(area) ? (area as AreaId) : null
+}
+
+/** T1c 출처 확인·수정: [수정 ›]을 누른 문장이 열린 채, 오른쪽에서 출처 원문과 비교합니다. */
 export default function EvidenceStep({
-  selectedIds,
-  sentenceText,
-  deletedIds,
-  teacherNote,
-  homeActivities,
-  onSentenceText,
-  onDelete,
-  onRestore,
-  onTeacherNote,
-  onHomeActivity,
-  focusRecordId,
-  onFocusRecord,
+  sentences,
+  originalText,
+  appliedIds,
+  removedSources,
+  focusId,
+  onFocus,
+  onApply,
+  onMatch,
+  onText,
+  onRemoveSource,
+  onRestoreSources,
 }: Props) {
-  const picked = new Set(selectedIds)
-  const deleted = new Set(deletedIds)
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [draftText, setDraftText] = useState('')
-
-  const visible = visibleSentences(selectedIds)
-  const active = visible.find((sentence) => sentence.id === activeId) ?? null
-
-  // 오른쪽에는 지금 고른 문장(또는 출처 미리보기에서 고른 기록)의 출처 기록만 보여 줍니다.
-  const sourceIds = focusRecordId ? [focusRecordId] : (active?.evidenceIds ?? [])
-  const sourceRecords = sourceIds
-    .map((id) => RECORDS.find((record) => record.id === id))
-    .filter((record): record is SelRecord => Boolean(record))
-
-  const grouped = SECTION_ORDER.map((id) => ({
-    id,
-    label: SECTION_LABELS[id],
-    items: visible.filter((sentence) => sentence.section === id),
-  })).filter((section) => section.items.length > 0)
-
-  function selectSentence(id: string) {
-    onFocusRecord(null)
-    setActiveId(id)
-  }
-
-  function beginEdit(sentence: DraftSentence) {
-    setEditingId(sentence.id)
-    setDraftText(sentenceText[sentence.id] ?? sentence.text)
-    selectSentence(sentence.id)
-  }
-
-  function saveEdit(sentence: DraftSentence) {
-    const next = draftText.trim()
-    if (!next) return
-    onSentenceText(sentence.id, next)
-    setEditingId(null)
-  }
+  const applied = new Set(appliedIds)
+  const summary = sentences.find((sentence) => sentence.section === 'summary')
+  const areaSentences = sentences.filter((sentence) => areaOf(sentence))
+  const focus = areaSentences.find((sentence) => sentence.id === focusId) ?? null
+  const focusArea = focus ? areaOf(focus) : null
+  const areas = focusArea ? [focusArea, ...AREA_ORDER.filter((area) => area !== focusArea)] : AREA_ORDER
 
   return (
-    <div className="space-y-6">
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-4">
-          {focusRecordId && sourceRecords.length > 0 ? (
-            <section aria-label="출처 기록" className="space-y-3 rounded-[18px] bg-card p-5 lg:hidden">
-              <h2 className="text-lg font-bold text-ink">출처 기록</h2>
-              <SourceList records={sourceRecords} picked={picked} />
-            </section>
-          ) : null}
-          {grouped.map((section) => (
-            <section key={section.id} className="space-y-2 rounded-[18px] bg-card p-5">
-              <h2 className="px-3 text-lg font-bold text-ink">{section.label}</h2>
-              {section.items.map((sentence) => {
-                const text = sentenceText[sentence.id] ?? sentence.text
-                const isActive = sentence.id === activeId && !focusRecordId
-
-                if (deleted.has(sentence.id)) {
+    <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
+      <div className="flex flex-col gap-3.5 max-lg:order-2">
+        {summary ? (
+          <section aria-label="한 달 요약" className="rounded-card bg-lav-t px-5 py-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12.5px] font-bold text-muted">한 달 요약</span>
+              {applied.has(summary.id) ? <Chip kind="confirmed" /> : <Chip kind="ai" />}
+            </div>
+            <p className="mt-1 pr-7 text-[17px] leading-snug font-extrabold text-ink">{summary.text}</p>
+          </section>
+        ) : null}
+        {areas.map((area) => {
+          const list = areaSentences.filter((sentence) => areaOf(sentence) === area)
+          if (list.length === 0) return null
+          const done = list.filter((sentence) => applied.has(sentence.id)).length
+          return (
+            <Card key={area} className="px-5 py-5">
+              <AreaHead area={area} end={`${list.length}문장${done > 0 ? ` · ${done} 적용` : ''}`} />
+              <div className="mt-3 flex flex-col gap-1.5">
+                {list.map((sentence) => {
+                  const noSource = sourcesLeft(sentence, removedSources).length === 0
+                  if (sentence.id === focus?.id) {
+                    return (
+                      <div key={sentence.id} className="rounded-input border-[1.5px] border-ink bg-lav-t px-3 py-2.5 text-sm text-ink" aria-current="true">
+                        <p className="pr-7">{sentence.text}</p>
+                        <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-dashed border-line-strong bg-card px-2.5 py-px text-[12.5px] leading-5 text-muted">
+                          <span aria-hidden className={`size-2 rounded-full ${AREA_DOT[area]}`} />
+                          {noSource ? '출처 없음' : '출처 보는 중 ›'}
+                        </span>
+                      </div>
+                    )
+                  }
+                  if (noSource) {
+                    return (
+                      <div key={sentence.id} className="flex items-center gap-2 rounded-input border border-dashed border-line-strong px-3 py-2.5 text-sm text-muted">
+                        <span className="min-w-0 flex-1 pr-7 line-through">{sentence.text}</span>
+                        <Button size="sm" variant="secondary" onClick={() => onFocus(sentence.id)}>
+                          출처 보기 ›
+                        </Button>
+                      </div>
+                    )
+                  }
                   return (
-                    <div
+                    <SentenceRow
                       key={sentence.id}
-                      className="flex items-center justify-between gap-3 rounded-[18px] px-3 py-2 text-base text-muted"
-                    >
-                      <span>삭제한 문장 · 학부모에게 보이지 않습니다.</span>
-                      <button
-                        type="button"
-                        onClick={() => onRestore(sentence.id)}
-                        className="rounded-full px-3 py-1 font-semibold text-step-ink hover:bg-step"
-                      >
-                        되돌리기
-                      </button>
-                    </div>
+                      text={sentence.text}
+                      applied={applied.has(sentence.id)}
+                      onApply={() => onApply(sentence.id)}
+                      onEdit={() => onFocus(sentence.id)}
+                    />
                   )
-                }
+                })}
+              </div>
+            </Card>
+          )
+        })}
+      </div>
 
-                if (editingId === sentence.id) {
-                  return (
-                    <div key={sentence.id} className="space-y-3 rounded-[18px] bg-step px-3 py-3">
-                      <textarea
-                        value={draftText}
-                        autoFocus
-                        aria-label="문장 고치기"
-                        onChange={(event) => setDraftText(event.target.value)}
-                        rows={3}
-                        className="w-full resize-y rounded-[12px] border border-line bg-card px-3 py-2 text-base leading-8 text-ink"
-                      />
-                      <div className="flex items-center justify-end gap-2">
-                        {draftText.trim() ? null : <span className="mr-auto text-sm text-muted">문장을 입력해 주세요.</span>}
-                        <button
-                          type="button"
-                          onClick={() => setEditingId(null)}
-                          className="rounded-full px-4 py-1.5 text-base font-semibold text-muted hover:bg-card"
-                        >
-                          취소
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!draftText.trim()}
-                          onClick={() => saveEdit(sentence)}
-                          className="rounded-full bg-action px-4 py-1.5 text-base font-bold text-on-action disabled:opacity-50"
-                        >
-                          저장
-                        </button>
-                      </div>
-                    </div>
-                  )
-                }
+      <div className="max-lg:order-1 lg:sticky lg:top-6">
+        {focus ? (
+          <SourcePanel
+            key={focus.id}
+            sentence={focus}
+            original={originalText[focus.id] ?? focus.text}
+            sources={sourcesLeft(focus, removedSources)}
+            removed={(removedSources[focus.id] ?? []).length > 0}
+            onMatch={() => onMatch(focus.id)}
+            onText={(text) => onText(focus.id, text)}
+            onRemove={(recordId) => onRemoveSource(focus.id, recordId)}
+            onRestore={() => onRestoreSources(focus.id)}
+          />
+        ) : (
+          <Card className="px-5 py-5 text-sm text-muted">왼쪽 문장의 [수정 ›]을 누르면 출처가 여기 열려요.</Card>
+        )}
+      </div>
+    </div>
+  )
+}
 
-                return (
-                  <div
-                    key={sentence.id}
-                    className={`rounded-[18px] px-3 py-2 ${isActive ? 'bg-step' : 'hover:bg-soft'}`}
-                  >
-                    <SentenceSources sentenceId={sentence.id} evidenceIds={sentence.evidenceIds}>
-                      <button
-                        type="button"
-                        aria-pressed={isActive}
-                        onClick={() => selectSentence(sentence.id)}
-                        className="w-full rounded-[12px] text-left"
-                      >
-                        <span className="text-base leading-8 text-ink">{text}</span>
-                        {text !== sentence.text ? <span className="ml-2 text-sm text-muted">(수정함)</span> : null}
-                      </button>
-                    </SentenceSources>
-                    {isActive ? (
-                      <div className="mt-2 flex justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => beginEdit(sentence)}
-                          className="rounded-full px-3 py-1 text-base font-semibold text-step-ink hover:bg-card"
-                        >
-                          고치기
-                        </button>
-                        {text !== sentence.text ? (
-                          <button
-                            type="button"
-                            onClick={() => onSentenceText(sentence.id, sentence.text)}
-                            className="rounded-full px-3 py-1 text-base font-semibold text-muted hover:bg-card"
-                          >
-                            초안으로
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onDelete(sentence.id)
-                            setActiveId(null)
-                          }}
-                          className="rounded-full px-3 py-1 text-base font-semibold text-muted hover:bg-card"
-                        >
-                          삭제
-                        </button>
-                      </div>
-                    ) : null}
-                    {/* 좁은 화면에서는 오른쪽 칸 대신 문장 바로 아래에 출처 기록을 엽니다. */}
-                    {isActive && sourceRecords.length > 0 ? (
-                      <div className="mt-2 space-y-2 lg:hidden">
-                        <SourceList records={sourceRecords} picked={picked} />
-                      </div>
-                    ) : null}
-                  </div>
-                )
-              })}
-            </section>
-          ))}
-          {grouped.length === 0 ? (
-            <p className="rounded-[18px] bg-card px-6 py-10 text-center text-base text-muted">
-              선택한 기록으로 만들 문장이 없습니다.
-            </p>
+function sourcesLeft(sentence: DraftSentence, removedSources: Record<string, string[]>) {
+  const removed = new Set(removedSources[sentence.id] ?? [])
+  return sentence.evidenceIds.filter((id) => !removed.has(id))
+}
+
+function SourcePanel({
+  sentence,
+  original,
+  sources,
+  removed,
+  onMatch,
+  onText,
+  onRemove,
+  onRestore,
+}: {
+  sentence: DraftSentence
+  original: string
+  sources: string[]
+  removed: boolean
+  onMatch: () => void
+  onText: (text: string) => void
+  onRemove: (recordId: string) => void
+  onRestore: () => void
+}) {
+  const [sourceId, setSourceId] = useState(sources[0] ?? null)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(sentence.text)
+
+  useEffect(() => {
+    if (sourceId && !sources.includes(sourceId)) setSourceId(sources[0] ?? null)
+  }, [sourceId, sources])
+
+  const record = sourceId ? BY_ID.get(sourceId) : undefined
+  const sheet = record ? SHEET_BY_RECORD[record.id] : undefined
+  const lines = record ? recordLines(record) : []
+
+  function save() {
+    const text = draft.trim()
+    if (!text) return
+    onText(text)
+    setEditing(false)
+  }
+
+  return (
+    <section aria-label="출처 확인" className="rounded-card border-[1.5px] border-ink bg-card px-5 py-5 shadow-float">
+      <div className="text-[12.5px] font-bold text-muted">고르는 문장</div>
+      {editing ? (
+        <div className="mt-1">
+          <textarea
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            rows={3}
+            aria-label="문장 고치기"
+            className="w-full resize-none rounded-input border border-line bg-soft px-3 py-2.5 text-[14.5px] leading-6 text-ink focus:border-ink focus:outline-none"
+          />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button size="sm" onClick={save} disabled={!draft.trim()}>
+              고친 문장 저장
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setDraft(sentence.text)
+                setEditing(false)
+              }}
+            >
+              취소
+            </Button>
+            {sentence.text !== original ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setDraft(original)
+                  onText(original)
+                  setEditing(false)
+                }}
+              >
+                처음 문장으로
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <p className="mt-1 rounded-[6px] bg-hl px-2.5 py-2 text-[14.5px] font-bold text-ink">{sentence.text}</p>
+      )}
+
+      {record ? (
+        <>
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <h2 className="text-[17px] font-extrabold tracking-[-0.02em] text-ink">출처 · {record.activity}</h2>
+            <RecordChip record={record} />
+          </div>
+          {sources.length > 1 ? (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {sources.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={id === sourceId}
+                  onClick={() => setSourceId(id)}
+                  className={`rounded-full border border-dashed px-2.5 py-px text-[12.5px] ${
+                    id === sourceId ? 'border-ink text-ink' : 'border-line-strong text-muted'
+                  }`}
+                >
+                  {BY_ID.get(id)?.activity}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {sheet ? <ActivitySheet id={sheet} className="mt-2.5 max-lg:max-w-[420px]" /> : null}
+          <p className="mt-2.5 text-[12.5px] text-muted">
+            {Number(record.date.slice(5, 7))}월 {Number(record.date.slice(8))}일 ({record.weekday}) · {record.context}
+          </p>
+          <div className="mt-2 flex flex-col gap-1 text-sm text-ink">
+            {lines.map((line) => (
+              <div key={line} className={line === sentence.quote ? 'rounded-[6px] bg-hl px-2 py-1' : 'px-2 py-0.5'}>
+                {line}
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" onClick={onMatch} className="px-[18px] py-2">
+              문장과 맞음
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => setEditing(true)} disabled={editing}>
+              문장 고치기
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => onRemove(record.id)}>
+              이 출처 빼기
+            </Button>
+          </div>
+          <p className="mt-2.5 text-[13px] text-muted">맞음을 누르면 초안 화면으로 돌아가요.</p>
+        </>
+      ) : (
+        <div className="mt-4 rounded-input border border-dashed border-line-strong px-3.5 py-3 text-sm text-muted">
+          이 문장의 출처를 뺐어요. 출처가 없는 문장은 학부모에게 보이지 않아요.
+          {removed ? (
+            <div className="mt-2">
+              <Button size="sm" variant="secondary" onClick={onRestore}>
+                출처 되돌리기
+              </Button>
+            </div>
           ) : null}
         </div>
-
-        <aside
-          aria-label="출처 기록"
-          aria-live="polite"
-          className="sticky top-[200px] hidden max-h-[calc(100vh-220px)] space-y-3 overflow-y-auto rounded-[18px] bg-card p-5 lg:block"
-        >
-          <h2 className="text-lg font-bold text-ink">출처 기록</h2>
-          {sourceRecords.length === 0 ? (
-            <p className="text-base text-muted">왼쪽 문장을 누르면 여기에 열립니다.</p>
-          ) : (
-            <SourceList records={sourceRecords} picked={picked} />
-          )}
-        </aside>
-      </div>
-
-      <section className="space-y-3 rounded-[18px] bg-card p-5 md:p-6">
-        <h2 className="text-lg font-bold text-ink">담임의 설명</h2>
-        <textarea
-          value={teacherNote}
-          aria-label="담임의 설명"
-          onChange={(event) => onTeacherNote(event.target.value)}
-          rows={4}
-          className="w-full resize-y rounded-[12px] border border-line bg-soft px-4 py-3 text-base leading-8 text-ink"
-        />
-      </section>
-
-      <section className="space-y-2 rounded-[18px] bg-card p-5 md:p-6">
-        <h2 className="text-lg font-bold text-ink">집에서 해 볼 활동</h2>
-        {homeActivities.map((item) => (
-          <HomeActivityRow key={item.id} item={item} onChange={(patch) => onHomeActivity(item.id, patch)} />
-        ))}
-      </section>
-    </div>
-  )
-}
-
-function HomeActivityRow({
-  item,
-  onChange,
-}: {
-  item: HomeActivity
-  onChange: (patch: Partial<Pick<HomeActivity, 'title' | 'how' | 'why'>>) => void
-}) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className={`rounded-[18px] ${open ? 'bg-soft p-4' : ''}`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className={`text-base ${open ? 'font-semibold' : ''} ${open ? '' : 'px-3'}`}>{item.title || '(제목 없음)'}</p>
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className="rounded-full px-3 py-1 text-base font-semibold text-step-ink hover:bg-step"
-        >
-          {open ? '닫기' : '고치기'}
-        </button>
-      </div>
-      {open ? (
-        <div className="mt-3 space-y-3">
-          <Field label="제목">
-            <input
-              value={item.title}
-              onChange={(event) => onChange({ title: event.target.value })}
-              className="w-full rounded-[12px] border border-line bg-card px-4 py-2 text-base text-ink"
-            />
-          </Field>
-          <Field label="방법">
-            <textarea
-              value={item.how}
-              onChange={(event) => onChange({ how: event.target.value })}
-              rows={3}
-              className="w-full resize-y rounded-[12px] border border-line bg-card px-4 py-2 text-base leading-8 text-ink"
-            />
-          </Field>
-          <Field label="학교에서 본 모습과의 연결">
-            <textarea
-              value={item.why}
-              onChange={(event) => onChange({ why: event.target.value })}
-              rows={2}
-              className="w-full resize-y rounded-[12px] border border-line bg-card px-4 py-2 text-base leading-8 text-ink"
-            />
-          </Field>
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="block space-y-1">
-      <span className="text-sm font-semibold text-muted">{label}</span>
-      {children}
-    </label>
-  )
-}
-
-function SourceList({ records, picked }: { records: SelRecord[]; picked: Set<string> }) {
-  return (
-    <>
-      {records.map((record) => (
-        <article key={record.id} className="space-y-1 rounded-[18px] bg-soft p-4">
-          <p className="text-sm text-muted">
-            {formatRecordDate(record.date, record.weekday)} · {record.type}
-            {picked.has(record.id) ? '' : ' · 선택하지 않은 기록'}
-          </p>
-          <p className="text-base font-semibold">{record.activity}</p>
-          <p className="text-base leading-7 text-ink">{record.content}</p>
-          {record.childWords ? <p className="text-base leading-7 text-point-ink">아이의 말 “{record.childWords}”</p> : null}
-        </article>
-      ))}
-    </>
+      )}
+    </section>
   )
 }

@@ -1,11 +1,4 @@
-import {
-  HOME_ACTIVITIES,
-  RECORDS,
-  TEACHER_NOTE_DEFAULT,
-  defaultSharedReport,
-  visibleSentences,
-} from '../data/mock.ts'
-import type { AreaId, HomeActivity } from '../data/mock.ts'
+import { HOME_ACTIVITIES, RECORDS, TEACHER_NOTE_DEFAULT, defaultSharedReport, visibleSentences } from '../data/mock.ts'
 import { loadSharedReport, type SharedReport } from './storage.ts'
 
 export function fallbackReport(): SharedReport {
@@ -61,36 +54,36 @@ export function readParentReport(): SharedReport {
   return (stored && sanitize(stored)) ?? fallbackReport()
 }
 
+/**
+ * 교사 화면 상태 → 학부모에게 보낼 리포트.
+ * - 기록: 1단계에서 고르고 4단계에서 공개한 것만.
+ * - 문장: 고른 기록으로 보이는 문장 가운데, 고친 문장은 고친 글로. 출처를 뺀 문장은 남은 출처만 붙이고,
+ *   출처가 하나도 남지 않으면 리포트에서 뺍니다.
+ */
 export function composeSharedReport(input: {
   selectedIds: string[]
   sharedIds: string[]
-  areaById: Record<string, AreaId>
   sentenceText: Record<string, string>
-  deletedIds: string[]
-  homeActivities: HomeActivity[]
-  teacherNote: string
+  removedSources: Record<string, string[]>
 }): SharedReport {
   const selected = new Set(input.selectedIds)
   const shared = new Set(input.sharedIds)
-  const deleted = new Set(input.deletedIds)
-  const records = RECORDS.filter((record) => selected.has(record.id) && shared.has(record.id)).map(
-    (record) => ({ ...record, area: input.areaById[record.id] ?? record.area }),
-  )
-  const ids = records.map((record) => record.id)
-  const sentences = visibleSentences(ids)
-    .filter((sentence) => !deleted.has(sentence.id))
-    .map((sentence) => ({ ...sentence, text: input.sentenceText[sentence.id] ?? sentence.text }))
+  const records = RECORDS.filter((record) => selected.has(record.id) && shared.has(record.id)).map((record) => ({ ...record }))
+  const sentences = visibleSentences(input.selectedIds)
+    .map((sentence) => {
+      const removed = new Set(input.removedSources[sentence.id] ?? [])
+      return {
+        ...sentence,
+        text: input.sentenceText[sentence.id] ?? sentence.text,
+        evidenceIds: sentence.evidenceIds.filter((id) => !removed.has(id)),
+      }
+    })
+    .filter((sentence) => sentence.evidenceIds.some((id) => selected.has(id)))
 
   return {
     records,
     sentences,
-    homeActivities: input.homeActivities,
-    teacherNote: input.teacherNote,
+    homeActivities: HOME_ACTIVITIES.map((item) => ({ ...item })),
+    teacherNote: TEACHER_NOTE_DEFAULT,
   }
 }
-
-export function initialHomeActivities(): HomeActivity[] {
-  return HOME_ACTIVITIES.map((item) => ({ ...item }))
-}
-
-export const initialTeacherNote = TEACHER_NOTE_DEFAULT
