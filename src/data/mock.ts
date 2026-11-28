@@ -442,6 +442,7 @@ export const RECORD_DAYS: Record<AreaId, number[]> = {
 };
 
 // ---------- 5. 학부모 화면: 이번 달 활동 카드 (4-B) ----------
+// 교사 공유 화면의 「학부모에게 보일 활동 기록 5」(AI_PICKS)와 같은 기록·같은 순서입니다.
 
 export interface ParentActivity {
   recordId: string;
@@ -454,13 +455,12 @@ export interface ParentActivity {
 
 export const PARENT_ACTIVITIES: ParentActivity[] = [
   {
-    recordId: 'r07',
-    sentenceId: 's14',
-    line: "친구들이 '기다려 줘'를 하람이의 장점으로 꼽았어요.",
-    when: '10월 셋째 주 · 놀이 짝꿍, 마음 짝꿍 수업',
-    teacherSaw:
-      "친구들이 써 준 장점 가운데 '기다려 줘'를 가장 마음에 들어 했어요. 짝 놀이에서도 친구 차례를 기다려 주는 모습이 있었어요.",
-    learned: '친구의 좋은 점을 찾아 말로 전하기',
+    recordId: 'r01',
+    sentenceId: 's05',
+    line: "'서운해요'를 골라 짝이 먼저 간 일을 말했어요.",
+    when: '10월 첫째 주 · 마음 용어 만나기 수업',
+    teacherSaw: "마음 블럭에서 오늘 마음으로 '서운해요'를 고르고, 까닭으로 짝이 먼저 간 일을 적었어요.",
+    learned: '내 마음에 맞는 낱말 찾아 말하기',
   },
   {
     recordId: 'r03',
@@ -471,12 +471,21 @@ export const PARENT_ACTIVITIES: ParentActivity[] = [
     learned: '속상할 때 내 몸에서 일어나는 느낌 알아차리기',
   },
   {
-    recordId: 'r09',
-    sentenceId: 's06',
-    line: "화가 가라앉는 음식으로 '따뜻한 국'을 그렸어요.",
-    when: '10월 셋째 주 · 마음 건강, 마음 먹기 수업',
-    teacherSaw: "기쁠 때는 '기쁘국', 화가 날 때는 '따뜻한 국'을 그리며 마음마다 어울리는 음식을 골랐어요.",
-    learned: '마음을 알아차리고 돌보는 방법 떠올리기',
+    recordId: 'r08',
+    sentenceId: 's12',
+    line: '짝에게 먼저 "같이 해도 돼?"라고 물었어요.',
+    when: '10월 넷째 주 · 놀이 짝꿍 시간 (선생님 관찰)',
+    teacherSaw: '처음엔 친구들 놀이를 곁에서 지켜보다가, 짝이 정해지자 먼저 함께하자고 물었어요. 놀이 규칙도 짝에게 천천히 설명해 주었어요.',
+    learned: '친구에게 먼저 다가가 함께하자고 말하기',
+  },
+  {
+    recordId: 'r07',
+    sentenceId: 's14',
+    line: "친구들이 '기다려 줘'를 하람이의 장점으로 꼽았어요.",
+    when: '10월 셋째 주 · 놀이 짝꿍, 마음 짝꿍 수업',
+    teacherSaw:
+      "친구들이 써 준 장점 가운데 '기다려 줘'를 가장 마음에 들어 했어요. 짝 놀이에서도 친구 차례를 기다려 주는 모습이 있었어요.",
+    learned: '친구의 좋은 점을 찾아 말로 전하기',
   },
   {
     recordId: 'r10',
