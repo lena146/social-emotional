@@ -5,17 +5,13 @@ import { PARENT_LOG_ITEMS, loadParentLog } from '../lib/logParent.ts'
 import { S1_TEACHER_LOG_ITEMS, loadS1TeacherLog } from '../lib/logS1Teacher.ts'
 import { S2_LOG_ITEMS, loadS2Log } from '../lib/logS2.ts'
 import { S3_LOG_ITEMS, loadS3Log } from '../lib/logS3.ts'
-import { loadS4Log } from '../lib/logS4.ts'
+import { S4_LOG_ITEMS, loadS4Log } from '../lib/logS4.ts'
 import { loadSourceCheck } from '../lib/sourceLog.ts'
 import { resetExperiment } from '../lib/storage.ts'
 import { SCENARIOS } from '../lib/role.ts'
 
 type Row = { label: string; value: string | number }
 type Section = { title: string; rows: Row[] }
-
-function yesNo(v: boolean) {
-  return v ? '예' : '아니요'
-}
 
 function collect(): Section[] {
   const src = loadSourceCheck()
@@ -41,18 +37,7 @@ function collect(): Section[] {
     },
     { title: '#2 상담 · FF09', rows: S2_LOG_ITEMS.map((i) => ({ label: i.label, value: i.read(s2) })) },
     { title: '#3 교사 · FF20', rows: S3_LOG_ITEMS.map((i) => ({ label: i.label, value: i.read(s3) })) },
-    {
-      title: '#4 학부모 · FF17',
-      rows: [
-        { label: '살펴볼 질문을 연 횟수', value: s4.lookOpens },
-        { label: '질문 보기 전 첫마디를 고친 횟수', value: s4.firstWordEditsBeforeLook },
-        { label: '질문 본 뒤 첫마디를 고친 횟수', value: s4.firstWordEditsAfterLook },
-        { label: '살펴볼 질문에 답한 수', value: s4.lookAnswered },
-        { label: '돌아볼 질문에 답한 수', value: s4.reflectAnswered },
-        { label: '선생님께 질문을 남김', value: yesNo(s4.teacherQuestionSaved) },
-        { label: '남긴 질문을 초안에서 고침', value: yesNo(s4.teacherQuestionEdited) },
-      ],
-    },
+    { title: '#4 학부모 · FF17', rows: S4_LOG_ITEMS.map((i) => ({ label: i.label, value: i.read(s4) })) },
   ]
 }
 

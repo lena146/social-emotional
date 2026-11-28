@@ -1,57 +1,39 @@
-import { NEXT_FIELDS, PRACTICE_CARDS, type NextFieldId } from '../data/mockS4.ts'
+import { NEXT_PICK_IDS, NEXT_PRACTICES, REACTIONS, SCENES, type ReactionId, type SceneId } from '../data/mockS4.ts'
 
 const S4_STATE_KEY = 'sel-s4-parent'
 
-/** 0 실천 고르기 · 1 첫마디 · 2 아이 반응 · 3 돌아보기 · 4 다음 정하기 · 5 완료 */
-export type S4Step = 0 | 1 | 2 | 3 | 4 | 5
+/** 0 오늘의 실천 · 1 반응 남기기 · 2 돌아보기 · 3 다음 정하기 · 4 완료 */
+export type S4Step = 0 | 1 | 2 | 3 | 4
 
-export const STEP_LABELS = ['실천 고르기', '첫마디', '아이 반응', '돌아보기', '다음 정하기'] as const
+export const STEP_TITLES = ['오늘의 실천', '반응 남기기', '돌아보기', '다음 정하기'] as const
 
 export type S4State = {
+  v: 2
   step: S4Step
-  cardId: string | null
-  firstWord: string
-  lookSeen: boolean // 살펴볼 질문을 한 번이라도 열었는지
-  lookAnswers: Record<string, string>
-  seen: string
-  thought: string
-  reflectAnswers: Record<string, string>
-  next: Record<NextFieldId, string>
+  scene: SceneId | null
+  reaction: ReactionId | null
+  childWords: string
+  reflect: string
+  /** 「이번 주를 AI가 정리했어요」에서 고른 후보 id */
+  picks: string[]
+  /** NEXT_PRACTICES 안의 위치. null이면 아직 기본 추천 */
+  nextIndex: number | null
   askTeacher: boolean
-  teacherQuestion: string | null // null이면 아직 AI 초안 그대로
-  teacherSaved: boolean
-}
-
-export function emptyNext(): Record<NextFieldId, string> {
-  return Object.fromEntries(NEXT_FIELDS.map((field) => [field.id, ''])) as Record<NextFieldId, string>
+  teacherQuestion: string
 }
 
 export function initialState(): S4State {
-  return {
-    step: 0,
-    cardId: null,
-    firstWord: '',
-    lookSeen: false,
-    lookAnswers: {},
-    seen: '',
-    thought: '',
-    reflectAnswers: {},
-    next: emptyNext(),
-    askTeacher: false,
-    teacherQuestion: null,
-    teacherSaved: false,
-  }
+  return { v: 2, step: 0, scene: null, reaction: null, childWords: '', reflect: '', picks: [], nextIndex: null, askTeacher: false, teacherQuestion: '' }
+}
+
+/** 오늘 고른 장면이 아닌 첫 추천. */
+export function defaultNextIndex(scene: SceneId | null) {
+  const index = NEXT_PRACTICES.findIndex((item) => item.scene !== scene)
+  return index < 0 ? 0 : index
 }
 
 function str(value: unknown) {
   return typeof value === 'string' ? value : ''
-}
-
-function strMap(value: unknown): Record<string, string> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  return Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
-  )
 }
 
 export function loadS4State(): S4State {
@@ -60,22 +42,25 @@ export function loadS4State(): S4State {
     const raw = localStorage.getItem(S4_STATE_KEY)
     if (!raw) return base
     const data = JSON.parse(raw) as Partial<S4State> | null
-    if (!data || typeof data !== 'object') return base
-    const cardId = PRACTICE_CARDS.some((card) => card.id === data.cardId) ? (data.cardId as string) : null
-    const next = { ...emptyNext(), ...strMap(data.next) } as Record<NextFieldId, string>
+    // v0.2(첫마디 단계가 있던 5단계) 저장값은 쓰지 않고 새로 시작합니다.
+    if (!data || typeof data !== 'object' || data.v !== 2) return base
+    const scene = SCENES.some((item) => item.id === data.scene) ? (data.scene as SceneId) : null
+    const reaction = REACTIONS.some((item) => item.id === data.reaction) ? (data.reaction as ReactionId) : null
+    const nextIndex =
+      typeof data.nextIndex === 'number' && Number.isInteger(data.nextIndex) && data.nextIndex >= 0 && data.nextIndex < NEXT_PRACTICES.length
+        ? data.nextIndex
+        : null
     const state: S4State = {
-      step: base.step,
-      cardId,
-      firstWord: str(data.firstWord),
-      lookSeen: data.lookSeen === true,
-      lookAnswers: strMap(data.lookAnswers),
-      seen: str(data.seen),
-      thought: str(data.thought),
-      reflectAnswers: strMap(data.reflectAnswers),
-      next,
+      v: 2,
+      step: 0,
+      scene,
+      reaction,
+      childWords: str(data.childWords),
+      reflect: str(data.reflect),
+      picks: Array.isArray(data.picks) ? data.picks.filter((id): id is string => NEXT_PICK_IDS.includes(id as string)) : [],
+      nextIndex,
       askTeacher: data.askTeacher === true,
-      teacherQuestion: typeof data.teacherQuestion === 'string' ? data.teacherQuestion : null,
-      teacherSaved: data.teacherSaved === true,
+      teacherQuestion: str(data.teacherQuestion),
     }
     state.step = clampStep(data.step, state)
     return state
@@ -84,13 +69,11 @@ export function loadS4State(): S4State {
   }
 }
 
-/** 저장된 단계가 앞 단계의 필수 입력 없이 열리지 않도록 되돌립니다. */
+/** 앞 단계를 하지 않은 채 뒤 단계가 열리지 않게 되돌립니다. */
 function clampStep(value: unknown, state: S4State): S4Step {
-  const wanted = typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 5 ? value : 0
-  if (wanted >= 1 && !state.cardId) return 0
-  if (wanted >= 2 && !state.firstWord.trim()) return 1
-  if (wanted >= 3 && !state.seen.trim()) return 2
-  if (wanted >= 5 && !state.next.next.trim()) return 4
+  const wanted = typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 4 ? value : 0
+  if (wanted >= 1 && !state.scene) return 0
+  if (wanted >= 2 && !state.reaction) return 1
   return wanted as S4Step
 }
 
@@ -100,16 +83,4 @@ export function saveS4State(state: S4State) {
   } catch {
     // 저장 공간을 쓸 수 없으면 화면 안에서만 유지합니다.
   }
-}
-
-export function clearS4State() {
-  try {
-    localStorage.removeItem(S4_STATE_KEY)
-  } catch {
-    // 무시
-  }
-}
-
-export function countAnswered(answers: Record<string, string>) {
-  return Object.values(answers).filter((value) => value.trim()).length
 }
