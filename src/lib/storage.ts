@@ -1,7 +1,7 @@
 import type { DraftSentence, HomeActivity, SelRecord } from '../data/mock.ts'
 
-/** 교사가 공유한 리포트를 이 키에 저장합니다. */
-export const SHARED_REPORT_KEY = 'sel-shared-report'
+/** 교사가 공유한 리포트를 이 키에 저장합니다. v0.3에서 기록·문장이 바뀌어 키를 새로 씁니다(예전 값은 읽지 않음). */
+export const SHARED_REPORT_KEY = 'sel-shared-report-v3'
 
 export type SharedReport = {
   records: SelRecord[]

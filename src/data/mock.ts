@@ -1,9 +1,12 @@
 // ============================================================
-// mock.ts — 프로토타입(S1 정보 공유 및 이해)용 가상 데이터
+// mock.ts — 프로토타입(S1 정보 공유 및 이해)용 가상 데이터 (v0.3)
 //
 // · 모든 인물·장면·문장은 연구용으로 새로 지은 가상의 내용입니다.
+// · 기록은 「수업 활동지」와 「교사 관찰 메모」만 씁니다. 아이가 AI에 쓴 기록(마음일기 등)은 넣지 않습니다.
+// · 활동 이름은 실제 사회정서학습 수업 활동(마음 용어 만나기, 몸 따라 마음 따라 …)에서 가져오고,
+//   문장은 그대로 베끼지 않고 새로 썼습니다.
 // · 이 파일만 고치면 화면의 내용이 바뀝니다. 따옴표(' ') 안의 글만 고치세요.
-// · 문체 원칙: 관찰된 사실만 씁니다. 진단·평가·성격 유형 표현은 쓰지 않습니다.
+// · 문체 원칙: 관찰된 사실만 씁니다. 진단·평가·성격 유형 표현은 쓰지 않습니다. 리포트 문장은 해요체.
 // ============================================================
 
 // ---------- 1. 영역 (한국형 사회정서교육 4영역) ----------
@@ -23,21 +26,21 @@ export const AREAS: Area[] = [
     id: 'mind',
     label: '마음 건강',
     short: '마음 건강',
-    parentHint: '자기 마음 상태를 알아차리고, 필요할 때 도움을 구하는 모습',
+    parentHint: '자기 마음 상태를 알아차리고, 마음을 돌보는 방법을 찾는 모습',
     competencies: ['마음건강 인식 및 관리'],
   },
   {
     id: 'self',
-    label: '자기 인식 및 조절',
+    label: '자기 인식·조절',
     short: '자기',
     parentHint: '자기 감정과 몸의 느낌을 알고, 속상한 마음을 다루는 모습',
     competencies: ['자기인식', '자기관리'],
   },
   {
     id: 'relation',
-    label: '타인과 긍정적 관계',
+    label: '긍정적 관계',
     short: '관계',
-    parentHint: '친구의 마음을 헤아리고, 말을 걸고, 다툼을 풀어 가는 모습',
+    parentHint: '친구의 마음을 헤아리고, 말을 걸고, 함께 노는 모습',
     competencies: ['관계인식', '관계관리'],
   },
   {
@@ -71,7 +74,7 @@ export const GUARDIANS = [
   { id: 'g2', label: '보호자 2', checked: true },
 ];
 
-// ---------- 3. 한 달 기록 (12건) ----------
+// ---------- 3. 한 달 기록 (수업 활동 11건) ----------
 
 export type RecordType = '활동 결과물' | '관찰 메모' | '개별 자료';
 
@@ -80,12 +83,12 @@ export interface SelRecord {
   date: string; // YYYY-MM-DD
   weekday: string;
   type: RecordType;
-  activity: string; // 활동 태그 (학부모 화면의 '활동 태그'로도 쓰임)
-  context: string; // 언제·어떤 상황의 기록인지
-  content: string; // 관찰된 장면 또는 결과물 내용
-  childWords?: string; // 아이가 직접 쓰거나 말한 표현
-  area: AreaId; // 교사가 확정한 영역 (교사 화면에서 바꿀 수 있음)
-  aiSuggestedArea: AreaId; // AI가 제안한 분류
+  activity: string; // 수업 활동 이름 (학부모 화면의 '활동 태그'로도 쓰임)
+  context: string; // 언제·어떤 수업의 기록인지
+  content: string; // 활동지 내용 또는 교사 관찰 메모 (문장마다 한 줄로 보임)
+  childWords?: string; // 아이가 활동지에 직접 쓴 표현
+  area: AreaId; // 교사가 확정한 영역
+  aiSuggestedArea: AreaId; // AI가 나눠 둔 영역
   competency: string;
   shareDefault: boolean; // 학부모에게 근거 자료로 보여 줄지의 기본값
 }
@@ -96,10 +99,10 @@ export const RECORDS: SelRecord[] = [
     date: '2026-10-01',
     weekday: '목',
     type: '활동 결과물',
-    activity: '감정 출석부',
-    context: '아침 활동 시간, 오늘의 마음 카드를 고르고 이유를 적는 활동',
-    content: "'심심해요' 카드를 골랐고, 이유 칸에 한 문장을 적었다.",
-    childWords: '쉬는 시간에 할 게 없어서',
+    activity: '마음 용어 만나기',
+    context: '창체 시간, 마음 블럭에서 오늘 내 마음을 고르고 까닭을 적는 활동지',
+    content: "마음 블럭에서 '서운해요'를 골랐다. 까닭 칸에 짝이 먼저 간 일을 적었다.",
+    childWords: '짝이 먼저 가서',
     area: 'mind',
     aiSuggestedArea: 'mind',
     competency: '마음건강 인식 및 관리',
@@ -110,13 +113,13 @@ export const RECORDS: SelRecord[] = [
     date: '2026-10-06',
     weekday: '화',
     type: '관찰 메모',
-    activity: '쉬는 시간',
-    context: '2교시 뒤 쉬는 시간, 교실 뒤 놀이 공간',
+    activity: '마음 공 굴리기',
+    context: '창체 시간, 공을 받은 사람이 지금 마음을 말하는 놀이',
     content:
-      '블록 놀이를 하는 친구들 옆에 서서 3~4분 동안 지켜보았다. 한 친구가 쳐다보자 자리로 돌아가 그림을 그렸다. 놀이에 들어가겠다는 말은 하지 않았다.',
-    area: 'relation',
-    aiSuggestedArea: 'relation',
-    competency: '관계관리',
+      '처음 두 번은 공을 받고 친구들을 지켜보다가 다음 친구에게 넘겼다. 세 번째에 공을 받자 "조금 떨려요"라고 짧게 말했다.',
+    area: 'mind',
+    aiSuggestedArea: 'mind',
+    competency: '마음건강 인식 및 관리',
     shareDefault: true,
   },
   {
@@ -124,10 +127,10 @@ export const RECORDS: SelRecord[] = [
     date: '2026-10-08',
     weekday: '목',
     type: '활동 결과물',
-    activity: '몸 신호 그리기',
-    context: '통합교과 시간, 속상할 때 내 몸의 느낌을 사람 모양 그림에 색칠하는 활동지',
-    content: '목과 가슴 부분을 파란색으로 칠하고, 아래 칸에 느낌을 적었다.',
-    childWords: '목이 꽉 막혀요. 말이 안 나와요.',
+    activity: '몸 따라 마음 따라',
+    context: '통합교과 시간, 속상할 때 몸의 느낌을 몸 그림에 표시하는 활동지',
+    content: '속상했던 때를 떠올리며 목과 가슴에 표시했다. 표시한 곳마다 느낌을 적었다.',
+    childWords: '목이 꽉 막혀요. 가슴이 쿵쾅쿵쾅. 숨을 세 번 쉬어요.',
     area: 'self',
     aiSuggestedArea: 'self',
     competency: '자기인식',
@@ -135,45 +138,40 @@ export const RECORDS: SelRecord[] = [
   },
   {
     id: 'r04',
-    date: '2026-10-12',
-    weekday: '월',
-    type: '관찰 메모',
-    activity: '모둠 활동',
-    context: '국어 시간, 모둠이 함께 이야기 순서를 정하는 활동',
-    content:
-      '자신이 낸 의견이 모둠에서 정해지지 않자 말없이 고개를 숙였고 눈물이 고였다. 교사가 곁에 가자 수업에서 배운 숨 고르기를 세 번 했고, 5분쯤 뒤 모둠 활동으로 돌아와 그림 그리는 역할을 맡았다.',
+    date: '2026-10-20',
+    weekday: '화',
+    type: '활동 결과물',
+    activity: '날아라 연',
+    context: '창체 시간, 손가락 연에 내 스트레스를 날리는 방법을 적는 활동지',
+    content: '손가락 연 꼬리에 스트레스를 날리는 방법 두 가지를 적었다.',
+    childWords: '숨 세 번 쉬고 물 마시기',
     area: 'self',
-    // AI는 '모둠'이라는 상황 때문에 관계 영역으로 제안함 → 교사가 확인하고 바꾸는 장면에 사용
-    aiSuggestedArea: 'relation',
+    aiSuggestedArea: 'self',
     competency: '자기관리',
     shareDefault: true,
   },
   {
     id: 'r05',
-    date: '2026-10-14',
-    weekday: '수',
-    type: '개별 자료',
-    activity: '담임과의 대화',
-    context: '점심시간 뒤, 담임과 둘이 나눈 짧은 대화를 적은 메모',
-    content:
-      '쉬는 시간에 어떻게 지내는지 묻자 아래와 같이 말했다. 다음 주 짝 놀이 시간에 함께할 짝을 미리 정해 주기로 했다.',
-    childWords: '친구들이 싫은 건 아니에요. 같이 하자고 말하는 게 떨려요.',
-    area: 'mind',
-    aiSuggestedArea: 'mind',
-    competency: '마음건강 인식 및 관리',
-    // 아이와 담임 둘만의 대화이므로 기본값은 '보여 주지 않음' → 교사가 공유 단계에서 직접 결정
-    shareDefault: false,
+    date: '2026-10-26',
+    weekday: '월',
+    type: '관찰 메모',
+    activity: '숨 고르기 연습',
+    context: '아침 활동 시간, 수업 시작 전 다 함께 하는 숨 고르기',
+    content: '눈을 감고 숨을 세 번 천천히 쉬었다. 끝난 뒤 짝과 함께 다음 활동을 준비했다.',
+    area: 'self',
+    aiSuggestedArea: 'self',
+    competency: '자기관리',
+    shareDefault: true,
   },
   {
     id: 'r06',
     date: '2026-10-16',
     weekday: '금',
-    type: '관찰 메모',
-    activity: '짝 놀이',
-    context: '통합교과 시간, 짝과 함께 새로운 손뼉 놀이를 만드는 활동',
-    content:
-      '짝과 번갈아 가며 새 동작을 제안했고, 끝날 때까지 함께했다. 짝이 순서를 틀리자 아래와 같이 말하고 처음부터 다시 시작했다.',
-    childWords: '괜찮아, 다시 하자.',
+    type: '활동 결과물',
+    activity: '우정 꽉! 친구 Belt',
+    context: '국어 시간, 관계를 지키는 말을 골라 친구 Belt에 적는 활동지',
+    content: '친구 Belt에 다섯 가지 말을 적었다. 내가 자주 쓰는 말로 "같이 하자"를 골라 짝에게 읽어 주었다.',
+    childWords: '같이 하자',
     area: 'relation',
     aiSuggestedArea: 'relation',
     competency: '관계관리',
@@ -181,14 +179,13 @@ export const RECORDS: SelRecord[] = [
   },
   {
     id: 'r07',
-    date: '2026-10-19',
-    weekday: '월',
+    date: '2026-10-14',
+    weekday: '수',
     type: '활동 결과물',
-    activity: '장점 쪽지 나누기',
-    context: '국어 시간, 친구의 좋은 점을 쪽지에 써서 주고받는 활동',
-    content:
-      "친구들에게 받은 쪽지 세 장: '설명을 천천히 잘 해 줘', '그림을 잘 그려', '내가 늦어도 기다려 줘'. 활동 뒤 소감 칸에 한 문장을 적었다.",
-    childWords: '내가 기다려 주는 걸 친구가 알아서 기뻤다.',
+    activity: '장점 네잎클로버',
+    context: '놀이 짝꿍, 마음 짝꿍 수업, 친구가 써 준 장점을 네잎클로버에 모으는 활동지',
+    content: "친구들이 써 준 장점 네 가지(잘 웃어, 친절해, 기다려 줘, 설명 잘해)를 붙였다. 그 가운데 '기다려 줘'가 제일 좋다고 적었다.",
+    childWords: '"기다려 줘"가 제일 좋아요',
     area: 'relation',
     aiSuggestedArea: 'relation',
     competency: '관계인식',
@@ -196,14 +193,13 @@ export const RECORDS: SelRecord[] = [
   },
   {
     id: 'r08',
-    date: '2026-10-21',
-    weekday: '수',
+    date: '2026-10-27',
+    weekday: '화',
     type: '관찰 메모',
-    activity: '쉬는 시간',
-    context: '3교시 뒤 쉬는 시간, 교실 뒤 놀이 공간',
+    activity: '놀이 짝꿍 시간',
+    context: '통합교과 시간, 짝과 세계 놀이를 함께 하는 놀이 짝꿍 시간',
     content:
-      '블록 놀이를 하는 친구들에게 다가가 아래와 같이 물었다. 친구들이 자리를 내주었고, 종이 칠 때까지 함께 탑을 쌓았다. 먼저 묻는 모습은 이번 달 들어 처음 관찰되었다.',
-    childWords: '나도 같이 해도 돼?',
+      '처음엔 친구들 놀이를 곁에서 지켜보았다. 짝이 정해지자 "같이 해도 돼?"라고 먼저 물었다. 놀이 규칙을 짝에게 천천히 설명해 주었다.',
     area: 'relation',
     aiSuggestedArea: 'relation',
     competency: '관계관리',
@@ -211,58 +207,40 @@ export const RECORDS: SelRecord[] = [
   },
   {
     id: 'r09',
-    date: '2026-10-22',
-    weekday: '목',
-    type: '관찰 메모',
-    activity: '술래 놀이',
-    context: '체육 시간 술래 놀이, 그리고 다음 날 아침',
-    content:
-      '잡혔는지 아닌지를 두고 한 친구와 생각이 달라 서로 목소리가 커졌다. 스스로 놀이에서 나와 벤치에 앉아 숨 고르기를 한 뒤 다시 들어갔다. 다음 날 아침 그 친구에게 먼저 다가가 아래와 같이 말했고, 둘은 쉬는 시간에 함께 놀았다.',
-    childWords: '어제 내가 소리쳐서 미안해.',
-    area: 'self',
-    aiSuggestedArea: 'self',
-    competency: '자기관리',
-    shareDefault: true,
-  },
-  {
-    id: 'r10',
-    date: '2026-10-26',
-    weekday: '월',
+    date: '2026-10-13',
+    weekday: '화',
     type: '활동 결과물',
-    activity: '마음 날씨 일기',
-    context: '주 1회, 한 주의 마음을 날씨로 나타내고 글로 쓰는 활동',
-    content: "오늘의 마음 날씨를 '해가 조금 나옴'으로 그렸고, 아래와 같이 썼다.",
-    childWords:
-      '쉬는 시간에 블록을 같이 했다. 내일도 하고 싶다. 내가 말할 때 끝까지 들어주면 좋겠다.',
+    activity: '마음 밥상',
+    context: '마음 건강, 마음 먹기 수업, 마음을 돌보는 음식을 밥상에 그리는 활동지',
+    content: "마음 밥상에 기쁠 때 먹는 '기쁘국'과 '무지개밥'을 그렸다. 화가 가라앉는 음식으로 '따뜻한 국'을 그렸다.",
+    childWords: '화가 가라앉는 따뜻한 국',
     area: 'mind',
     aiSuggestedArea: 'mind',
     competency: '마음건강 인식 및 관리',
     shareDefault: true,
   },
   {
-    id: 'r11',
-    date: '2026-10-28',
-    weekday: '수',
-    type: '관찰 메모',
-    activity: '1인 1역',
-    context: '학급 1인 1역(화분 물 주기), 한 달 동안의 모습',
-    content:
-      '맡은 요일마다 빠짐없이 화분에 물을 주었다. 함께 맡은 친구가 결석한 날에는 그 몫도 하겠다고 먼저 말했다.',
+    id: 'r10',
+    date: '2026-10-30',
+    weekday: '금',
+    type: '활동 결과물',
+    activity: '함께 가꿔요',
+    context: '(몸과 마음을) 함께 가꿔요 수업, 실천 다짐 포스트잇과 한 달 실천 기록',
+    content: "실천 다짐 포스트잇에 '화분에 물 주기'를 붙였다. 한 달 동안 맡은 날마다 교실 화분에 물을 주었다.",
+    childWords: '화분에 물 주기',
     area: 'community',
     aiSuggestedArea: 'community',
     competency: '공동체 가치의 인식 및 관리',
     shareDefault: true,
   },
   {
-    id: 'r12',
-    date: '2026-10-30',
+    id: 'r11',
+    date: '2026-10-23',
     weekday: '금',
-    type: '활동 결과물',
-    activity: '협동 놀이',
-    context: '통합교과 시간, 모둠이 큰 천을 함께 잡고 공을 옮기는 놀이 뒤에 쓴 소감',
-    content:
-      "놀이 중 공이 두 번 떨어지자 모둠 친구들에게 '천천히 하자'고 말했다. 놀이 뒤 소감 칸에 아래와 같이 적었다.",
-    childWords: "혼자 하면 공이 떨어진다. 다 같이 '하나 둘' 하니까 됐다.",
+    type: '관찰 메모',
+    activity: '짐바짐바 협동 놀이',
+    context: '체육 시간, 모둠이 큰 천을 함께 잡고 공을 옮기는 협동 놀이',
+    content: '공이 떨어지자 모둠 친구들과 "하나 둘" 구령을 맞춰 다시 옮겼다. 끝까지 천을 놓지 않고 함께했다.',
     area: 'community',
     aiSuggestedArea: 'community',
     competency: '공동체 가치의 인식 및 관리',
@@ -270,13 +248,44 @@ export const RECORDS: SelRecord[] = [
   },
 ];
 
+/** 기록 → 활동지 그림(src/ui/ActivitySheet). 그림이 없는 기록은 글로만 보여 줍니다. */
+export const SHEET_BY_RECORD: Record<string, 'mood' | 'body' | 'kite' | 'meal' | 'clover' | 'belt' | 'garden' | 'memo'> = {
+  r01: 'mood',
+  r03: 'body',
+  r04: 'kite',
+  r06: 'belt',
+  r07: 'clover',
+  r08: 'memo',
+  r09: 'meal',
+  r10: 'garden',
+};
+
+/** T1a 「AI가 고른 핵심 기록 5」 (네 영역이 고루 담기도록). T1d 「학부모에게 보일 활동 기록」에도 씁니다. */
+export const AI_PICKS = ['r01', 'r03', 'r08', 'r07', 'r10'];
+
+/** AI가 리포트에 담자고 추천한 기록 (처음 선택값, 「추천대로 담기」). 숨 고르기 연습(r05)만 뺍니다. */
+export const RECOMMENDED_IDS = RECORDS.filter((r) => r.id !== 'r05').map((r) => r.id);
+
+/** T1a 영역 칸 안의 표시 이름(관찰 메모는 뒤에 「· 관찰 메모」를 붙임)과 순서. */
+export const AREA_RECORD_ORDER: Record<AreaId, string[]> = {
+  mind: ['r01', 'r02', 'r09'],
+  self: ['r03', 'r04', 'r05'],
+  relation: ['r08', 'r07', 'r06'],
+  community: ['r10', 'r11'],
+};
+
+/** 기록 원문을 한 줄씩 나눕니다(출처 확인 화면). */
+export function recordLines(record: SelRecord): string[] {
+  return record.content.split(/(?<=다\.)\s+/).filter(Boolean);
+}
+
 // ---------- 4. AI 리포트 초안 (미리 써 둔 것) ----------
 //
 // 화면 규칙
 // · 문장은 근거 기록(evidenceIds) 가운데 하나라도 선택되어 있으면 초안에 나타납니다.
 // · needsAll 이 true 인 문장은 근거 기록이 모두 선택되어 있을 때만 나타납니다.
 //   ('변화'는 앞뒤 기록이 모두 있어야 말할 수 있기 때문입니다.)
-// · 구역 안에 나타낼 문장이 하나도 없으면 그 구역은 숨깁니다.
+// · quote 는 출처 원문에서 이 문장의 근거가 되는 줄입니다(출처 확인 화면에서 강조).
 
 export type SectionId =
   | 'summary'
@@ -295,13 +304,14 @@ export interface DraftSentence {
   text: string;
   evidenceIds: string[];
   needsAll?: boolean;
+  quote?: string;
 }
 
 export const SECTION_LABELS: Record<SectionId, string> = {
   summary: '한 달 요약',
   'area-mind': '마음 건강',
-  'area-self': '자기 인식 및 조절',
-  'area-relation': '타인과 긍정적 관계',
+  'area-self': '자기 인식·조절',
+  'area-relation': '긍정적 관계',
   'area-community': '건강한 공동체',
   strengths: '확인된 강점',
   difficulties: '시간이 필요한 부분',
@@ -314,181 +324,222 @@ export const DRAFT: DraftSentence[] = [
   {
     id: 's01',
     section: 'summary',
-    text: '하람이는 10월 한 달 동안 자기 마음을 글과 그림으로 나타내는 활동에 꾸준히 참여했습니다.',
-    evidenceIds: ['r01', 'r03', 'r10'],
-  },
-  {
-    id: 's02',
-    section: 'summary',
-    text: '월초에는 쉬는 시간에 친구들의 놀이를 곁에서 지켜보았고, 월말에는 먼저 함께하자고 묻는 장면이 관찰되었습니다.',
-    evidenceIds: ['r02', 'r08'],
-    needsAll: true,
-  },
-  {
-    id: 's03',
-    section: 'summary',
-    text: '속상한 순간에는 말이 줄어드는 편이지만, 수업에서 배운 숨 고르기를 사용해 마음을 가라앉혔습니다.',
-    evidenceIds: ['r04', 'r09'],
-  },
-  {
-    id: 's04',
-    section: 'summary',
-    text: '학급에서 맡은 화분 물 주기는 한 달 동안 빠짐없이 했습니다.',
-    evidenceIds: ['r11'],
+    text: '마음을 말과 그림으로 나타내는 활동에 꾸준히 참여했고, 월말에는 짝 놀이에서 먼저 함께하자고 말했어요.',
+    evidenceIds: ['r01', 'r03', 'r09', 'r08'],
   },
 
   // 마음 건강
   {
     id: 's05',
     section: 'area-mind',
-    text: '감정 출석부와 마음 날씨 일기에 그날의 마음과 그 이유를 자기 말로 적었습니다.',
-    evidenceIds: ['r01', 'r10'],
+    text: "「마음 용어 만나기」에서 '서운해요'를 골라 짝이 먼저 간 일을 말했어요.",
+    evidenceIds: ['r01'],
+    quote: "마음 블럭에서 '서운해요'를 골랐다.",
   },
   {
     id: 's06',
     section: 'area-mind',
-    text: "담임과의 대화에서 '같이 하자고 말하는 게 떨린다'고 자기 마음을 설명했습니다.",
-    evidenceIds: ['r05'],
+    text: "「마음 밥상」에 화가 가라앉는 '따뜻한 국'을 그렸어요.",
+    evidenceIds: ['r09'],
+    quote: "화가 가라앉는 음식으로 '따뜻한 국'을 그렸다.",
   },
 
-  // 자기 인식 및 조절
+  // 자기 인식·조절
   {
     id: 's07',
     section: 'area-self',
-    text: "속상할 때의 몸 느낌을 '목이 꽉 막히고 말이 안 나온다'고 표현했습니다.",
+    text: '「몸 따라 마음 따라」에서 속상할 때 목이 꽉 막힌다고 몸 그림에 표시했어요.',
     evidenceIds: ['r03'],
+    quote: '속상했던 때를 떠올리며 목과 가슴에 표시했다.',
   },
   {
     id: 's08',
     section: 'area-self',
-    text: '모둠 활동에서 눈물이 고였을 때 숨 고르기를 세 번 했고, 5분쯤 뒤 활동으로 돌아왔습니다.',
+    text: '「날아라 연」에서 스트레스를 날리는 방법으로 숨 고르기를 적었어요.',
     evidenceIds: ['r04'],
-  },
-  {
-    id: 's09',
-    section: 'area-self',
-    text: '놀이 중 목소리가 커진 뒤에는 스스로 자리를 옮겨 숨을 고르고 다시 놀이에 들어갔습니다.',
-    evidenceIds: ['r09'],
+    quote: '손가락 연 꼬리에 스트레스를 날리는 방법 두 가지를 적었다.',
   },
 
-  // 타인과 긍정적 관계
-  {
-    id: 's10',
-    section: 'area-relation',
-    text: '10월 6일 쉬는 시간에는 블록 놀이를 하는 친구들 곁에서 지켜보다가 자리로 돌아갔습니다.',
-    evidenceIds: ['r02'],
-  },
-  {
-    id: 's11',
-    section: 'area-relation',
-    text: "짝 놀이에서는 짝이 순서를 틀리자 '괜찮아, 다시 하자'고 말하며 끝까지 함께했습니다.",
-    evidenceIds: ['r06'],
-  },
+  // 긍정적 관계
   {
     id: 's12',
     section: 'area-relation',
-    text: "10월 21일 쉬는 시간에는 친구들에게 '나도 같이 해도 돼?'라고 먼저 물었고, 함께 블록을 쌓았습니다.",
+    text: '「놀이 짝꿍」 시간에 짝에게 먼저 "같이 해도 돼?"라고 물었어요.',
     evidenceIds: ['r08'],
-  },
-  {
-    id: 's13',
-    section: 'area-relation',
-    text: '친구와 목소리가 커졌던 다음 날에는 먼저 다가가 사과했고, 쉬는 시간에 함께 놀았습니다.',
-    evidenceIds: ['r09'],
+    quote: '짝이 정해지자 "같이 해도 돼?"라고 먼저 물었다.',
   },
   {
     id: 's14',
     section: 'area-relation',
-    text: "친구들은 장점 쪽지에 '설명을 천천히 잘 해 준다', '늦어도 기다려 준다'고 적었습니다.",
+    text: "「장점 네잎클로버」에서 친구들이 '기다려 줘'를 하람이의 장점으로 꼽았어요.",
     evidenceIds: ['r07'],
+    quote: "친구들이 써 준 장점 네 가지(잘 웃어, 친절해, 기다려 줘, 설명 잘해)를 붙였다.",
   },
 
   // 건강한 공동체
   {
     id: 's15',
     section: 'area-community',
-    text: '맡은 요일마다 화분에 물을 주었고, 친구가 결석한 날에는 그 몫도 하겠다고 먼저 말했습니다.',
-    evidenceIds: ['r11'],
-  },
-  {
-    id: 's16',
-    section: 'area-community',
-    text: "협동 놀이에서 공이 떨어지자 모둠에 '천천히 하자'고 제안했습니다.",
-    evidenceIds: ['r12'],
+    text: '「함께 가꿔요」에서 교실 화분 물 주기를 맡아 한 달 동안 했어요.',
+    evidenceIds: ['r10'],
+    quote: '한 달 동안 맡은 날마다 교실 화분에 물을 주었다.',
   },
 
-  // 확인된 강점
+  // 확인된 강점 (행동 이름은 STRENGTHS)
   {
     id: 's17',
     section: 'strengths',
-    text: '친구를 기다려 주고 천천히 설명해 줍니다. 친구들도 이 점을 알고 있습니다.',
-    evidenceIds: ['r06', 'r07'],
-  },
-  {
-    id: 's18',
-    section: 'strengths',
-    text: '배운 숨 고르기를 필요한 순간에 실제로 사용합니다.',
-    evidenceIds: ['r04', 'r09'],
+    text: '짝 놀이에서 친구 차례를 기다려 줘요.',
+    evidenceIds: ['r07', 'r08'],
   },
   {
     id: 's19',
     section: 'strengths',
-    text: '맡은 일을 꾸준히 합니다.',
-    evidenceIds: ['r11'],
+    text: '화분 물 주기를 한 달 동안 했어요.',
+    evidenceIds: ['r10'],
   },
 
-  // 시간이 필요한 부분 (어려움)
+  // 시간이 필요한 부분
   {
     id: 's20',
     section: 'difficulties',
-    text: '하고 싶은 놀이가 있어도 먼저 말을 꺼내기까지 시간이 걸립니다.',
-    evidenceIds: ['r02', 'r05'],
-  },
-  {
-    id: 's21',
-    section: 'difficulties',
-    text: '의견이 받아들여지지 않아 속상할 때는 말로 표현하기보다 말이 줄어듭니다.',
-    evidenceIds: ['r03', 'r04'],
+    text: '여럿이 있을 때 먼저 말을 꺼내기까지 시간이 걸려요.',
+    evidenceIds: ['r02', 'r08'],
   },
 
-  // 기록으로 확인되는 변화 — 앞뒤 기록이 모두 선택되어야 나타남
+  // 기록으로 확인되는 변화 — 세 기록이 모두 선택되어야 나타남 (단계는 CHANGE_JOURNEY)
   {
     id: 's22',
     section: 'changes',
-    text: "쉬는 시간: 10월 6일에는 친구들의 놀이를 지켜보았고, 10월 21일에는 '나도 같이 해도 돼?'라고 먼저 물었습니다.",
-    evidenceIds: ['r02', 'r08'],
+    text: '「마음 공 굴리기」에서는 지켜보다가, 「친구 Belt」에서 짝에게 말하고, 「놀이 짝꿍」 시간에는 먼저 물었어요.',
+    evidenceIds: ['r02', 'r06', 'r08'],
     needsAll: true,
-  },
-  {
-    id: 's23',
-    section: 'changes',
-    text: '속상한 순간: 10월 12일에는 교사가 곁에 간 뒤 숨 고르기를 했고, 10월 22일에는 스스로 자리를 옮겨 숨 고르기를 했습니다.',
-    evidenceIds: ['r04', 'r09'],
-    needsAll: true,
-  },
-
-  // 아이가 표현한 관심과 바람 — 아이가 직접 쓰거나 말한 기록이 있을 때만 나타남
-  {
-    id: 's24',
-    section: 'wishes',
-    text: "'내가 말할 때 끝까지 들어주면 좋겠다'고 일기에 썼습니다.",
-    evidenceIds: ['r10'],
-  },
-  {
-    id: 's25',
-    section: 'wishes',
-    text: "쉬는 시간에 블록 놀이를 '내일도 하고 싶다'고 썼습니다.",
-    evidenceIds: ['r10'],
-  },
-  {
-    id: 's26',
-    section: 'wishes',
-    text: "친구들에게 '같이 하자'고 말하고 싶은 마음을 담임에게 이야기했습니다.",
-    evidenceIds: ['r05'],
   },
 ];
 
-// ---------- 5. 집에서 해 볼 활동 3가지 ----------
+/** 「확인된 강점」 문장 → 강점 캐릭터와 행동 이름. 아이를 유형으로 부르지 않고 행동 이름만 씁니다. */
+export const STRENGTHS: { sentenceId: string; character: 'str-wait' | 'str-steady'; name: string }[] = [
+  { sentenceId: 's17', character: 'str-wait', name: '기다려 주기' },
+  { sentenceId: 's19', character: 'str-steady', name: '꾸준히 해내기' },
+];
+
+/** 「기록으로 확인되는 변화」 여정 (마지막 단계가 지금 모습). */
+export const CHANGE_JOURNEY = {
+  sentenceId: 's22',
+  steps: [
+    { label: '지켜보기', recordId: 'r02' },
+    { label: '짝에게 말하기', recordId: 'r06' },
+    { label: '먼저 묻기', recordId: 'r08' },
+  ],
+};
+
+/** 10월 기록 지도: 영역별로 활동 기록이 남은 날(일). 1인 1역처럼 매일 남는 기록도 포함합니다. */
+export const RECORD_DAYS: Record<AreaId, number[]> = {
+  mind: [1, 6, 8, 13, 15, 20, 22, 27],
+  self: [8, 10, 17, 24],
+  relation: [6, 16, 21, 27, 30],
+  community: [2, 3, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 20, 21, 22, 23, 24, 27, 28, 29, 30],
+};
+
+// ---------- 5. 학부모 화면: 이번 달 활동 카드 (4-B) ----------
+
+export interface ParentActivity {
+  recordId: string;
+  sentenceId: string; // 교사가 이 문장을 고치면 카드 한 줄도 고친 문장으로 바뀝니다.
+  line: string; // 카드에 보이는 한 줄
+  when: string; // 활동 자세히: 시기 · 수업
+  teacherSaw: string; // 선생님이 본 모습
+  learned: string; // 이 활동에서 배운 것
+}
+
+export const PARENT_ACTIVITIES: ParentActivity[] = [
+  {
+    recordId: 'r07',
+    sentenceId: 's14',
+    line: "친구들이 '기다려 줘'를 하람이의 장점으로 꼽았어요.",
+    when: '10월 셋째 주 · 놀이 짝꿍, 마음 짝꿍 수업',
+    teacherSaw:
+      "친구들이 써 준 장점 가운데 '기다려 줘'를 가장 마음에 들어 했어요. 짝 놀이에서도 친구 차례를 기다려 주는 모습이 있었어요.",
+    learned: '친구의 좋은 점을 찾아 말로 전하기',
+  },
+  {
+    recordId: 'r03',
+    sentenceId: 's07',
+    line: '속상할 때 목이 꽉 막힌다고 몸 그림에 표시했어요.',
+    when: '10월 둘째 주 · 몸 따라 마음 따라 수업',
+    teacherSaw: '속상했던 때를 떠올리며 목과 가슴에 느낌을 표시했어요. 표시한 뒤에는 숨을 세 번 쉬어 보는 연습도 함께 했어요.',
+    learned: '속상할 때 내 몸에서 일어나는 느낌 알아차리기',
+  },
+  {
+    recordId: 'r09',
+    sentenceId: 's06',
+    line: "화가 가라앉는 음식으로 '따뜻한 국'을 그렸어요.",
+    when: '10월 셋째 주 · 마음 건강, 마음 먹기 수업',
+    teacherSaw: "기쁠 때는 '기쁘국', 화가 날 때는 '따뜻한 국'을 그리며 마음마다 어울리는 음식을 골랐어요.",
+    learned: '마음을 알아차리고 돌보는 방법 떠올리기',
+  },
+  {
+    recordId: 'r10',
+    sentenceId: 's15',
+    line: '교실 화분 물 주기를 맡아 한 달 동안 했어요.',
+    when: '10월 한 달 · (몸과 마음을) 함께 가꿔요 수업',
+    teacherSaw: "실천 다짐으로 '화분에 물 주기'를 골랐고, 맡은 날마다 잊지 않고 물을 주었어요.",
+    learned: '우리 반을 위해 내가 할 수 있는 일 꾸준히 하기',
+  },
+];
+
+// ---------- 6. 학부모 화면: 리포트를 읽는 법 (세 화면 흐름) ----------
+
+export const READING_FLOW = {
+  photo: {
+    title: "리포트는 '사진 몇 장'이에요",
+    body: '수업 활동 중에 찍힌 몇 장면이라, 사진 밖의 하람이는 아직 담기지 않았어요.',
+    exampleLabel: '예를 들면',
+    // [안쪽 글, 굵게] 순서로 이어 붙입니다.
+    example: [
+      ['짝에게 먼저 "같이 해도 돼?"라고 물은 장면이 ', ''],
+      ['', '사진 안에'],
+      [' 있어요. 쉬는 시간이나 집에서도 그런지는 ', ''],
+      ['', '사진 밖'],
+      ['이에요.', ''],
+    ],
+  },
+  // 고객이 문구를 다시 줄 예정 (v0.3 결정 5). 그때까지 시안 문구 그대로.
+  read: {
+    title: '이렇게 읽어 주세요',
+    sentenceLabel: '리포트 문장',
+    sentence: '월말에는 짝에게 먼저 "같이 해도 돼?"라고 물었어요.',
+    good: '"수업 활동에서 먼저 다가가 본 적이 있구나."',
+    early: '"우리 아이는 친구에게 먼저 다가가는 아이다."',
+  },
+  count: {
+    title: '이 모습은 기록이 몇 번 있었을까요?',
+    items: [
+      {
+        name: '먼저 함께하자고 묻기',
+        area: 'relation' as AreaId,
+        count: 2,
+        countLabel: '기록 2번',
+        body: '아직 두 번의 기록이에요. 하람이의 성향인지는 기록이 더 쌓여야 알 수 있어요.',
+      },
+      {
+        name: '맡은 일 꾸준히 하기',
+        area: 'community' as AreaId,
+        count: 5,
+        countLabel: '한 달 내내',
+        body: '한 달 동안 꾸준히 기록됐어요.',
+      },
+    ],
+    note: '칸은 점수가 아니라 기록이 남은 횟수예요.',
+    ask: '선생님께 물을 질문으로 남기기',
+    askDraft: '쉬는 시간에도 하람이가 친구에게 먼저 함께하자고 묻는 모습이 있는지 궁금해요.',
+  },
+};
+
+/** 학부모 리포트 맨 아래 안내 문구. */
+export const REPORT_NOTICE = '학교 수업에서 기록된 사회정서학습 내용이에요. 학업 평가나 심리 상담 결과가 아니에요.';
+
+// ---------- 7. 집에서 해 볼 활동 (공유 리포트에 함께 담김, v0.3 학부모 화면에는 보이지 않음) ----------
 
 export interface HomeActivity {
   id: string;
@@ -501,62 +552,58 @@ export interface HomeActivity {
 export const HOME_ACTIVITIES: HomeActivity[] = [
   {
     id: 'h1',
-    title: '끝까지 들어 주는 5분',
-    how: '하루에 한 번, 아이가 말을 꺼내면 하던 일을 멈추고 끝까지 들어 주세요. 다 들은 뒤 "그랬구나" 한마디면 충분합니다.',
-    why: "아이가 일기에 '내가 말할 때 끝까지 들어주면 좋겠다'고 썼습니다.",
-    evidenceIds: ['r10'],
+    title: '오늘 마음 한 낱말',
+    how: '저녁에 "오늘 마음은 어떤 낱말이야?" 하고 물어보세요. 고른 낱말을 고쳐 주기보다 "그랬구나" 하고 들어 주세요.',
+    why: "학교 「마음 용어 만나기」에서 '서운해요'를 골라 까닭을 적었어요.",
+    evidenceIds: ['r01'],
   },
   {
     id: 'h2',
     title: '몸 느낌 먼저 묻기',
-    how: '아이가 속상해 보일 때 이유를 바로 묻기보다 "지금 몸 어디가 답답해?" 하고 물어보세요. 그다음 함께 숨을 천천히 세 번 쉬어 보세요.',
-    why: "아이는 속상할 때 '목이 막히고 말이 안 나온다'고 했고, 학교에서 숨 고르기를 사용하고 있습니다.",
-    evidenceIds: ['r03', 'r04'],
+    how: '아이가 속상해 보일 때 "지금 몸 어디가 답답해?" 하고 물은 뒤, 함께 숨을 천천히 세 번 쉬어 보세요.',
+    why: '「몸 따라 마음 따라」에서 속상할 때 목이 꽉 막힌다고 표시했어요.',
+    evidenceIds: ['r03'],
   },
   {
     id: 'h3',
-    title: '"나도 같이 해도 돼?" 놀이',
-    how: '가족이 놀이나 집안일을 할 때 아이가 "나도 같이 해도 돼?" 하고 들어오는 역할을 해 보게 하세요. 역할을 바꿔 부모님이 아이에게 물어도 좋습니다.',
-    why: '아이가 10월 21일 쉬는 시간에 친구들에게 처음 먼저 물었습니다. 편한 자리에서 한 번 더 해 보면 다음 시도가 쉬워집니다.',
+    title: '"같이 해도 돼?" 놀이',
+    how: '가족이 놀이를 할 때 아이가 "같이 해도 돼?" 하고 들어오는 역할을 해 보게 하세요.',
+    why: '「놀이 짝꿍」 시간에 짝에게 먼저 물었어요.',
     evidenceIds: ['r08'],
   },
 ];
 
-// ---------- 6. 담임의 설명 (교사가 화면에서 고쳐 쓰는 기본 문구) ----------
+// ---------- 8. 담임의 설명 (공유 리포트에 함께 담기는 기본 문구) ----------
 
 export const TEACHER_NOTE_DEFAULT =
-  '하람이는 이번 달에 친구에게 먼저 말을 거는 경험을 했습니다. 가정에서도 아이가 말을 꺼낼 때 끝까지 들어 주시면 학교에서의 시도에 힘이 될 것입니다. 더 알고 싶으신 점은 편하게 물어봐 주세요.';
+  '하람이는 이번 달 수업 활동에서 마음을 말과 그림으로 나타내 보았어요. 더 알고 싶으신 점은 편하게 물어봐 주세요.';
 
-// ---------- 7. 학부모 화면: 자료 읽는 법 ----------
+// ---------- 9. 학부모 화면: 자료 읽는 법 (예전 접기 구역용, v0.3에서는 READING_FLOW) ----------
 
 export const READING_GUIDE = [
   {
-    title: '학교에서 관찰된 장면입니다',
-    body: '이 리포트는 담임이 수업과 쉬는 시간에 본 모습, 아이가 직접 만든 활동 결과물을 바탕으로 합니다. 집에서의 모습과 다를 수 있습니다.',
+    title: '학교 수업 활동의 기록이에요',
+    body: '수업 활동지와 선생님의 관찰 메모를 바탕으로 해요. 집에서의 모습과 다를 수 있어요.',
   },
   {
-    title: '진단이나 평가가 아닙니다',
-    body: '아이의 성격이나 상태를 판정하는 자료가 아닙니다. 아이를 이해하고 대화하는 데 참고하는 자료입니다.',
+    title: '진단이나 평가가 아니에요',
+    body: '아이의 성격이나 상태를 판정하는 자료가 아니에요. 아이를 이해하고 대화하는 데 참고하는 자료예요.',
   },
   {
-    title: '한 달 동안의 일부 모습입니다',
-    body: '기록으로 남은 장면만 담았습니다. 기록되지 않은 날에도 아이는 여러 모습을 보였을 것입니다.',
-  },
-  {
-    title: '그래프의 숫자는 기록 건수입니다',
-    body: '숫자가 크다고 잘하고, 작다고 부족한 것이 아닙니다. 이번 달에 그 영역의 활동과 기록이 얼마나 있었는지를 나타냅니다.',
+    title: '한 달 동안의 일부 모습이에요',
+    body: '기록으로 남은 장면만 담았어요. 기록되지 않은 날에도 아이는 여러 모습을 보였을 거예요.',
   },
 ];
 
-// ---------- 8. 학부모 화면: 선생님께 더 여쭤보기 ----------
+// ---------- 10. 학부모 화면: 선생님께 더 여쭤보기 ----------
 
 export const QUESTION_EXAMPLES = [
-  '쉬는 시간에 주로 어떤 친구들과 어울리는지 궁금합니다.',
-  '속상해할 때 집에서는 어떻게 도와주면 좋을까요?',
+  '쉬는 시간에도 친구에게 먼저 함께하자고 말하는지 궁금해요.',
+  '속상할 때 집에서는 어떻게 도와주면 좋을까요?',
   '다음 달에는 어떤 활동을 하나요?',
 ];
 
-// ---------- 9. 화면에서 쓰는 계산 함수 ----------
+// ---------- 11. 화면에서 쓰는 계산 함수 ----------
 
 /** 선택된 기록(selectedIds)에 따라 초안에 나타낼 문장만 고릅니다. */
 export function visibleSentences(selectedIds: string[]): DraftSentence[] {
@@ -568,7 +615,7 @@ export function visibleSentences(selectedIds: string[]): DraftSentence[] {
   );
 }
 
-/** 영역별 기록 건수 (학부모 화면의 막대 그래프용). */
+/** 영역별 기록 건수. */
 export function countByArea(records: SelRecord[]): Record<AreaId, number> {
   const counts: Record<AreaId, number> = { mind: 0, self: 0, relation: 0, community: 0 };
   for (const r of records) counts[r.area] += 1;
@@ -577,28 +624,24 @@ export function countByArea(records: SelRecord[]): Record<AreaId, number> {
 
 /** 교사가 아직 공유하지 않았을 때 학부모 화면이 쓰는 기본 리포트. */
 export function defaultSharedReport() {
-  const sharedRecords = RECORDS.filter((r) => r.shareDefault);
-  const ids = sharedRecords.map((r) => r.id);
+  const ids = RECOMMENDED_IDS;
+  const sharedRecords = RECORDS.filter((r) => ids.includes(r.id) && r.shareDefault);
   return {
     records: sharedRecords,
-    sentences: visibleSentences(ids),
+    sentences: visibleSentences(sharedRecords.map((r) => r.id)),
     homeActivities: HOME_ACTIVITIES,
     teacherNote: TEACHER_NOTE_DEFAULT,
   };
 }
 
-// ---------- 10. 학부모 리포트의 시각 요소용 데이터 ----------
-// 글을 줄이고 그림으로 보여 주기 위한 보조 데이터입니다. 점수나 평가가 아니라
-// 기록에 있는 내용을 다른 모양으로 보여 주는 용도로만 씁니다.
+// ---------- 12. 예전 학부모 화면 보조 데이터 (다른 과업이 쓰는 이름 유지) ----------
 
-/** 리포트 맨 위 "이번 달의 한 장면". 교사가 공유 단계에서 다른 기록으로 바꿀 수 있습니다. */
+/** 한 달 흐름 띠의 「이번 달의 한 장면」. */
 export const HIGHLIGHT_SCENE = {
   recordId: 'r08',
   caption: '이번 달의 한 장면',
 };
 
-/** "기록으로 확인되는 변화"를 앞→뒤 두 칸 카드로 보여 주기 위한 짧은 문구.
- *  앞뒤 기록이 모두 학부모에게 공유될 때만 보여 줍니다. */
 export interface ChangeCard {
   id: string;
   sentenceId: string; // DRAFT의 changes 문장
@@ -611,22 +654,13 @@ export const CHANGE_CARDS: ChangeCard[] = [
   {
     id: 'c1',
     sentenceId: 's22',
-    title: '쉬는 시간',
-    before: { recordId: 'r02', label: '친구들의 놀이를 곁에서 지켜봄' },
-    after: { recordId: 'r08', label: "'나도 같이 해도 돼?'라고 먼저 물음" },
-  },
-  {
-    id: 'c2',
-    sentenceId: 's23',
-    title: '속상한 순간',
-    before: { recordId: 'r04', label: '선생님이 곁에 온 뒤 숨 고르기' },
-    after: { recordId: 'r09', label: '스스로 자리를 옮겨 숨 고르기' },
+    title: '친구에게 다가가기',
+    before: { recordId: 'r02', label: '친구들을 지켜보다가 공을 넘김' },
+    after: { recordId: 'r08', label: '짝에게 "같이 해도 돼?"라고 먼저 물음' },
   },
 ];
 
-/** 활동 결과물을 간단한 그림으로 보여 주기 위한 정보 (근거 기록 시트에서 사용).
- *  emotionCard: 감정 카드 한 장 / bodyMap: 사람 모양에 색칠한 부위 /
- *  notes: 쪽지 여러 장 / weather: 마음 날씨 / quoteSheet: 소감 한 줄 */
+/** 활동 결과물을 간단한 그림으로 보여 주기 위한 정보 (근거 기록 시트에서 사용). */
 export type ArtifactVisual =
   | { kind: 'emotionCard'; label: string }
   | { kind: 'bodyMap'; parts: string[] }
@@ -635,20 +669,14 @@ export type ArtifactVisual =
   | { kind: 'quoteSheet' };
 
 export const ARTIFACT_VISUALS: Record<string, ArtifactVisual> = {
-  r01: { kind: 'emotionCard', label: '심심해요' },
+  r01: { kind: 'emotionCard', label: '서운해요' },
   r03: { kind: 'bodyMap', parts: ['목', '가슴'] },
-  r07: { kind: 'notes', notes: ['설명을 천천히 잘 해 줘', '그림을 잘 그려', '내가 늦어도 기다려 줘'] },
-  r10: { kind: 'weather', label: '해가 조금 나옴' },
-  r12: { kind: 'quoteSheet' },
+  r07: { kind: 'notes', notes: ['잘 웃어', '친절해', '기다려 줘', '설명 잘해'] },
+  r04: { kind: 'quoteSheet' },
+  r09: { kind: 'quoteSheet' },
 };
 
 /** 날짜순 기록 (한 달 흐름 띠에서 사용). */
 export function recordsByDate(records: SelRecord[]): SelRecord[] {
   return [...records].sort((a, b) => a.date.localeCompare(b.date));
 }
-
-/** 아이가 표현한 관심과 바람. 해당 기록이 공유될 때만 보여 줍니다. */
-export const WISH_QUOTES = [
-  { id: 'w1', recordId: 'r10', text: '내일도 하고 싶다.', note: '쉬는 시간 블록 놀이에 대해' },
-  { id: 'w2', recordId: 'r10', text: '내가 말할 때 끝까지 들어주면 좋겠다.', note: '마음 날씨 일기에서' },
-];
