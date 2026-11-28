@@ -202,10 +202,44 @@ select {
   animation: loading-bob 1200ms ease-in-out infinite;
 }
 
+/* 교사 1-4 「미리보기에서 보기」: 미리보기 안 그 부분이 1초 반짝입니다. */
+@keyframes preview-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(242 193 78 / 0);
+  }
+  25%,
+  70% {
+    box-shadow: 0 0 0 4px rgb(242 193 78 / 1);
+  }
+}
+
+.preview-flash {
+  animation: preview-flash 1s ease-in-out;
+}
+
+/* 교사 1-3 「가린 대로 저장」 뒤 마지막 문장이면 다음 버튼을 강조합니다. */
+@keyframes nudge {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 224 138 / 0);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(255 224 138 / 1);
+  }
+}
+
+.nudge {
+  animation: nudge 1.2s ease-in-out 3;
+  box-shadow: 0 0 0 4px rgb(255 224 138 / 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step-in,
   .sheet-up,
   .loading-bob,
+  .preview-flash,
+  .nudge,
   .loading-dots > span {
     animation: none;
   }
