@@ -161,7 +161,7 @@ export const SENT_TO_PARENT = {
 /** 상담 기록 목록 (P2b) */
 export const COUNSEL_HISTORY = [
   { id: 'c11', day: 5, month: '11월', title: '11월 학부모 상담', line: '속상할 때는 기다린 뒤 몸 느낌 묻기', areas: ['self', 'relation'] as AreaId[], open: true },
-  { id: 'r10', day: 31, month: '10월', title: '10월 리포트 받음', line: '마음을 말과 그림으로 나타내는 활동에 꾸준히 참여', areas: [] as AreaId[], open: false },
+  { id: 'r10', day: 31, month: '10월', title: '10월 리포트 받음', line: '마음을 꼼꼼히 표현하고, 먼저 다가가기 시작함', areas: [] as AreaId[], open: false },
   { id: 'c09', day: 24, month: '9월', title: '9월 학부모 상담', line: '새 학년 적응, 친구 관계', areas: [] as AreaId[], open: false },
 ];
 

@@ -319,12 +319,19 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   wishes: '아이가 표현한 관심과 바람',
 };
 
+/** 한 달 요약 아래 세 줄 (11/28 고객 코멘트: 특징·돋보인 점·기대되는 점이 드러나게). */
+export const SUMMARY_POINTS: { label: string; text: string }[] = [
+  { label: '특징', text: '마음을 그림과 낱말로 꼼꼼하게 나타내요. 몸 그림과 마음 밥상에 자기 느낌을 구체적으로 적었어요.' },
+  { label: '돋보인 점', text: '짝 놀이에서 친구 차례를 기다려 주고, 맡은 화분 물 주기를 한 달 동안 해냈어요.' },
+  { label: '기대되는 점', text: '월말에 짝에게 먼저 함께하자고 말하기 시작했어요. 여럿이 있을 때도 먼저 말을 꺼내는 모습이 기대돼요.' },
+];
+
 export const DRAFT: DraftSentence[] = [
   // 한 달 요약
   {
     id: 's01',
     section: 'summary',
-    text: '마음을 말과 그림으로 나타내는 활동에 꾸준히 참여했고, 월말에는 짝 놀이에서 먼저 함께하자고 말했어요.',
+    text: '마음을 꼼꼼히 표현하고 친구를 기다려 줄 줄 알아요. 이제 먼저 다가가기 시작했어요.',
     evidenceIds: ['r01', 'r03', 'r09', 'r08'],
   },
 

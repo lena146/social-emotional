@@ -1,4 +1,4 @@
-import { CHANGE_JOURNEY, PERIOD, RECORDS, RECORD_DAYS, STRENGTHS } from '../data/mock.ts'
+import { CHANGE_JOURNEY, PERIOD, RECORDS, RECORD_DAYS, STRENGTHS, SUMMARY_POINTS } from '../data/mock.ts'
 import type { DraftSentence } from '../data/mock.ts'
 import { Card, Character, Chip } from '../ui/index.ts'
 import { AREA_NAME } from '../ui/Chip.tsx'
@@ -66,7 +66,7 @@ function SummaryCard({ text }: { text: string }) {
   return (
     <section
       aria-label="한 달 요약"
-      className="flex items-center gap-4 rounded-card border-[1.5px] border-ink bg-lav-t px-5 py-4 shadow-pick md:gap-5 md:px-6"
+      className="flex items-start gap-4 rounded-card border-[1.5px] border-ink bg-lav-t px-5 py-5 shadow-pick md:gap-5 md:px-6"
     >
       <Character name="emo-joy" size="md" decorative className="max-sm:hidden" />
       <div className="min-w-0 flex-1">
@@ -75,6 +75,14 @@ function SummaryCard({ text }: { text: string }) {
           <Chip kind="ai" />
         </div>
         <p className="mt-1 text-lg leading-snug font-extrabold text-ink md:text-[21px] md:leading-[1.4]">{text}</p>
+        <dl className="mt-3 flex flex-col gap-1.5 border-t border-ink/10 pt-3">
+          {SUMMARY_POINTS.map((point) => (
+            <div key={point.label} className="grid gap-x-2.5 sm:grid-cols-[84px_1fr] sm:items-baseline">
+              <dt className="text-[12.5px] font-bold text-ink">{point.label}</dt>
+              <dd className="text-[14.5px] text-ink">{point.text}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   )
