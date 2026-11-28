@@ -1,227 +1,148 @@
-// 교사 1단계 (T2a, 고민 6-A 수정안): 한 달 기록을 영역 구분 없이 모아 AI가 추천한 통합 주제 + 주제마다 함께 보여 줄 자료 고르기.
-import { useState } from 'react'
-import { MATERIALS, materialOf } from '../../data/mockS2.ts'
-import { ActivitySheet, Button, Card, Chip } from '../../ui/index.ts'
-import type { SheetId } from '../../ui/index.ts'
-import { CheckMark, FIELD, Label, PickPill } from '../parts.tsx'
-import { allTopics, type TeacherState, type Topic } from './state.ts'
+// 2-1 상담할 학생 고르기: 반 학생 카드(상담 상태·10월 기록 막대) + 오른쪽 「상담에 모일 자료」.
+import type { ReactNode } from 'react'
+import { AREAS, CLASS_STUDENTS, CLASS_TOTAL, GATHER, GATHER_TAG_LABEL, STATUS_LABEL, type ClassStudent } from './v04.ts'
+import { AREA_DOT, PANEL, Tag } from './ui.tsx'
+
+export type StudentFilter = 'all' | 'planned' | 'parentAsk' | 'done' | 'unscheduled'
+/** default = 피그마 순서(상담 준비가 필요한 학생 먼저) */
+export type StudentSort = 'default' | 'name' | 'when'
+
+const FILTERS: { id: StudentFilter; label: string; count: number }[] = [
+  { id: 'all', label: '전체', count: CLASS_TOTAL.all },
+  { id: 'planned', label: '상담 예정', count: CLASS_TOTAL.planned },
+  { id: 'parentAsk', label: '학부모 요청', count: CLASS_TOTAL.parentAsk },
+  { id: 'done', label: '상담 완료', count: CLASS_TOTAL.done },
+  { id: 'unscheduled', label: '일정 잡기 전', count: CLASS_TOTAL.unscheduled },
+]
 
 type Props = {
-  state: TeacherState
-  locked: boolean
-  onPick: (id: string) => void
-  onMaterial: (topicId: string, sheet: string) => void
-  onAsk: (topicId: string, ask: string) => void
-  onCreate: (title: string, materials: SheetId[]) => void
+  selected: string
+  onSelect: (id: string) => void
+  filter: StudentFilter
+  onFilter: (filter: StudentFilter) => void
+  sort: StudentSort
+  onSort: (sort: StudentSort) => void
+  action: ReactNode
 }
 
-export default function SelectStep({ state, locked, onPick, onMaterial, onAsk, onCreate }: Props) {
-  const topics = allTopics(state)
-  const picked = state.picked.map((id) => topics.find((topic) => topic.id === id)).filter((t): t is Topic => Boolean(t))
-  const materialCount = picked.reduce((sum, topic) => sum + (state.materials[topic.id]?.length ?? 0), 0)
+function match(student: ClassStudent, filter: StudentFilter) {
+  if (filter === 'all') return true
+  if (filter === 'parentAsk') return Boolean(student.parentAsk)
+  return student.status === filter
+}
+
+export default function SelectStep({ selected, onSelect, filter, onFilter, sort, onSort, action }: Props) {
+  const list = CLASS_STUDENTS.filter((s) => match(s, filter))
+  if (sort !== 'default') list.sort((a, b) => (sort === 'when' ? a.order - b.order : a.name.localeCompare(b.name, 'ko')))
+  const picked = CLASS_STUDENTS.find((s) => s.id === selected)
+  const demo = picked?.id === 'haram'
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1.6fr_1fr]">
-      <div className="flex min-w-0 flex-col gap-3.5">
-        {topics.map((topic) => (
-          <TopicCard
-            key={topic.id}
-            topic={topic}
-            on={state.picked.includes(topic.id)}
-            chosen={state.materials[topic.id] ?? []}
-            locked={locked}
-            onPick={() => onPick(topic.id)}
-            onMaterial={(sheet) => onMaterial(topic.id, sheet)}
-          />
-        ))}
-        {locked ? null : <CreateTopic onCreate={onCreate} />}
-      </div>
-
-      <Card className="lg:sticky lg:top-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[17px] font-extrabold tracking-[-0.02em]">보낼 내용</h2>
-          <span className="text-[13px] text-muted">
-            주제 {picked.length} · 자료 {materialCount}
-          </span>
-        </div>
-        <div className="mt-3 flex flex-col gap-2.5">
-          {picked.map((topic) => {
-            const sheets = state.materials[topic.id] ?? []
-            const asks = state.asks[topic.id] ?? []
+    <div className="flex flex-col gap-[18px]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="상담 상태로 보기">
+          {FILTERS.map((f) => {
+            const on = f.id === filter
             return (
-              <div key={topic.id} className="rounded-[14px] border border-line p-3.5">
-                <div className="font-extrabold">{topic.title}</div>
-                {sheets.length > 0 ? (
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {sheets.map((sheet) => (
-                      <ActivitySheet key={sheet} id={sheet as SheetId} className="w-[110px]" />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-2 text-[13px] text-muted">함께 보여 줄 자료를 하나 이상 골라 주세요.</p>
-                )}
-                <Label className="mt-3">학부모에게 물어볼 점</Label>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {topic.askChips.map((ask) => (
-                    <PickPill key={ask} on={asks.includes(ask)} disabled={locked} onClick={() => onAsk(topic.id, ask)}>
-                      {ask}
-                    </PickPill>
-                  ))}
-                </div>
-              </div>
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => onFilter(f.id)}
+                className={`rounded-full px-3.5 py-[7px] text-[14.3px] leading-5 font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  on ? 'bg-ink text-white' : 'bg-soft text-ink hover:bg-line'
+                }`}
+              >
+                {f.label} {f.count}
+              </button>
             )
           })}
-          {locked ? null : (
-            <div className="rounded-[14px] border-[1.5px] border-dashed border-line-strong p-4 text-center text-[13px] text-muted">
-              주제를 담으면 여기에 쌓여요
-            </div>
-          )}
         </div>
-      </Card>
-    </div>
-  )
-}
-
-function TopicCard({
-  topic,
-  on,
-  chosen,
-  locked,
-  onPick,
-  onMaterial,
-}: {
-  topic: Topic
-  on: boolean
-  chosen: string[]
-  locked: boolean
-  onPick: () => void
-  onMaterial: (sheet: string) => void
-}) {
-  return (
-    <div
-      className={`rounded-card p-5 ${on ? 'border-[1.5px] border-ink bg-lav-t shadow-pick' : 'border border-line bg-card'}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          {topic.rank ? <Chip kind="ai">AI 추천 {topic.rank}</Chip> : <Chip kind="pick">직접 만든 주제</Chip>}
-          {topic.areas.map((area) => (
-            <Chip key={area} kind="area" area={area} />
+        <div className="text-[13.8px] text-muted">
+          {(['name', 'when'] as const).map((s, i) => (
+            <span key={s}>
+              {i > 0 ? ' · ' : ''}
+              <button
+                type="button"
+                aria-pressed={sort === s}
+                onClick={() => onSort(sort === s ? 'default' : s)}
+                className={`rounded hover:text-ink focus-visible:outline-2 focus-visible:outline-accent ${sort === s ? 'font-bold text-ink' : ''}`}
+              >
+                {s === 'name' ? '가나다순' : '상담 일시순'}
+              </button>
+            </span>
           ))}
         </div>
-        {on ? (
-          <button
-            type="button"
-            disabled={locked}
-            onClick={onPick}
-            title={locked ? undefined : '누르면 이 주제를 빼요'}
-            className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <Chip kind="confirmed">이야기할 주제</Chip>
-          </button>
-        ) : locked ? null : (
-          <Button variant="secondary" size="sm" onClick={onPick}>
-            이 주제 담기
-          </Button>
-        )}
       </div>
-      <div className="mt-2.5 text-lg leading-7 font-extrabold">{topic.title}</div>
-      <div className="mt-0.5 text-[13px] text-muted">추천 이유 · {topic.reason}</div>
-      <Label className="mt-3">함께 보여 줄 자료 고르기</Label>
-      <div className="mt-2 flex flex-wrap items-start gap-3">
-        {topic.materials.map((sheet) => {
-          const checked = chosen.includes(sheet)
-          const name = materialOf(sheet)?.name ?? sheet
-          return (
-            <label key={sheet} className={`w-[150px] shrink-0 ${locked ? '' : 'cursor-pointer'}`}>
-              <ActivitySheet id={sheet} />
-              <span className="mt-1.5 flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  className="sr-only"
-                  checked={checked}
-                  disabled={locked}
-                  onChange={() => onMaterial(sheet)}
-                />
-                <CheckMark on={checked} />
-                <span className="text-[13px] leading-5">{name}</span>
-              </span>
-            </label>
-          )
-        })}
+
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((student) => {
+              const on = student.id === selected
+              return (
+                <button
+                  key={student.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onSelect(student.id)}
+                  className={`flex min-h-[148px] flex-col rounded-card px-4 pt-4 pb-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    on ? 'border-2 border-ink bg-lav-t shadow-pick' : 'border border-line bg-white hover:border-line-strong'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span aria-hidden className={`size-9 shrink-0 rounded-full ${on ? 'bg-peach' : 'bg-soft'}`} />
+                    <div className="min-w-0">
+                      <div className="text-[16px] leading-6 font-bold text-ink">{student.name}</div>
+                      <div className="text-[13.3px] leading-5 text-muted">{student.when}</div>
+                    </div>
+                  </div>
+                  <div className="mt-2.5 text-[11px] leading-4 text-muted">10월 기록이 남은 날 · 영역별</div>
+                  <div className="mt-2 flex items-center gap-1" aria-hidden>
+                    {AREAS.map((area, i) => (
+                      <span key={area} className={`h-2 rounded-full ${AREA_DOT[area]}`} style={{ width: `${student.bars[i]}px` }} />
+                    ))}
+                  </div>
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                    <Tag tone={student.status}>{STATUS_LABEL[student.status]}</Tag>
+                    {student.parentAsk ? <Tag tone="parent">학부모 요청</Tag> : null}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+          {list.length === 0 ? <p className="py-6 text-[13.8px] text-muted">이 상태의 학생이 화면에 없어요.</p> : null}
+          <p className="mt-3 text-[13.8px] text-muted">… 나머지 {CLASS_TOTAL.hidden}명 · 스크롤해서 보기</p>
+        </div>
+
+        <aside className={`${PANEL} p-5`} aria-live="polite">
+          <h2 className="text-[16px] leading-6 font-bold text-ink">{picked?.name ?? '학생'} · 상담에 모일 자료</h2>
+          {demo ? (
+            <>
+              <p className="mt-2 text-[13.8px] leading-[1.6] text-muted">
+                하람이를 누르면 아래 자료가 한곳에 모여요. AI가 이 자료로 상담일지 초안(주제 · 확인할 것 · 함께 정할 것)을 만들어요.
+              </p>
+              <ul className="mt-3 flex flex-col gap-2.5">
+                {GATHER.map((item) => (
+                  <li key={item.title} className="flex items-center gap-3 rounded-[14px] bg-[#FAF9FC] px-3 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13.5px] leading-5 font-bold text-ink">{item.title}</div>
+                      <div className="mt-0.5 text-[11.5px] leading-4 text-muted">{item.sub}</div>
+                    </div>
+                    <Tag tone={item.tag}>{GATHER_TAG_LABEL[item.tag]}</Tag>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3">{action}</div>
+            </>
+          ) : (
+            <p className="mt-2 text-[13.8px] leading-[1.6] text-muted">
+              이 시연에서는 하람이 상담만 준비할 수 있어요. 하람 카드를 눌러 주세요.
+            </p>
+          )}
+        </aside>
       </div>
     </div>
-  )
-}
-
-/** 「다른 주제 직접 만들기 +」: 주제 이름 + 한 달 기록에서 자료 고르기. */
-function CreateTopic({ onCreate }: { onCreate: (title: string, materials: SheetId[]) => void }) {
-  const [open, setOpen] = useState(false)
-  const [title, setTitle] = useState('')
-  const [sheets, setSheets] = useState<SheetId[]>([])
-
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="self-start text-[13px] text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-      >
-        다른 주제 직접 만들기 +
-      </button>
-    )
-  }
-
-  const ready = title.trim() !== '' && sheets.length > 0
-  return (
-    <Card>
-      <div className="text-base font-bold">다른 주제 직접 만들기</div>
-      <label className="mt-3 block">
-        <Label>주제 이름</Label>
-        <input
-          className={`${FIELD} mt-1.5`}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="예: 맡은 일을 꾸준히 해내기"
-        />
-      </label>
-      <Label className="mt-3">함께 보여 줄 자료 고르기 · 이번 달 기록</Label>
-      <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-        {MATERIALS.map((m) => {
-          const checked = sheets.includes(m.sheet)
-          return (
-            <label key={m.sheet} className="min-w-0 cursor-pointer">
-              <ActivitySheet id={m.sheet} />
-              <span className="mt-1.5 flex items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  className="sr-only"
-                  checked={checked}
-                  onChange={() => setSheets((list) => (checked ? list.filter((s) => s !== m.sheet) : [...list, m.sheet]))}
-                />
-                <CheckMark on={checked} />
-                <span className="text-[13px] leading-5">{m.name}</span>
-              </span>
-            </label>
-          )
-        })}
-      </div>
-      <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" size="sm" onClick={() => setOpen(false)}>
-          취소
-        </Button>
-        <Button
-          size="sm"
-          disabled={!ready}
-          onClick={() => {
-            onCreate(title.trim(), sheets)
-            setOpen(false)
-            setTitle('')
-            setSheets([])
-          }}
-        >
-          주제 만들고 담기
-        </Button>
-      </div>
-    </Card>
   )
 }

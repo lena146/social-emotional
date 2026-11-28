@@ -1,153 +1,174 @@
-// 교사 3단계 (T2c): 상담 요약(AI 초안) + 질문마다 학교/집 · 나눈 내용 · 정한 일(학교/가정) + 다음 상담 때 볼 것 + 상담 메모.
-import { useState } from 'react'
-import { COUNSEL_MEMO_FOR_TEACHER, PARENT_REPLY, RECORD_EXAMPLES, materialOf } from '../../data/mockS2.ts'
-import { Button, Card, Chip, SourceChip } from '../../ui/index.ts'
-import { FIELD, Label } from '../parts.tsx'
-import { topicById, type TeacherState } from './state.ts'
+// 2-4 상담 중 기록: 상담 중 띠 + 상담 기록지(영역마다 학교에서 본 모습 · 집에서의 모습 메모 · 함께 정한 일).
+// 녹음은 없습니다. 선생님이 기록지 칸에 메모만 남깁니다.
+import type { ReactNode } from 'react'
+import type { AreaId } from '../../data/mock.ts'
+import { AREA_NAME } from '../../ui/Chip.tsx'
+import type { TeacherState } from './state.ts'
+import { AREAS, RECORD_SCHOOL } from './v04.ts'
+import { AREA_TINT, AreaName, LINK, MemoInput } from './ui.tsx'
 
-type Field = 'talk' | 'school' | 'home'
+type ListField = 'home' | 'agreed'
+type TextField = 'parentQ' | 'other' | 'teacherMemo'
 
 type Props = {
   state: TeacherState
-  onSummary: (summary: TeacherState['summary']) => void
-  onSummaryEdit: () => void
-  onField: (field: Field, id: string, text: string) => void
-  onNextCheck: (text: string) => void
+  onList: (field: ListField, area: AreaId, list: string[]) => void
+  onText: (field: TextField, text: string) => void
 }
 
-export default function RecordStep({ state, onSummary, onSummaryEdit, onField, onNextCheck }: Props) {
-  const [editSummary, setEditSummary] = useState(false)
-  const questions = state.questions.filter((q) => q.text.trim())
+export function recordCounts(state: TeacherState) {
+  const filled = (list: string[]) => list.filter((m) => m.trim()).length
+  const memos =
+    AREAS.reduce((sum, a) => sum + filled(state.home[a]), 0) +
+    [state.parentQ, state.other, state.teacherMemo].filter((t) => t.trim()).length
+  const agreed = AREAS.reduce((sum, a) => sum + filled(state.agreed[a]), 0)
+  /** 정한 일이 있는 영역 수 (띠의 「정한 일 N」) */
+  const agreedAreas = AREAS.filter((a) => filled(state.agreed[a]) > 0).length
+  return { memos, agreed, agreedAreas }
+}
+
+const COL = 'lg:grid lg:grid-cols-[168px_minmax(0,1fr)_256px_320px] lg:gap-x-4'
+
+export default function RecordStep({ state, onList, onText }: Props) {
+  const { memos, agreedAreas } = recordCounts(state)
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[1fr_320px]">
-      <div className="flex min-w-0 flex-col gap-3.5">
-        <div className="rounded-card border-[1.5px] border-ink bg-lav-t p-5 shadow-pick">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Label>상담 요약</Label>
-              <Chip kind="ai" />
-            </div>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                if (!editSummary) onSummaryEdit()
-                setEditSummary((v) => !v)
-              }}
-            >
-              {editSummary ? '다 고쳤어요' : '고치기'}
-            </Button>
-          </div>
-          {editSummary ? (
-            <div className="mt-2 flex flex-col gap-2">
-              <textarea
-                aria-label="상담 요약 첫 문장"
-                rows={2}
-                className={`${FIELD} resize-none bg-white text-base font-bold`}
-                value={state.summary.headline}
-                onChange={(event) => onSummary({ ...state.summary, headline: event.target.value })}
-              />
-              <textarea
-                aria-label="상담 요약 덧붙이는 문장"
-                rows={2}
-                className={`${FIELD} resize-none bg-white`}
-                value={state.summary.sub}
-                onChange={(event) => onSummary({ ...state.summary, sub: event.target.value })}
-              />
-            </div>
-          ) : (
-            <>
-              <div className="mt-1 pr-4 text-lg leading-7 font-extrabold">{state.summary.headline}</div>
-              {state.summary.sub ? <div className="mt-1 text-[13px] leading-5 text-muted">{state.summary.sub}</div> : null}
-            </>
-          )}
+    <div className="flex flex-col gap-5">
+      {/* 상담 중 띠 */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[16px] bg-[#2F3664] px-5 py-3.5 text-white" role="status">
+        <span className="rounded-full bg-[#E5484D] px-2.5 py-[3px] text-[11.5px] leading-4 font-bold">상담 중</span>
+        <b className="text-[15px]">{state.info.when} 시작 · 12분 지남 / 20분</b>
+        <span aria-hidden className="h-[7px] w-[220px] overflow-hidden rounded-full bg-white/25">
+          <span className="block h-full w-[60%] rounded-full bg-white" />
+        </span>
+        <span className="ml-auto text-[14px] text-white/80">
+          메모 {memos} · 영역 4 · 정한 일 {agreedAreas}
+        </span>
+      </div>
+
+      {/* 상담 기록지 */}
+      <section className="overflow-hidden rounded-card border border-line bg-white" aria-label="상담 기록지">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 bg-[#FAF9FC] px-[22px] py-[18px]">
+          <h2 className="text-[18px] font-black text-ink">상담 기록지</h2>
+          <span className="text-[13.5px] font-medium text-muted">
+            하람 · {state.info.when} · {state.info.how.split(' · ')[0]} · {state.info.who}
+          </span>
         </div>
 
-        {questions.map((q) => {
-          const topic = topicById(state, q.topicId)
-          const firstSheet = q.topicId ? state.materials[q.topicId]?.[0] : q.parentAsk ? PARENT_REPLY.askSheet : undefined
-          const material = firstSheet ? materialOf(firstSheet) : undefined
-          const title = topic ? topic.short : q.parentAsk ? PARENT_REPLY.askShort : q.text
-          const school = topic ? topic.schoolShort : q.parentAsk ? PARENT_REPLY.askSchool : undefined
-          const home = q.topicId ? PARENT_REPLY.answers[q.topicId]?.short : q.parentAsk ? PARENT_REPLY.ask.full : undefined
+        <div className={`hidden border-y border-line bg-soft/60 px-[22px] py-3 ${COL}`}>
+          <Head title="영역" />
+          <Head title="학교에서 본 모습" sub="10월 기록에서 자동으로 채워져요" />
+          <Head title="학부모가 말한 집에서의 모습" sub="상담하며 메모" />
+          <Head title="함께 정한 일" sub="상담하며 메모 · 학교 / 가정" />
+        </div>
+
+        {AREAS.map((area) => {
+          const home = state.home[area]
+          const agreedList = state.agreed[area]
           return (
-            <Card key={q.id}>
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="min-w-0 pr-2 text-lg leading-7 font-extrabold tracking-[-0.02em]">{title}</h2>
-                {material ? <SourceChip label={material.name} area={material.area} prefix="출처" /> : null}
+            <div key={area} className={`flex flex-col gap-3 border-b border-line px-[22px] py-3.5 ${COL}`}>
+              <div className={`flex h-12 items-center rounded-[12px] px-3 ${AREA_TINT[area]}`}>
+                <AreaName area={area} h={28} className="text-[14px]" />
               </div>
-              {school || home ? (
-                <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-input bg-[#FAF9FC] px-3 py-2.5">
-                    <Label>학교에서</Label>
-                    <div className="text-[14px] leading-6">{school ?? '—'}</div>
-                  </div>
-                  <div className="rounded-input bg-lav-t px-3 py-2.5">
-                    <Label>집에서</Label>
-                    <div className="text-[14px] leading-6">{home ?? '학부모 답 없음'}</div>
-                  </div>
-                </div>
-              ) : null}
-              <label className="mt-3 block">
-                <Label>나눈 내용</Label>
-                <textarea
-                  rows={2}
-                  className={`${FIELD} mt-1 resize-y`}
-                  value={state.talk[q.id] ?? ''}
-                  placeholder={`예: ${RECORD_EXAMPLES.talk}`}
-                  onChange={(event) => onField('talk', q.id, event.target.value)}
-                />
-              </label>
-              <Label className="mt-3">정한 일</Label>
-              <div className="mt-1 grid gap-3 sm:grid-cols-2">
-                <label className="block rounded-input border border-line px-3 py-2.5">
-                  <Label>학교에서</Label>
-                  <input
-                    className="w-full bg-transparent text-[14px] leading-6 font-bold placeholder:font-normal placeholder:text-muted/70 focus:outline-none"
-                    value={state.school[q.id] ?? ''}
-                    placeholder={`예: ${RECORD_EXAMPLES.school}`}
-                    onChange={(event) => onField('school', q.id, event.target.value)}
+              <p className="pt-0 text-[13.5px] leading-[1.55] text-muted lg:pt-0">
+                <span className="font-bold text-ink lg:hidden">학교에서 · </span>
+                {RECORD_SCHOOL[area]}
+              </p>
+              <div className="flex flex-col gap-2">
+                <span className="text-[13.8px] font-bold text-muted lg:hidden">학부모가 말한 집에서의 모습</span>
+                {home.map((memo, i) => (
+                  <MemoInput
+                    key={i}
+                    label={`${AREA_NAME[area]} 집에서의 모습 메모 ${i + 1}`}
+                    value={memo}
+                    placeholder="들은 말을 적어요"
+                    onChange={(text) => onList('home', area, home.map((m, j) => (j === i ? text : m)))}
                   />
-                </label>
-                <label className="block rounded-input border border-line px-3 py-2.5">
-                  <Label>가정에서</Label>
-                  <input
-                    className="w-full bg-transparent text-[14px] leading-6 font-bold placeholder:font-normal placeholder:text-muted/70 focus:outline-none"
-                    value={state.home[q.id] ?? ''}
-                    placeholder={`예: ${RECORD_EXAMPLES.home}`}
-                    onChange={(event) => onField('home', q.id, event.target.value)}
-                  />
-                </label>
+                ))}
+                <button type="button" onClick={() => onList('home', area, [...home, ''])} className={`w-fit text-[13.8px] ${LINK}`}>
+                  + 메모
+                </button>
               </div>
-            </Card>
+              <div className="flex flex-col gap-2">
+                <span className="text-[13.8px] font-bold text-muted lg:hidden">함께 정한 일</span>
+                {agreedList.map((item, i) => (
+                  <MemoInput
+                    key={i}
+                    label={`${AREA_NAME[area]} 함께 정한 일 ${i + 1}`}
+                    value={item}
+                    placeholder="학교 · 또는 가정 · 으로 적어요"
+                    onChange={(text) => onList('agreed', area, agreedList.map((m, j) => (j === i ? text : m)))}
+                  />
+                ))}
+                {agreedList.length === 0 ? (
+                  <MemoInput
+                    dashed
+                    label={`${AREA_NAME[area]} 함께 정한 일`}
+                    value=""
+                    placeholder="정한 일이 있으면 적어요"
+                    onChange={(text) => onList('agreed', area, [text])}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onList('agreed', area, [...agreedList, ''])}
+                    className={`w-fit text-[13.8px] ${LINK}`}
+                  >
+                    + 정한 일
+                  </button>
+                )}
+              </div>
+            </div>
           )
         })}
 
-        <Card>
-          <h2 className="text-[17px] font-extrabold tracking-[-0.02em]">다음 상담 때 다시 볼 것</h2>
-          <input
-            aria-label="다음 상담 때 다시 볼 것"
-            className={`${FIELD} mt-2`}
-            value={state.nextCheck}
-            placeholder={`예: ${RECORD_EXAMPLES.nextCheck}`}
-            onChange={(event) => onNextCheck(event.target.value)}
+        <Row label="학부모가 궁금해한 점">
+          <MemoInput label="학부모가 궁금해한 점" value={state.parentQ} onChange={(t) => onText('parentQ', t)} />
+        </Row>
+        <Row label="그 밖에 나눈 이야기">
+          <MemoInput label="그 밖에 나눈 이야기" value={state.other} placeholder="나눈 이야기를 적어요" onChange={(t) => onText('other', t)} />
+        </Row>
+        <Row label="교사 메모 · 교사만" teacher>
+          <MemoInput
+            dashed
+            label="교사 메모 · 교사만 (공유본에 들어가지 않아요)"
+            value={state.teacherMemo}
+            placeholder="교사만 보는 메모"
+            onChange={(t) => onText('teacherMemo', t)}
+            className="border-[#B9A6F7]!"
           />
-        </Card>
-      </div>
+        </Row>
 
-      <aside className="rounded-card bg-[#FAF9FC] p-5 lg:sticky lg:top-5">
-        <h2 className="text-base font-bold">
-          상담 메모 <span className="text-[13px] font-normal text-muted">(진행자가 학부모 역할)</span>
-        </h2>
-        <ul className="mt-2.5 flex flex-col gap-2 text-[13.5px] leading-5">
-          {COUNSEL_MEMO_FOR_TEACHER.map((line) => (
-            <li key={line} className="rounded-card border border-line bg-card px-2.5 py-2">
-              {line}
-            </li>
-          ))}
-        </ul>
-      </aside>
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 bg-lav-t px-[22px] py-3.5">
+          <span className="rounded-full bg-[#4B3FB0] px-2.5 py-[3px] text-[11.5px] leading-4 font-bold text-white">✦ 상담을 마치면</span>
+          <p className="text-[13.5px] leading-[1.55] font-bold text-ink">
+            AI가 10월 사회정서학습 기록과 이 기록지를 모아 상담일지 초안(상담 요약 · 영역별 기록 · 정한 일)을 만들어요. '교사만' 칸은
+            공유본에서 빠져요.
+          </p>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function Head({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div>
+      <div className="text-[13.8px] leading-5 font-bold text-ink">{title}</div>
+      {sub ? <div className="text-[11px] leading-4 text-muted">{sub}</div> : null}
+    </div>
+  )
+}
+
+function Row({ label, teacher = false, children }: { label: string; teacher?: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={`flex flex-col gap-2 border-b border-line px-[22px] py-3.5 lg:grid lg:grid-cols-[168px_minmax(0,1fr)] lg:items-center lg:gap-x-4 ${
+        teacher ? 'bg-[#FCFBFF]' : ''
+      }`}
+    >
+      <b className={`text-[13.5px] ${teacher ? 'text-[#3B42B5]' : 'text-ink'}`}>{label}</b>
+      {children}
     </div>
   )
 }

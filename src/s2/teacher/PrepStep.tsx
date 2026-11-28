@@ -1,178 +1,246 @@
-// 교사 2단계 (T2b, 고민 8-A): 숫자 요약 3칸 + 질문 카드마다 활동지와 「학교에서 · 집에서」 나란히.
+// 2-2 상담 준비 = 상담일지 초안: 상담 정보 · 모아 온 자료 · 이번 상담에서 할 이야기 · 학부모에게 확인할 것 ·
+// 지난 상담 · 학부모가 미리 보낸 것(교사 앱 안 고정 예시) · 사회정서학습 종합 · 미리 보낼 것.
 import { useState } from 'react'
-import { PARENT_REPLY } from '../../data/mockS2.ts'
-import { ActivitySheet, Button } from '../../ui/index.ts'
-import type { SheetId } from '../../ui/index.ts'
-import { FIELD, Label } from '../parts.tsx'
-import { topicById, type Question, type TeacherState } from './state.ts'
+import type { AreaId } from '../../data/mock.ts'
+import { CheckIcon } from '../../teacher/parts.tsx'
+import { AREA_NAME } from '../../ui/Chip.tsx'
+import type { CounselInfo } from './v04.ts'
+import { AREAS, CHECK_AREAS, GATHERED_CHIPS, LAST_COUNSEL, PARENT_SENT, SCHOOL_SUMMARY } from './v04.ts'
+import type { TeacherState } from './state.ts'
+import { AiBadge, AREA_DOT, AREA_TINT, AreaName, InlineEdit, LINK, MemoInput, PANEL, Tag } from './ui.tsx'
 
 type Props = {
   state: TeacherState
-  locked: boolean
-  onQuestions: (questions: Question[]) => void
-  onEdit: (id: string) => void
-  onAdd: () => void
+  onInfo: (info: CounselInfo) => void
+  onHeadline: (text: string) => void
+  onCheck: (id: string, patch: { on?: boolean; text?: string }) => void
+  onAddCheck: (area: AreaId) => void
+  onSchool: (area: AreaId, text: string) => void
 }
 
-export default function PrepStep({ state, locked, onQuestions, onEdit, onAdd }: Props) {
-  const [openId, setOpenId] = useState<string | null>(state.questions[0]?.id ?? null)
-  const [editing, setEditing] = useState<string | null>(null)
-  const [reorder, setReorder] = useState(false)
-  const materialCount = state.picked.reduce((sum, id) => sum + (state.materials[id]?.length ?? 0), 0)
+const INFO_FIELDS: { key: keyof CounselInfo; label: string }[] = [
+  { key: 'when', label: '상담 일시' },
+  { key: 'how', label: '방식' },
+  { key: 'by', label: '신청' },
+  { key: 'who', label: '참석' },
+  { key: 'topic', label: '학부모가 미리 요청한 주제' },
+]
 
-  function setText(id: string, text: string) {
-    onQuestions(state.questions.map((q) => (q.id === id ? { ...q, text } : q)))
-  }
-
-  function move(index: number, by: -1 | 1) {
-    const to = index + by
-    if (to < 0 || to >= state.questions.length) return
-    const next = [...state.questions]
-    ;[next[index], next[to]] = [next[to], next[index]]
-    onQuestions(next)
-  }
+export default function PrepStep({ state, onInfo, onHeadline, onCheck, onAddCheck, onSchool }: Props) {
+  const [editInfo, setEditInfo] = useState(false)
+  const [editSchool, setEditSchool] = useState(false)
+  const [addArea, setAddArea] = useState<AreaId | null>(null)
+  const checked = state.checks.filter((q) => q.on && q.text.trim()).length
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="grid gap-3.5 sm:grid-cols-3">
-        <Stat tone="bg-lav-t" big={String(state.picked.length)} label="이야기할 주제" />
-        <Stat tone="bg-mint-t" big={String(materialCount)} label="함께 볼 자료" />
-        <Stat tone="bg-butter-t" big={PARENT_REPLY.ask.short} label="학부모가 묻고 싶은 점" small />
+    <div className="flex flex-col gap-5">
+      {/* 상담 정보 */}
+      <section aria-label="상담 정보" className="flex flex-wrap items-start gap-x-10 gap-y-3 rounded-[16px] border border-line bg-[#FAF9FC] px-5 py-3.5">
+        {INFO_FIELDS.map((f) => (
+          <div key={f.key} className="min-w-0">
+            <div className="text-[11.5px] leading-4 text-muted">{f.label}</div>
+            {editInfo && f.key !== 'by' && f.key !== 'topic' ? (
+              <input
+                aria-label={f.label}
+                value={state.info[f.key]}
+                onChange={(event) => onInfo({ ...state.info, [f.key]: event.target.value })}
+                className="mt-1 w-[170px] rounded-[8px] border border-line-strong bg-white px-2 py-0.5 text-[14px] font-bold text-ink focus:border-ink focus:outline-none"
+              />
+            ) : (
+              <div className="mt-1 text-[14px] leading-5 font-bold text-ink">{state.info[f.key]}</div>
+            )}
+          </div>
+        ))}
+        <button type="button" onClick={() => setEditInfo((v) => !v)} className={`ml-auto self-center text-[14.3px] ${LINK}`}>
+          {editInfo ? '다 고쳤어요' : '수정'}
+        </button>
+      </section>
+
+      {/* 모아 온 자료 */}
+      <section aria-label="모아 온 자료" className="flex flex-wrap items-center gap-2 rounded-[16px] bg-sky-t px-[18px] py-3">
+        <span className="rounded-full bg-[#2F3E7A] px-2.5 py-[3px] text-[13.3px] leading-5 font-bold text-white">모아 온 자료</span>
+        {GATHERED_CHIPS.map((chip) => (
+          <span
+            key={chip.label}
+            className={`rounded-full px-2.5 py-[3px] text-[13.3px] leading-5 font-bold ${chip.parent ? 'bg-[#FFF0B3] text-[#B4580F]' : 'bg-white text-ink'}`}
+          >
+            {chip.label}
+          </span>
+        ))}
+        <span className="ml-auto text-[13.8px] text-[#3B42B5]">하람이를 누를 때 자동으로 모였어요</span>
+      </section>
+
+      {/* 이번 상담에서 할 이야기 */}
+      <section className="rounded-summary border-[1.5px] border-ink bg-lav-t px-[22px] py-[18px] shadow-pick">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[13.8px] font-bold text-muted">이번 상담에서 할 이야기</span>
+          <AiBadge strong size={13.8}>
+            AI 정리 · 고칠 수 있어요
+          </AiBadge>
+        </div>
+        <div className="mt-2">
+          <InlineEdit
+            label="이번 상담에서 할 이야기"
+            value={state.headline}
+            onChange={onHeadline}
+            className="text-[21px] leading-[1.45] font-black tracking-[-0.01em] text-ink"
+          />
+        </div>
+        <p className="mt-2 text-[13.5px] text-muted">
+          상담 20분 · 영역 4개 · 확인할 것 {checked}개 · 함께 정할 것은 상담에서
+        </p>
+      </section>
+
+      {/* 학부모에게 확인할 것 */}
+      <section className={`${PANEL} px-[22px] pt-[18px] pb-5`}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h2 className="text-[17px] font-bold text-ink">학부모에게 확인할 것</h2>
+          <AiBadge>AI 초안 · 고칠 수 있어요</AiBadge>
+          <span className="ml-auto text-[13.8px] text-muted">체크한 질문은 학부모에게 미리 보내요 · 집에서의 모습을 여쭤요</span>
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          {AREAS.map((area) => (
+            <div key={area} className={`rounded-[16px] px-4 pt-3.5 pb-4 ${AREA_TINT[area]}`}>
+              <div className="flex items-center gap-2">
+                <span aria-hidden className={`size-3 rounded-full ${AREA_DOT[area]}`} />
+                <b className="text-[15.5px] text-ink">{AREA_NAME[area]}</b>
+                <span className="text-[13.8px] text-muted">· 집에서의 모습</span>
+                {CHECK_AREAS[area].parentAsk ? <Tag tone="parent" className="ml-auto">학부모 요청</Tag> : null}
+              </div>
+              <p className="mt-2 text-[13.8px] leading-[1.5] text-muted">학교에서 · {CHECK_AREAS[area].school}</p>
+              <ul className="mt-2.5 flex flex-col gap-2.5">
+                {state.checks
+                  .filter((q) => q.area === area)
+                  .map((q) => (
+                    <li key={q.id} className="flex items-start gap-3 rounded-[10px] bg-white px-3 py-[9px]">
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={q.on}
+                        aria-label={`미리 보내기: ${q.text || '새 질문'}`}
+                        onClick={() => onCheck(q.id, { on: !q.on })}
+                        className={`mt-[2px] grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                          q.on ? 'border-ink bg-ink text-white' : 'border-[#C9C4D4] bg-white'
+                        }`}
+                      >
+                        {q.on ? <CheckIcon size={11} /> : null}
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <InlineEdit
+                          label="확인할 질문"
+                          multiline={false}
+                          value={q.text}
+                          placeholder="질문을 적어요"
+                          onChange={(text) => onCheck(q.id, { text })}
+                          className={`text-[14px] leading-[1.5] text-ink ${q.on ? 'font-medium' : ''}`}
+                        />
+                      </div>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {addArea === null ? (
+            <button type="button" onClick={() => setAddArea('mind')} className={`text-[14.3px] ${LINK}`}>
+              + 질문 더하기
+            </button>
+          ) : (
+            <>
+              <span className="text-[13.8px] text-muted">어느 영역에 더할까요?</span>
+              {AREAS.map((area) => (
+                <button
+                  key={area}
+                  type="button"
+                  onClick={() => {
+                    onAddCheck(area)
+                    setAddArea(null)
+                  }}
+                  className="rounded-full border border-line-strong bg-white px-3 py-[3px] text-[13.8px] font-bold text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {AREA_NAME[area]}
+                </button>
+              ))}
+              <button type="button" onClick={() => setAddArea(null)} className="text-[13.8px] text-muted underline">
+                그만두기
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* 지난 상담 · 학부모가 미리 보낸 것 */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className={`${PANEL} px-5 py-[18px]`}>
+          <div className="flex items-center gap-2">
+            <h2 className="text-[17px] font-bold text-ink">지난 상담과 이어 보기</h2>
+            <Tag tone="continue">9월 상담</Tag>
+          </div>
+          <p className="mt-2 text-[13.5px] leading-[1.55] text-ink">{LAST_COUNSEL.done}</p>
+          <p className="mt-2.5 text-[13.5px] leading-[1.55] font-medium text-[#3B42B5]">{LAST_COUNSEL.check}</p>
+        </section>
+        <section className="rounded-card border border-[#F2DDA0] bg-[#FFFCF0] px-5 py-[18px]">
+          <div className="flex items-center gap-2">
+            <h2 className="text-[17px] font-bold text-ink">학부모가 미리 보낸 것</h2>
+            <Tag tone="parent">학부모 요청</Tag>
+          </div>
+          <p className="mt-2 text-[13.5px] leading-[1.55] text-ink">요청 주제 · {PARENT_SENT.topic}</p>
+          <p className="mt-2 text-[13.5px] leading-[1.55] text-ink">
+            AI에게 묻기에서 남긴 질문 · "{PARENT_SENT.question}" → 상담에서 답할 질문으로 담았어요.
+          </p>
+        </section>
       </div>
 
-      {state.questions.map((q, index) => {
-        const open = openId === q.id
-        const topic = topicById(state, q.topicId)
-        const sheet = (q.topicId ? state.materials[q.topicId]?.[0] : q.parentAsk ? PARENT_REPLY.askSheet : undefined) as
-          | SheetId
-          | undefined
-        const answer = q.topicId ? PARENT_REPLY.answers[q.topicId]?.short : q.parentAsk ? PARENT_REPLY.ask.full : undefined
-        const school = topic ? topic.school : q.parentAsk ? PARENT_REPLY.askSchool : undefined
-        const hint = q.parentAsk ? '학부모가 묻고 싶은 점' : q.custom ? '직접 추가한 질문' : ''
-
-        return (
-          <div
-            key={q.id}
-            className={`rounded-card p-5 ${open ? 'border-[1.5px] border-ink bg-card shadow-pick' : 'border border-line bg-card'}`}
-          >
-            <div className="flex items-start gap-3">
-              {editing === q.id ? (
-                <input
-                  autoFocus
-                  aria-label="질문 고치기"
-                  className={`${FIELD} min-w-0 flex-1 text-base font-bold`}
-                  value={q.text}
-                  placeholder="상담에서 물어볼 질문을 적어요"
-                  onChange={(event) => setText(q.id, event.target.value)}
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setOpenId(open ? null : q.id)}
-                  aria-expanded={open}
-                  className="min-w-0 flex-1 pr-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
-                >
-                  <span className={open ? 'text-[19px] leading-7 font-extrabold tracking-[-0.02em]' : 'text-base font-bold'}>
-                    {q.text || '(빈 질문)'}
-                  </span>
-                </button>
-              )}
-              <div className="flex shrink-0 items-center gap-1.5">
-                {reorder ? (
-                  <>
-                    <Button variant="secondary" size="sm" aria-label="위로" disabled={index === 0} onClick={() => move(index, -1)}>
-                      ↑
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      aria-label="아래로"
-                      disabled={index === state.questions.length - 1}
-                      onClick={() => move(index, 1)}
-                    >
-                      ↓
-                    </Button>
-                  </>
-                ) : open || editing === q.id ? (
-                  locked ? null : (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        if (editing === q.id) setEditing(null)
-                        else {
-                          setEditing(q.id)
-                          onEdit(q.id)
-                        }
-                      }}
-                    >
-                      {editing === q.id ? '다 고쳤어요' : '고치기'}
-                    </Button>
-                  )
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(q.id)}
-                    className="text-[13px] whitespace-nowrap text-muted hover:text-ink"
-                  >
-                    {hint ? `${hint} · ` : ''}펼치기 ▾
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {open && (topic || q.parentAsk) ? (
-              <div className={`mt-3.5 grid items-start gap-3.5 ${sheet ? 'md:grid-cols-[200px_1fr_1fr]' : 'md:grid-cols-2'}`}>
-                {sheet ? <ActivitySheet id={sheet} className="max-md:max-w-[240px]" /> : null}
-                <div className="rounded-[14px] bg-[#FAF9FC] p-3.5">
-                  <Label>학교에서 · 활동 기록</Label>
-                  <div className="mt-1 text-base leading-6 font-bold">{school ?? '연결한 활동 기록 없음'}</div>
-                </div>
-                <div className="rounded-[14px] bg-lav-t p-3.5">
-                  <Label>{q.parentAsk ? '집에서 · 학부모가 남긴 말' : '집에서 · 학부모 답'}</Label>
-                  {answer ? (
-                    <div className="mt-1 text-base leading-6 font-bold">{answer}</div>
-                  ) : (
-                    <div className="mt-1 text-[14px] leading-6 text-muted">학부모 답 없음 · 상담에서 물어보기</div>
-                  )}
-                </div>
-              </div>
-            ) : null}
-          </div>
-        )
-      })}
-
-      {locked ? null : (
-        <div className="flex flex-wrap items-center gap-1 text-[13px] text-muted">
-          <button type="button" onClick={() => setReorder((v) => !v)} className="hover:text-ink" aria-pressed={reorder}>
-            {reorder ? '순서 다 바꿨어요' : '질문 순서 바꾸기'}
-          </button>
-          <span aria-hidden>·</span>
+      {/* 사회정서학습 종합 */}
+      <section className={`${PANEL} px-[22px] pt-[18px] pb-5`}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[17px] font-bold text-ink">사회정서학습 종합 · 학교에서 보인 모습</h2>
           <button
             type="button"
-            className="hover:text-ink"
-            onClick={() => {
-              const id = `q-add-${Date.now()}`
-              onQuestions([...state.questions, { id, text: '', custom: true }])
-              onAdd()
-              setOpenId(id)
-              setEditing(id)
-              setReorder(false)
-            }}
+            onClick={() => setEditSchool((v) => !v)}
+            className="rounded-full border-[1.5px] border-line-strong bg-white px-3.5 py-[5px] text-[14.3px] font-bold text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"
           >
-            질문 추가 +
+            {editSchool ? '다 고쳤어요' : '수정'}
           </button>
         </div>
-      )}
-    </div>
-  )
-}
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {AREAS.map((area) => (
+            <div key={area} className={`flex flex-col rounded-[16px] px-3.5 pt-3 pb-3.5 ${AREA_TINT[area]}`}>
+              <AreaName area={area} h={28} className="text-[13.5px]" />
+              {editSchool ? (
+                <MemoInput
+                  label={`${AREA_NAME[area]} 학교에서 보인 모습`}
+                  value={state.schoolSummary[area]}
+                  onChange={(text) => onSchool(area, text)}
+                  className="mt-2 bg-white"
+                />
+              ) : (
+                <p className="mt-2 text-[13.5px] leading-[1.55] text-ink">{state.schoolSummary[area]}</p>
+              )}
+              <span className="mt-2 w-fit rounded-full border border-line-strong bg-white px-2.5 py-[1px] text-[13.8px] leading-5 text-muted">
+                {SCHOOL_SUMMARY[area].activity}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
 
-function Stat({ tone, big, label, small }: { tone: string; big: string; label: string; small?: boolean }) {
-  return (
-    <div className={`rounded-card p-5 ${tone}`}>
-      <div className={small ? 'text-lg leading-[42px] font-extrabold' : 'text-[28px] leading-[42px] font-extrabold'}>{big}</div>
-      <div className="text-[13px] text-muted">{label}</div>
+      {/* 미리 보낼 것 */}
+      <section
+        aria-label="학부모에게 미리 보낼 것"
+        className="flex flex-wrap items-center gap-2 rounded-[16px] bg-mint-t px-5 py-3"
+      >
+        <b className="mr-1 text-[13.5px] text-[#1F5A43]">학부모에게 미리 보낼 것</b>
+        {['상담 일시', `학부모에게 확인할 것 ${checked}`, '10월 기록 보기 링크'].map((label) => (
+          <span key={label} className="rounded-full bg-white px-2.5 py-[3px] text-[11.5px] leading-4 font-bold text-[#1F5A43]">
+            {label}
+          </span>
+        ))}
+        <span className="ml-auto text-[13.8px] text-muted">
+          {state.present ? '미리 보냈어요 · 관찰 메모는 보내지 않았어요' : '관찰 메모는 보내지 않아요'}
+        </span>
+      </section>
     </div>
   )
 }
