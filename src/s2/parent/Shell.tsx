@@ -34,7 +34,7 @@ export default function Shell({ title, back, right, scrollKey, action, children 
 
   return (
     <div className="flex h-full flex-col bg-white">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3.5 pr-[18px] pl-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3.5 pr-[18px] pl-3.5">
         {back === undefined ? (
           <b className="truncate text-[15.5px] font-extrabold">{title}</b>
         ) : typeof back === 'string' ? (
@@ -46,7 +46,7 @@ export default function Shell({ title, back, right, scrollKey, action, children 
             {backInner}
           </button>
         )}
-        {right ? <span className="shrink-0 text-[13px] text-muted">{right}</span> : null}
+        {right ? <span className="shrink-0 text-[14.3px] text-muted">{right}</span> : null}
       </div>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex flex-col gap-3 p-4">{children}</div>
