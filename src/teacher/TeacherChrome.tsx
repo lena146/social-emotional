@@ -127,7 +127,7 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
               <div className="mt-1 mb-2 ml-[22px] border-l border-white/15 pl-2.5">
                 {current ? (
                   <>
-                    <p className="px-2 pt-1 pb-1.5 text-[11.5px] text-white/55">{context ?? `${STUDENT.name} · ${PERIOD.label}`}</p>
+                    <p className="px-2 pt-1 pb-1.5 text-[13.3px] text-white/60">{context ?? `${STUDENT.name} · ${PERIOD.label}`}</p>
                     {nav('side')}
                   </>
                 ) : (
@@ -164,7 +164,7 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col gap-1.5 bg-ink px-4 py-6 text-white xl:flex">
         <div className="px-2 pb-4">{logo}</div>
         {tree}
-        <div className="mt-auto px-2 text-xs text-white/60">{STUDENT.classLabel} 담임교사</div>
+        <div className="mt-auto px-2 text-[13.3px] text-white/60">{STUDENT.classLabel} 담임교사</div>
       </aside>
 
       {/* 좁은 화면: 위쪽 진한 줄 */}
