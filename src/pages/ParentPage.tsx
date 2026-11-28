@@ -8,6 +8,7 @@ import { formatMonthDay } from '../lib/date.ts'
 import ParentReport from '../parent/ParentReport.tsx'
 import PhoneFrame from '../parent/PhoneFrame.tsx'
 import TaskEnd from '../lib/TaskEnd.tsx'
+import { PendingLabel, StepFade, usePending, WAIT } from '../ui/Loading.tsx'
 
 // 새로고침해도 표지로 돌아가지 않도록 리포트를 연 상태를 기억합니다. (실험 초기화 때 함께 지워짐)
 const OPENED_KEY = 'sel-parent-opened'
@@ -23,10 +24,17 @@ function loadOpened() {
 export default function ParentPage() {
   const [report, setReport] = useState<SharedReport>(() => readParentReport())
   const [opened, setOpened] = useState(loadOpened)
+  const opening = usePending<'open'>()
 
   function openReport() {
-    setReport(readParentReport())
-    setOpened(true)
+    opening.run('open', WAIT.send, () => {
+      setReport(readParentReport())
+      setOpened(true)
+      markOpened()
+    })
+  }
+
+  function markOpened() {
     try {
       localStorage.setItem(OPENED_KEY, '1')
     } catch {
@@ -36,6 +44,7 @@ export default function ParentPage() {
 
   return (
     <PhoneFrame>
+          <StepFade stepKey={opened ? 'report' : 'cover'} className="h-full">
           {opened ? (
             <ParentReport report={report} end={<TaskEnd current="/new/parent" quiet />} />
           ) : (
@@ -55,7 +64,7 @@ export default function ParentPage() {
                   onClick={openReport}
                   className="mt-6 w-full rounded-full bg-action px-5 py-3 text-base font-bold text-on-action"
                 >
-                  리포트 열기
+                  <PendingLabel pending={opening.pending !== null} label="리포트 열기" pendingLabel="리포트 여는 중…" />
                 </button>
               </article>
               <Link to="/" className="mt-8 text-center text-base font-medium text-accent underline">
@@ -63,6 +72,7 @@ export default function ParentPage() {
               </Link>
             </div>
           )}
+          </StepFade>
     </PhoneFrame>
   )
 }

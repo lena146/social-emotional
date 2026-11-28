@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { QUESTION_EXAMPLES } from '../data/mock.ts'
 import { countParent } from '../lib/logParent.ts'
+import { PendingLabel, usePending, WAIT } from '../ui/Loading.tsx'
 import Sheet from './Sheet.tsx'
 
 /** 「선생님께 질문 남기기」. 실제로 보내지 않고 안내만 합니다. */
 export default function AskSheet({ initial, onClose }: { initial: string; onClose: () => void }) {
   const [question, setQuestion] = useState(initial)
   const [sent, setSent] = useState(false)
+  const sending = usePending<'send'>()
 
   function send() {
     const text = question.trim()
-    if (!text || sent) return
+    if (!text || sent || sending.isBusy()) return
     countParent('questionsSent')
     if (initial && text !== initial.trim()) countParent('questionsEdited')
-    setSent(true)
+    sending.run('send', WAIT.send, () => setSent(true))
   }
 
   return (
@@ -35,14 +37,14 @@ export default function AskSheet({ initial, onClose }: { initial: string; onClos
             onClick={send}
             className="w-full rounded-full bg-action px-5 py-3 text-base font-bold text-on-action disabled:opacity-50"
           >
-            남기기
+            <PendingLabel pending={sending.pending !== null} label="남기기" pendingLabel="남기는 중…" />
           </button>
         )
       }
     >
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
         {sent ? (
-          <div role="status" className="rounded-[18px] bg-card px-5 py-6">
+          <div role="status" className="step-in rounded-[18px] bg-card px-5 py-6">
             <p className="text-lg font-bold text-ink">질문을 남겼습니다</p>
             <p className="mt-2 text-base leading-7 text-muted">이 화면에서는 실제로 보내지 않습니다.</p>
             <p className="mt-4 rounded-[14px] bg-soft px-4 py-3 text-base leading-7 text-ink">{question.trim()}</p>

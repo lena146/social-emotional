@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, Check } from 'lucide-react'
 import { CHAT_CHIPS, type ChipId } from '../data/mockS3.ts'
 import { Button, Card } from '../ui/index.ts'
+import { TypingBubble } from '../ui/Loading.tsx'
 import { replyText } from './chat.ts'
 import type { ChatMsg } from './state.ts'
 
@@ -9,6 +10,8 @@ const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 type Props = {
   chat: ChatMsg[]
+  /** AI 답을 기다리는 중이면 「입력 중」 말풍선을 보입니다. */
+  typing?: boolean
   onChip: (chip: ChipId) => void
   onType: (text: string) => void
   onLike: (id: string) => void
@@ -16,18 +19,18 @@ type Props = {
 }
 
 /** 오른쪽 「AI와 계획 다듬기」 칸. 칩이나 입력 → 미리 써 둔 답(각본). */
-export default function AiPanel({ chat, onChip, onType, onLike, onUndo }: Props) {
+export default function AiPanel({ chat, typing = false, onChip, onType, onLike, onUndo }: Props) {
   const [draft, setDraft] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const list = listRef.current
     if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' })
-  }, [chat.length])
+  }, [chat.length, typing])
 
   function send() {
     const text = draft.trim()
-    if (!text) return
+    if (!text || typing) return
     onType(text)
     setDraft('')
   }
@@ -70,6 +73,7 @@ export default function AiPanel({ chat, onChip, onType, onLike, onUndo }: Props)
             </div>
           ),
         )}
+        {typing ? <TypingBubble /> : null}
       </div>
       <div className="border-t border-line px-3 py-2.5">
         <div className="mb-2 flex flex-wrap gap-1.5">

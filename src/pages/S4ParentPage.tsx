@@ -5,11 +5,14 @@ import { useStepHistory } from '../lib/useStepHistory.ts'
 import { ChooseStep, DoneStep, NextStep, ReactionStep, ReflectStep } from '../s4/Steps.tsx'
 import { STEP_TITLES, defaultNextIndex, loadS4State, saveS4State, type S4State, type S4Step } from '../s4/state.ts'
 import { PrimaryButton, S4Phone, Screen } from '../s4/ui.tsx'
+import { AiWorking, StepFade, usePending, WAIT } from '../ui/Loading.tsx'
 
 export default function S4ParentPage() {
   const [state, setState] = useState<S4State>(() => loadS4State())
   const scrollRef = useRef<HTMLDivElement>(null)
   const { step } = state
+  // 남기기·이대로 정하기는 버튼 안 점, 다음 정하기는 AI가 정리하는 카드. 로그는 누른 순간에 남깁니다.
+  const wait = usePending<'save' | 'ai' | 'finish'>()
 
   useEffect(() => {
     saveS4State(state)
@@ -30,6 +33,7 @@ export default function S4ParentPage() {
   }
 
   function go(next: S4Step) {
+    if (wait.isBusy()) return
     setState((current) => (current.step === next ? current : { ...current, step: next }))
   }
 
@@ -39,9 +43,10 @@ export default function S4ParentPage() {
   }
 
   function finish() {
+    if (wait.isBusy()) return
     const saved = state.askTeacher && state.teacherQuestion.trim().length > 0
     updateS4Log(() => ({ picks: state.picks.length, teacherQuestionSaved: saved, finished: true }))
-    go(4)
+    wait.run('finish', WAIT.send, () => go(4))
   }
 
   let body
@@ -66,11 +71,13 @@ export default function S4ParentPage() {
       footer = (
         <PrimaryButton
           disabled={!state.reaction}
+          pending={wait.pending === 'save' ? '남기는 중…' : null}
           onClick={() => {
+            if (wait.isBusy()) return
             const reaction = REACTIONS.find((item) => item.id === state.reaction)
             const words = state.reaction !== 'skipped' && state.childWords.trim().length > 0
             updateS4Log(() => ({ reaction: reaction?.label ?? '', childWords: words }))
-            go(2)
+            wait.run('save', WAIT.send, () => go(2))
           }}
         >
           남기기
@@ -78,12 +85,19 @@ export default function S4ParentPage() {
       )
       break
     case 2:
-      body = <ReflectStep state={state} patch={patch} />
+      body =
+        wait.pending === 'ai' ? (
+          <AiWorking compact title="AI가 이번 주를 정리하고 있어요" sub="남긴 반응으로 다음 실천을 고르는 중이에요." />
+        ) : (
+          <ReflectStep state={state} patch={patch} />
+        )
       footer = (
         <PrimaryButton
+          pending={wait.pending === 'ai' ? '정리하는 중…' : null}
           onClick={() => {
+            if (wait.isBusy()) return
             updateS4Log(() => ({ reflectAnswered: state.reflect.trim().length > 0 }))
-            go(3)
+            wait.run('ai', WAIT.ai, () => go(3))
           }}
         >
           다음 정하기
@@ -93,7 +107,11 @@ export default function S4ParentPage() {
     case 3:
       body = <NextStep state={state} patch={patch} onSwap={swapNext} />
       footer = (
-        <PrimaryButton disabled={state.askTeacher && !state.teacherQuestion.trim()} onClick={finish}>
+        <PrimaryButton
+          disabled={state.askTeacher && !state.teacherQuestion.trim()}
+          pending={wait.pending === 'finish' ? '정하는 중…' : null}
+          onClick={finish}
+        >
           이대로 정하기
         </PrimaryButton>
       )
@@ -111,7 +129,9 @@ export default function S4ParentPage() {
         footer={footer}
         scrollRef={scrollRef}
       >
-        {body}
+        <StepFade stepKey={wait.pending === 'ai' ? 'ai' : String(step)} className="flex flex-col gap-3">
+          {body}
+        </StepFade>
       </Screen>
     </S4Phone>
   )

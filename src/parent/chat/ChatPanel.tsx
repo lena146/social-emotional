@@ -18,6 +18,7 @@ import {
 } from '../../data/mockChat.ts'
 import { formatMonthDay } from '../../lib/date.ts'
 import { countParent } from '../../lib/logParent.ts'
+import { PendingLabel, TypingBubble, usePending, WAIT } from '../../ui/Loading.tsx'
 import Sheet from '../Sheet.tsx'
 import { loadThread, matchChip, newId, saveThread, type AnswerKey, type ChatContext, type ChatMsg } from './chatStore.ts'
 
@@ -39,6 +40,9 @@ export default function ChatPanel({ context, shared, onOpenRecords, onClose }: P
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
   const lastAnswer = useRef(0)
+  // AI 답·질문 정리는 「입력 중」 말풍선 뒤에, 선생님께 남기기는 버튼 안 점 뒤에 붙습니다.
+  const reply = usePending<'answer' | 'draft'>()
+  const sending = usePending<string>()
 
   useEffect(() => {
     saveThread(context.key, msgs)
@@ -47,7 +51,7 @@ export default function ChatPanel({ context, shared, onOpenRecords, onClose }: P
   useEffect(() => {
     const root = scrollRef.current
     if (root) root.scrollTop = root.scrollHeight
-  }, [msgs.length])
+  }, [msgs.length, reply.pending])
 
   const openDraft = msgs.some((msg) => msg.role === 'draft' && !msg.sent)
 
@@ -71,7 +75,7 @@ export default function ChatPanel({ context, shared, onOpenRecords, onClose }: P
   function ask(text: string, chip: ChipId | null) {
     // 같은 순간에 두 번 눌러도 한 번만 묻습니다.
     const now = Date.now()
-    if (now - lastAnswer.current < 300) return
+    if (reply.isBusy() || now - lastAnswer.current < 300) return
     lastAnswer.current = now
     const matched = chip ?? matchChip(text)
     const answer: AnswerKey = matched ?? 'clarify'
@@ -80,11 +84,12 @@ export default function ChatPanel({ context, shared, onOpenRecords, onClose }: P
     if (matched === 'easier') countParent('easierRequests')
     if (matched === 'example') countParent('exampleRequests')
     if (matched === 'compare' || matched === 'judge') countParent('refusals')
-    setMsgs((current) => [
-      ...current,
-      { id: newId(), role: 'user', text, chip, matched: chip ? null : matched },
-      { id: newId(), role: 'ai', answer },
-    ])
+    reply.run(
+      'answer',
+      WAIT.reply,
+      () => setMsgs((current) => [...current, { id: newId(), role: 'ai', answer }]),
+      () => setMsgs((current) => [...current, { id: newId(), role: 'user', text, chip, matched: chip ? null : matched }]),
+    )
   }
 
   function submitInput() {
@@ -95,13 +100,15 @@ export default function ChatPanel({ context, shared, onOpenRecords, onClose }: P
   }
 
   function startDraft(kind: 'compare' | 'judge' | 'default') {
-    if (openDraft) return
+    if (openDraft || reply.isBusy()) return
     const text = QUESTION_DRAFTS[context.topic][kind]
-    setMsgs((current) => [
-      ...current,
-      { id: newId(), role: 'ai', answer: 'draftIntro' },
-      { id: newId(), role: 'draft', text, original: text, sent: false },
-    ])
+    reply.run('draft', WAIT.reply, () =>
+      setMsgs((current) => [
+        ...current,
+        { id: newId(), role: 'ai', answer: 'draftIntro' },
+        { id: newId(), role: 'draft', text, original: text, sent: false },
+      ]),
+    )
   }
 
   function updateDraft(id: string, text: string) {
@@ -112,11 +119,13 @@ export default function ChatPanel({ context, shared, onOpenRecords, onClose }: P
     const target = msgs.find((msg) => msg.id === id)
     if (!target || target.role !== 'draft' || target.sent) return
     const text = target.text.trim()
-    if (!text) return
+    if (!text || sending.isBusy()) return
     countParent('questionsSent')
     if (text !== target.original.trim()) countParent('questionsEdited')
-    setMsgs((current) =>
-      current.map((msg) => (msg.id === id && msg.role === 'draft' ? { ...msg, text, sent: true } : msg)),
+    sending.run(id, WAIT.send, () =>
+      setMsgs((current) =>
+        current.map((msg) => (msg.id === id && msg.role === 'draft' ? { ...msg, text, sent: true } : msg)),
+      ),
     )
   }
 
@@ -225,8 +234,11 @@ export default function ChatPanel({ context, shared, onOpenRecords, onClose }: P
               </AiBubble>
             )
           }
-          return <DraftCard key={msg.id} msg={msg} onChange={updateDraft} onSend={sendDraft} />
+          return (
+            <DraftCard key={msg.id} msg={msg} pending={sending.pending === msg.id} onChange={updateDraft} onSend={sendDraft} />
+          )
         })}
+        {reply.pending ? <TypingBubble className="rounded-[18px] rounded-bl-[4px] bg-card px-4 py-3" /> : null}
       </div>
     </Sheet>
   )
@@ -287,10 +299,12 @@ function AiBubble({
 
 function DraftCard({
   msg,
+  pending,
   onChange,
   onSend,
 }: {
   msg: Extract<ChatMsg, { role: 'draft' }>
+  pending: boolean
   onChange: (id: string, text: string) => void
   onSend: (id: string) => void
 }) {
@@ -324,7 +338,7 @@ function DraftCard({
         onClick={() => onSend(msg.id)}
         className="mt-2 w-full rounded-full bg-action px-4 py-2.5 text-base font-bold text-on-action disabled:opacity-50"
       >
-        선생님께 남기기
+        <PendingLabel pending={pending} label="선생님께 남기기" pendingLabel="남기는 중…" />
       </button>
     </div>
   )

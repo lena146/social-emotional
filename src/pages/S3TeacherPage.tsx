@@ -7,6 +7,7 @@ import { matchChip, newId, respond, swapOutcome, undoPlan, type Outcome } from '
 import ConfirmStep from '../s3/ConfirmStep.tsx'
 import PlanStep from '../s3/PlanStep.tsx'
 import { loadS3State, saveS3State, type ChatMsg, type S3State, type S3Step } from '../s3/state.ts'
+import { PendingLabel, StepFade, usePending, WAIT } from '../ui/Loading.tsx'
 import TeacherChrome, { ChromeFooter as Footer, ChromePrimary as Primary, ChromeSecondary as Secondary } from '../teacher/TeacherChrome.tsx'
 
 const S3_STEPS = [
@@ -42,6 +43,9 @@ function Head({ title, sub, action }: { title: string; sub: string; action?: Rea
 export default function S3TeacherPage() {
   const [state, setState] = useState<S3State>(loadS3State)
   const { step, plan, changed, chat, done } = state
+  // AI 답 대기(입력 중 말풍선)와 단계 이동 대기(버튼 안 점). 기다리는 동안 다시 눌러도 한 번만 처리합니다.
+  const reply = usePending<'reply'>()
+  const move = usePending<'next' | 'confirm'>()
 
   useEffect(() => saveS3State(state), [state])
   useEffect(() => {
@@ -56,12 +60,30 @@ export default function S3TeacherPage() {
   })
 
   function goStep(next: S3Step) {
+    if (move.isBusy()) return
     setState((current) => ({ ...current, step: next, done: false }))
   }
 
-  /** AI 답을 붙입니다. 새 변경이 오면 아직 답하지 않은 앞 변경은 그대로 반영된 것으로 닫습니다. */
-  function apply(outcome: Outcome, userText: string | null) {
+  /**
+   * 요청은 바로 대화에 올리고, AI 답은 잠깐(입력 중 말풍선) 뒤에 붙입니다.
+   * 답은 그때의 계획으로 계산합니다. 새 변경이 오면 아직 답하지 않은 앞 변경은 그대로 반영된 것으로 닫습니다.
+   */
+  function ask(userText: string | null, outcomeFor: (plan: S3State['plan']) => Outcome, log: () => void) {
+    if (reply.isBusy()) return
+    log()
+    reply.run(
+      'reply',
+      WAIT.reply,
+      () => apply(outcomeFor, null),
+      () => {
+        if (userText) setState((current) => ({ ...current, chat: [...current.chat, { id: newId(), role: 'user', text: userText }] }))
+      },
+    )
+  }
+
+  function apply(outcomeFor: (plan: S3State['plan']) => Outcome, userText: string | null) {
     setState((current) => {
+      const outcome = outcomeFor(current.plan)
       const closed = outcome.undoable
         ? current.chat.map((msg): ChatMsg => (msg.role === 'ai' && msg.status === 'open' ? { ...msg, status: 'none' } : msg))
         : current.chat
@@ -80,20 +102,19 @@ export default function S3TeacherPage() {
   }
 
   function askChip(chip: ChipId) {
-    bumpS3('chipRequests')
-    apply(respond(plan, chip), chipRequest(chip, plan.slot))
+    ask(chipRequest(chip, plan.slot), (current) => respond(current, chip), () => bumpS3('chipRequests'))
   }
 
   function askTyped(text: string) {
     const chip = matchChip(text)
-    bumpS3('typedRequests')
-    if (!chip) bumpS3('unmatched')
-    apply(respond(plan, chip), text)
+    ask(text, (current) => respond(current, chip), () => {
+      bumpS3('typedRequests')
+      if (!chip) bumpS3('unmatched')
+    })
   }
 
   function swap(id: ActivityId) {
-    bumpS3('swaps')
-    apply(swapOutcome(plan, id), null)
+    ask(null, (current) => swapOutcome(current, id), () => bumpS3('swaps'))
   }
 
   function setStatus(id: string, status: 'liked' | 'undone') {
@@ -109,14 +130,24 @@ export default function S3TeacherPage() {
     })
   }
 
+  function toConfirm() {
+    if (reply.isBusy()) return
+    move.run('next', WAIT.send, () => setState((current) => ({ ...current, step: 2, done: false })))
+  }
+
   function confirm() {
+    if (move.isBusy()) return
     logS3Confirmed()
-    setState((current) => ({ ...current, step: 2, done: true }))
+    move.run('confirm', WAIT.send, () => setState((current) => ({ ...current, step: 2, done: true })))
   }
 
   const head = HEAD[step]
-  const primaryAction = step === 1 ? () => goStep(2) : confirm
-  const primary = done ? null : <Primary onClick={primaryAction}>{head.primary}</Primary>
+  const primaryAction = step === 1 ? toConfirm : confirm
+  const primary = done ? null : (
+    <Primary onClick={primaryAction}>
+      <PendingLabel pending={move.pending !== null} label={head.primary} pendingLabel={step === 1 ? '계획 정리하는 중…' : '확정하는 중…'} />
+    </Primary>
+  )
 
   const footer = done ? null : (
     <Footer>
@@ -135,11 +166,13 @@ export default function S3TeacherPage() {
       footer={footer}
     >
       <Head title={done ? '계획을 확정했어요' : head.title} sub={done ? '확정한 계획이에요. 다음 과업으로 넘어가도 돼요.' : head.sub} action={primary} />
+      <StepFade stepKey={done ? 'done' : String(step)}>
       {step === 1 ? (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
           <PlanStep plan={plan} changed={changed} onSwap={swap} />
           <AiPanel
             chat={chat}
+            typing={reply.pending !== null}
             onChip={askChip}
             onType={askTyped}
             onLike={(id) => {
@@ -155,6 +188,7 @@ export default function S3TeacherPage() {
       ) : (
         <ConfirmStep plan={plan} done={done} />
       )}
+      </StepFade>
     </TeacherChrome>
   )
 }

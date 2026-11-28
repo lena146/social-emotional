@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import PhoneFrame from '../parent/PhoneFrame.tsx'
 import { Button } from '../ui/index.ts'
+import { PendingLabel } from '../ui/Loading.tsx'
 
 export const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
@@ -48,10 +49,21 @@ export function Screen({ title, count, onBack, footer, scrollRef, children }: Sc
   )
 }
 
-export function PrimaryButton({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
+export function PrimaryButton({
+  children,
+  onClick,
+  disabled,
+  pending,
+}: {
+  children: ReactNode
+  onClick: () => void
+  disabled?: boolean
+  /** 누른 뒤 잠깐 보일 대기 문구(점 세 개와 함께). */
+  pending?: string | null
+}) {
   return (
-    <Button block onClick={onClick} disabled={disabled}>
-      {children}
+    <Button block onClick={onClick} disabled={disabled} aria-busy={pending ? true : undefined}>
+      <PendingLabel pending={Boolean(pending)} label={children} pendingLabel={pending} />
     </Button>
   )
 }

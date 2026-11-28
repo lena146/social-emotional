@@ -7,13 +7,17 @@ import { HistoryScreen, ItemsScreen, RecordScreen, SentScreen } from '../s2/pare
 import { SCREENS, answeredCount, initialParentState, isParentState, type ParentState, type Screen } from '../s2/parent/state.ts'
 import { S2_PARENT_KEY, loadS2, saveS2 } from '../s2/storage.ts'
 import { Character } from '../ui/index.ts'
+import { StepFade, usePending, WAIT } from '../ui/Loading.tsx'
 
 export default function S2ParentPage() {
   const [state, setState] = useState<ParentState>(() => loadS2(S2_PARENT_KEY, initialParentState(), isParentState))
+  // 답 보내기·확인했어요: 누른 순간 로그, 잠깐 뒤 다음 화면. 기다리는 동안 다른 이동은 막습니다.
+  const wait = usePending<'send' | 'confirm'>()
 
   useEffect(() => saveS2(S2_PARENT_KEY, state), [state])
 
   function patch(next: Partial<ParentState>) {
+    if (wait.isBusy() && next.screen) return
     setState((current) => ({ ...current, ...next }))
   }
 
@@ -32,10 +36,11 @@ export default function S2ParentPage() {
       <ItemsScreen
         state={state}
         onChange={patch}
+        pending={wait.pending === 'send'}
         onSend={() => {
-          if (answered === 0) return
+          if (answered === 0 || wait.isBusy()) return
           logS2.parentAnswered(answered)
-          patch({ screen: 'sent' })
+          wait.run('send', WAIT.send, () => patch({ screen: 'sent' }))
         }}
       />
     )
@@ -52,7 +57,8 @@ export default function S2ParentPage() {
           patch({ tab })
         }}
         onBack={() => patch({ screen: 'history' })}
-        onConfirm={() => patch({ screen: 'done' })}
+        pending={wait.pending === 'confirm'}
+        onConfirm={() => wait.run('confirm', WAIT.send, () => patch({ screen: 'done' }))}
       />
     )
   } else {
@@ -68,5 +74,11 @@ export default function S2ParentPage() {
     )
   }
 
-  return <PhoneFrame>{screen}</PhoneFrame>
+  return (
+    <PhoneFrame>
+      <StepFade stepKey={state.screen} className="h-full">
+        {screen}
+      </StepFade>
+    </PhoneFrame>
+  )
 }

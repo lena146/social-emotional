@@ -29,6 +29,13 @@ import TeacherChrome, {
   type TeacherStep,
 } from "../teacher/TeacherChrome.tsx";
 import { Button } from "../ui/index.ts";
+import {
+  AiWorking,
+  PendingLabel,
+  StepFade,
+  usePending,
+  WAIT,
+} from "../ui/Loading.tsx";
 
 /**
  * 새로고침해도 작업이 남도록 교사 화면 상태를 저장합니다. 실험 초기화(localStorage.clear)로 함께 지워집니다.
@@ -180,6 +187,7 @@ export default function TeacherPage() {
   const [sharedOn, setSharedOn] = useState(saved.sharedOn);
   const [guardianOn, setGuardianOn] = useState(saved.guardianOn);
   const timerRef = useRef<number | null>(null);
+  const sharing = usePending<"share">();
 
   useEffect(() => {
     const snapshot: Saved = {
@@ -250,7 +258,7 @@ export default function TeacherPage() {
   );
 
   function setStep(next: TeacherStep) {
-    if (generating) return;
+    if (generating || sharing.isBusy()) return;
     // 공유한 뒤 다른 단계로 가서 고치면, 다시 공유하도록 완료 상태를 풉니다.
     if (next !== 4) setSharedDone(false);
     if (
@@ -283,7 +291,7 @@ export default function TeacherPage() {
       setDraftReady(true);
       setSharedDone(false);
       setStepRaw(2);
-    }, 2000);
+    }, WAIT.ai);
   }
 
   function apply(id: string) {
@@ -325,7 +333,8 @@ export default function TeacherPage() {
   const canShare = guardianCount > 0 && preview.sentences.length > 0;
 
   function shareReport() {
-    if (!canShare || sharedDone) return;
+    if (!canShare || sharedDone || sharing.isBusy()) return;
+    // 로그·저장은 누른 순간에 남기고, 완료 화면은 잠깐 뒤에 보여 줍니다.
     saveSharedReport(preview);
     const visibleIds = new Set(sentences.map((sentence) => sentence.id));
     saveS1TeacherLog({
@@ -344,7 +353,7 @@ export default function TeacherPage() {
       hiddenRecords: selectedIds.filter((id) => !sharedOn[id]).length,
       sharedAt: new Date().toISOString(),
     });
-    setSharedDone(true);
+    sharing.run("share", WAIT.send, () => setSharedDone(true));
   }
 
   const summary = selectionSummary(selectedIds);
@@ -392,7 +401,13 @@ export default function TeacherPage() {
       title: "학부모에게 공유",
       sub: "학부모 화면에 함께 보일 활동 기록을 확인하세요.",
       primary: {
-        label: "학부모에게 공유하기",
+        label: (
+          <PendingLabel
+            pending={sharing.pending === "share"}
+            label="학부모에게 공유하기"
+            pendingLabel="공유하는 중…"
+          />
+        ),
         onClick: shareReport,
         disabled: !canShare,
       },
@@ -451,14 +466,15 @@ export default function TeacherPage() {
           }
         />
       ) : null}
-      <div className="leading-[1.55]">
+      <StepFade
+        stepKey={generating ? "gen" : sharedDone ? "done" : String(step)}
+        className="leading-[1.55]"
+      >
         {generating ? (
-          <p
-            className="py-24 text-center text-xl font-semibold text-ink"
-            role="status"
-          >
-            선택한 기록 {selectedIds.length}건으로 초안을 만들고 있어요…
-          </p>
+          <AiWorking
+            title="AI가 리포트 초안을 만들고 있어요"
+            sub={`선택한 기록 ${selectedIds.length}건으로 문장을 정리하는 중이에요.`}
+          />
         ) : step === 1 ? (
           <RecordSelectStep
             selectedIds={selectedIds}
@@ -535,7 +551,7 @@ export default function TeacherPage() {
             }
           />
         )}
-      </div>
+      </StepFade>
     </TeacherChrome>
   );
 }
