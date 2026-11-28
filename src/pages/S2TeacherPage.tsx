@@ -12,6 +12,7 @@ import SelectStep from '../s2/teacher/SelectStep.tsx'
 import { draftQuestions, initialTeacherState, isTeacherState, topicById, type TeacherState } from '../s2/teacher/state.ts'
 import TeacherChrome, { ChromeFooter as Footer, ChromePrimary as Primary, ChromeSecondary as Secondary } from '../teacher/TeacherChrome.tsx'
 import { Card, Character } from '../ui/index.ts'
+import { AiWorking, PendingLabel, StepFade, usePending, WAIT } from '../ui/Loading.tsx'
 
 const STEPS = [
   { id: 1, label: '함께 볼 자료' },
@@ -34,6 +35,8 @@ export default function S2TeacherPage() {
   const [state, setState] = useState<TeacherState>(() => loadS2(S2_TEACHER_KEY, initialTeacherState(), isTeacherState))
   const [phase, setPhase] = useState<Phase>('idle')
   const timers = useRef<number[]>([])
+  // 상담 시작·공유: 누른 순간 로그, 잠깐 뒤 다음 화면.
+  const wait = usePending<'start' | 'share'>()
 
   useEffect(() => saveS2(S2_TEACHER_KEY, state), [state])
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
@@ -51,7 +54,7 @@ export default function S2TeacherPage() {
   }
 
   function goStep(step: number) {
-    if (phase !== 'idle') return
+    if (phase !== 'idle' || wait.isBusy()) return
     if (step === 1 || (step === 2 && state.sent) || (step === 3 && state.started)) {
       patch({ step: step as TeacherState['step'], shared: false })
     }
@@ -66,16 +69,17 @@ export default function S2TeacherPage() {
     if (phase !== 'idle' || state.sent || !canSend) return
     const asks = state.picked.reduce((sum, id) => sum + (state.asks[id]?.length ?? 0), 0)
     logS2.sent(pickedTopics.length, materialCount, asks)
+    // 보내기(버튼 안 점) → 답 도착 + AI가 질문 카드 정리(카드) → 상담 준비.
     setPhase('sending')
     timers.current.push(
       window.setTimeout(() => {
         setPhase('arrived')
         setState((current) => ({ ...current, sent: true, questions: draftQuestions(current) }))
-      }, 2000),
+      }, WAIT.send),
       window.setTimeout(() => {
         setPhase('idle')
         patch({ step: 2 })
-      }, 3400),
+      }, WAIT.send + WAIT.ai),
     )
   }
 
@@ -87,9 +91,18 @@ export default function S2TeacherPage() {
   )
 
   function share() {
-    if (state.shared || recorded === 0) return
+    if (state.shared || recorded === 0 || wait.isBusy()) return
     logS2.shared(recorded, actions)
-    patch({ shared: true })
+    wait.run('share', WAIT.send, () => patch({ shared: true }))
+  }
+
+  function start() {
+    if (wait.isBusy()) return
+    if (state.started) {
+      patch({ step: 3 })
+      return
+    }
+    wait.run('start', WAIT.send, () => patch({ started: true, step: 3 }))
   }
 
   let primary: ReactNode = null
@@ -99,7 +112,7 @@ export default function S2TeacherPage() {
       <Primary onClick={() => goStep(2)}>다음: 상담 준비</Primary>
     ) : (
       <Primary disabled={!canSend || phase !== 'idle'} onClick={send}>
-        {phase === 'idle' ? '학부모에게 보내기' : '보내는 중…'}
+        <PendingLabel pending={phase !== 'idle'} label="학부모에게 보내기" pendingLabel="보내는 중…" />
       </Primary>
     )
     footer = (
@@ -119,13 +132,12 @@ export default function S2TeacherPage() {
     )
   } else if (state.step === 2) {
     primary = (
-      <Primary
-        disabled={asked.length === 0}
-        onClick={() => {
-          patch({ started: true, step: 3 })
-        }}
-      >
-        {state.started ? '다음: 상담 기록' : '상담 시작'}
+      <Primary disabled={asked.length === 0} onClick={start}>
+        <PendingLabel
+          pending={wait.pending === 'start'}
+          label={state.started ? '다음: 상담 기록' : '상담 시작'}
+          pendingLabel="상담 여는 중…"
+        />
       </Primary>
     )
     footer = (
@@ -139,7 +151,7 @@ export default function S2TeacherPage() {
   } else {
     primary = (
       <Primary disabled={recorded === 0} onClick={share}>
-        학부모와 공유
+        <PendingLabel pending={wait.pending === 'share'} label="학부모와 공유" pendingLabel="공유하는 중…" />
       </Primary>
     )
     footer = (
@@ -151,13 +163,8 @@ export default function S2TeacherPage() {
   }
 
   let body: ReactNode
-  if (phase !== 'idle') {
-    body = (
-      <div className="flex flex-col items-center py-24 text-center" role="status">
-        <Character name={phase === 'sending' ? 'cast-mongi' : 'emo-joy'} size="lg" decorative />
-        <p className="mt-4 text-xl font-extrabold">{phase === 'sending' ? '학부모에게 보내는 중…' : '학부모 답이 도착했어요'}</p>
-      </div>
-    )
+  if (phase === 'arrived') {
+    body = <AiWorking character="emo-joy" title="학부모 답이 도착했어요" sub="AI가 상담 질문 카드를 정리하고 있어요." />
   } else if (state.shared) {
     body = (
       <div className="mx-auto flex max-w-[560px] flex-col items-center py-12 text-center">
@@ -248,9 +255,9 @@ export default function S2TeacherPage() {
       onStep={goStep}
       steps={STEPS}
       context={`${COUNSEL_INFO.title} · ${STUDENT.name}`}
-      footer={phase === 'idle' ? footer : null}
+      footer={phase === 'arrived' ? null : footer}
     >
-      {body}
+      <StepFade stepKey={phase === 'arrived' ? 'arrived' : state.shared ? 'done' : String(state.step)}>{body}</StepFade>
     </TeacherChrome>
   )
 }

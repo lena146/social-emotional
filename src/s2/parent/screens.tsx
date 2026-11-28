@@ -13,14 +13,16 @@ export function ItemsScreen({
   state,
   onChange,
   onSend,
+  pending = false,
 }: {
   state: ParentState
   onChange: (next: Partial<ParentState>) => void
   onSend: () => void
+  pending?: boolean
 }) {
   const ready = Boolean(state.home.trim() || state.ask.trim())
   return (
-    <Shell title="선생님이 보낸 자료" back="/" right="1 / 1" action={{ label: '답 보내기', onClick: onSend, disabled: !ready }}>
+    <Shell title="선생님이 보낸 자료" back="/" right="1 / 1" action={{ label: '답 보내기', onClick: onSend, disabled: !ready, pending: pending ? '보내는 중…' : null }}>
       <PCard look={SENT_AREA_T} className="flex flex-col items-center !py-[18px] text-center">
         <Character name={AREA_CHARACTER[SENT_TO_PARENT.area]} size="md" className="!h-24" decorative />
         <Label className="mt-1.5">{COUNSEL_INFO.counselDateLabel.replace(/\(.\).*/, '')} 상담 전에 봐 주세요</Label>
@@ -150,11 +152,13 @@ export function RecordScreen({
   onTab,
   onBack,
   onConfirm,
+  pending = false,
 }: {
   state: ParentState
   onTab: (tab: RecordTab) => void
   onBack: () => void
   onConfirm: () => void
+  pending?: boolean
 }) {
   const tab = state.tab
   return (
@@ -163,7 +167,7 @@ export function RecordScreen({
       back={onBack}
       right={COUNSEL_RESULT.dateLabel}
       scrollKey={tab}
-      action={{ label: '확인했어요', onClick: onConfirm }}
+      action={{ label: '확인했어요', onClick: onConfirm, pending: pending ? '전하는 중…' : null }}
     >
       <div className="flex gap-1.5" role="tablist" aria-label="상담 기록 보기">
         {TABS.map((t) => (

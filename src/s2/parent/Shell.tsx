@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '../../ui/index.ts'
+import { PendingLabel } from '../../ui/Loading.tsx'
 
 type Props = {
   title: string
@@ -11,7 +12,8 @@ type Props = {
   right?: ReactNode
   /** 바뀌면 스크롤을 맨 위로. */
   scrollKey?: string
-  action: { label: string; onClick: () => void; disabled?: boolean }
+  /** pending: 누른 뒤 잠깐 보일 대기 문구(점 세 개와 함께). */
+  action: { label: string; onClick: () => void; disabled?: boolean; pending?: string | null }
   children: ReactNode
 }
 
@@ -47,7 +49,7 @@ export default function Shell({ title, back, right, scrollKey, action, children 
       </div>
       <div className="shrink-0 border-t border-line px-4 pt-3 pb-[22px]">
         <Button block onClick={action.onClick} disabled={action.disabled}>
-          {action.label}
+          <PendingLabel pending={Boolean(action.pending)} label={action.label} pendingLabel={action.pending} />
         </Button>
       </div>
     </div>
