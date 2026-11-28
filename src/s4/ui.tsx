@@ -30,7 +30,7 @@ export function Screen({ title, count, onBack, head, footer, scrollRef, children
   return (
     <div className="flex h-full flex-col">
       {head ?? (
-        <header className="flex h-[54px] shrink-0 items-center justify-between gap-3 border-b border-line px-[18px]">
+        <header data-reset-tap className="flex h-[54px] shrink-0 touch-manipulation items-center justify-between gap-3 border-b border-line px-[18px]">
           {onBack ? (
             <button
               type="button"
@@ -81,7 +81,7 @@ export function HomeHead() {
         </span>
         <div>
           <p className="text-[13.8px] leading-5 text-muted">{TODAY_LABEL}</p>
-          <h1 className="text-[17px] leading-[27px] font-bold">오늘의 실천</h1>
+          <h1 data-reset-tap className="touch-manipulation text-[17px] leading-[27px] font-bold">오늘의 실천</h1>
         </div>
       </div>
       <div ref={boxRef}>

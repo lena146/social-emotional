@@ -1,7 +1,7 @@
 // 학부모 #2 상담 화면 (v0.4): 2-3 상담 안내 · 미리 답하기 → 보낸 뒤 → 2-7 상담 기록 모음 → 2-6 상담일지 공유본.
 // 모든 내용은 학부모 쪽 고정 예시 데이터(v04.ts)와 이 기기에서 적은 값만 씁니다.
 import { useState, type ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { AreaId } from '../../data/mock.ts'
 import { ActivitySheet, AREA_CHARACTER, AREA_NAME, Character, characterUrl } from '../../ui/index.ts'
@@ -66,7 +66,7 @@ export function NoticeScreen({
           <span className="rounded-full bg-white px-[9px] py-[3px] text-[11.5px] leading-[1.5] font-bold text-[#2f3a66]">상담 안내</span>
           <span className="text-[13.8px] leading-[1.5] font-bold text-[#d6dcf0]">{NOTICE.arrived}</span>
         </div>
-        <h1 className="text-[19px] leading-[1.5] font-black">{NOTICE.title}</h1>
+        <h1 data-reset-tap className="touch-manipulation text-[19px] leading-[1.5] font-black">{NOTICE.title}</h1>
         <p className="text-[14px] leading-[1.5] font-medium">{NOTICE.when}</p>
         <p className="text-[14.3px] leading-[1.5] text-[#d6dcf0]">{NOTICE.desc}</p>
         <div className="flex gap-2 pt-1.5">
@@ -161,12 +161,19 @@ export function NoticeScreen({
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggleChip(chip)}
-                className={`rounded-full px-2.5 py-1 text-[13.3px] leading-[1.5] font-bold whitespace-nowrap ${FOCUS} ${
+                className={`inline-grid rounded-full px-2.5 py-1 text-[13.3px] leading-[1.5] font-bold whitespace-nowrap ${FOCUS} ${
                   on ? 'bg-ink text-white' : 'bg-soft text-ink hover:bg-line'
                 }`}
               >
-                {chip}
-                {on ? ' ✓' : ''}
+                {/* 체크 자리를 늘 잡아 두어, 골라도 칩 폭이 그대로입니다(옆 칩이 밀리지 않음). */}
+                <span aria-hidden className="invisible col-start-1 row-start-1 inline-flex items-center gap-[3px]">
+                  {chip}
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+                <span className="col-start-1 row-start-1 inline-flex items-center justify-center gap-[3px]">
+                  {chip}
+                  {on ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : null}
+                </span>
               </button>
             )
           })}
@@ -201,7 +208,7 @@ export function SentScreen({ state, onBack, onNext }: { state: ParentState; onBa
     <Shell title="선생님께 보냈어요" back={onBack} action={{ label: '상담 기록 보기', onClick: onNext }}>
       <div className="flex flex-col items-center pt-4 text-center">
         <Character name="emo-joy" size="lg" decorative />
-        <h1 className="mt-3 text-[19px] font-extrabold">선생님께 답을 보냈어요</h1>
+        <h1 data-reset-tap className="mt-3 touch-manipulation text-[19px] font-extrabold">선생님께 답을 보냈어요</h1>
         <p className="mt-1 text-[14.3px] leading-[1.5] text-muted">10월 28일(수) 15:30 상담에서 이 내용을 함께 봐요.</p>
       </div>
       <div className="flex flex-col gap-1 rounded-[16px] border border-line bg-white px-4 py-3.5 leading-[1.5]">
@@ -228,7 +235,7 @@ export function HistoryScreen({ addedCount, onBack, onOpen }: { addedCount: numb
         <p className="text-[13.8px]">{NEXT_LOOK.text}</p>
         <p className="text-[13.8px] text-muted">{NEXT_LOOK.chain}</p>
       </div>
-      <h1 className="text-[17px] leading-[26px] font-extrabold tracking-[-0.02em]">하람이 상담 기록</h1>
+      <h1 data-reset-tap className="touch-manipulation text-[17px] leading-[26px] font-extrabold tracking-[-0.02em]">하람이 상담 기록</h1>
       <ol className="grid grid-cols-[44px_1fr] gap-2.5">
         {HISTORY.map((item) => {
           const head = (

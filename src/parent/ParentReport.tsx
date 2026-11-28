@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type UIEvent } from 'react'
-import { Check, Loader } from 'lucide-react'
+import { Check, ChevronDown, Loader } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import type { AreaId, SelRecord } from '../data/mock.ts'
 import { DRAFT, STUDENT } from '../data/mock.ts'
 import {
@@ -25,6 +26,7 @@ import ChatPanel from './chat/ChatPanel.tsx'
 import type { ChatContext } from './chat/chatStore.ts'
 import PhoneOverlay from './PhoneOverlay.tsx'
 import RecordSheet from './RecordSheet.tsx'
+import { useSwipeScroll } from './useSwipeScroll.ts'
 
 // 다른 화면에서 이 파일의 부품을 찾을 때를 위해 다시 내보냅니다.
 export { default as RecordSheet } from './RecordSheet.tsx'
@@ -79,6 +81,8 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
   const [flash, setFlash] = useState<SummaryKey | null>(null)
   const [page, setPage] = useState(0)
   const [mapOpen, setMapOpen] = useState(false)
+  const carouselRef = useSwipeScroll<HTMLDivElement>(CARD_STEP)
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (!flash) return
@@ -117,7 +121,7 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
         </div>
 
         <div className="flex flex-col px-4 pt-2.5 pb-[92px]">
-          <h1 className="text-[28px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink">
+          <h1 data-reset-tap className="touch-manipulation text-[28px] leading-[1.2] font-extrabold tracking-[-0.02em] text-ink">
             {STUDENT.name}이의
             <br />
             10월 리포트
@@ -153,15 +157,20 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
           </section>
 
           <h2 className="mt-2.5 text-[17px] font-bold tracking-[-0.01em] text-ink">이번 달 한눈에</h2>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="mt-2.5 grid grid-cols-3 gap-2">
             {GLANCE.map((tile) => (
               <button
-                key={tile.target}
+                key={tile.name}
                 type="button"
-                onClick={() => goSummary(tile.target)}
-                className={`relative flex h-[132px] flex-col justify-end rounded-[16px] border border-line px-2.5 pb-2 text-left ${tile.tone} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+                onClick={() => {
+                  if (tile.to) {
+                    countParent('glanceTaps')
+                    navigate(tile.to)
+                  } else if (tile.target) goSummary(tile.target)
+                }}
+                className={`relative flex h-[140px] min-w-0 flex-col justify-end rounded-[16px] border border-line px-2.5 pb-2 text-left ${tile.tone} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
               >
-                <img src={characterUrl(tile.character)} alt="" aria-hidden className="absolute top-1.5 left-1/2 h-[72px] w-auto -translate-x-1/2" />
+                <img src={characterUrl(tile.character)} alt="" aria-hidden className="absolute top-2 left-1/2 h-[64px] w-auto max-w-[calc(100%-12px)] -translate-x-1/2 object-contain" />
                 <span className="text-[11px] leading-[1.6] font-bold text-ink">{tile.label}</span>
                 <span className="text-sm leading-[1.3] font-bold text-ink">{tile.name}</span>
               </button>
@@ -173,8 +182,9 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
             <span className="text-[13.3px] text-muted">{AREA_CARDS.length}개 · 옆으로 넘겨요</span>
           </div>
           <div
+            ref={carouselRef}
             onScroll={onCarousel}
-            className="-mx-4 mt-2.5 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 mt-2.5 flex cursor-grab snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4 pb-1 select-none [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="네 영역 카드"
           >
             {AREA_CARDS.map((card) => (
@@ -259,7 +269,14 @@ export function ParentHomeScreen({ onBack, onActivity, onAsk, onScopeAsk }: Home
               className="flex w-full items-center justify-between text-left focus-visible:outline-2 focus-visible:outline-accent"
             >
               <h2 className="text-[15px] font-bold text-ink">{RECORD_MAP.title}</h2>
-              <span className={`text-[13.8px] font-bold ${LINK}`}>{mapOpen ? '접기 ⌃' : '펼쳐 보기 ⌄'}</span>
+              <span className={`inline-flex shrink-0 items-center gap-0.5 text-[13.8px] leading-none font-bold ${LINK}`}>
+                {mapOpen ? '접기' : '펼쳐 보기'}
+                <ChevronDown
+                  className={`size-4 transition-transform duration-200 ${mapOpen ? 'rotate-180' : ''}`}
+                  strokeWidth={2.4}
+                  aria-hidden
+                />
+              </span>
             </button>
             <div id="record-map" className={`reveal ${mapOpen ? 'open' : ''}`} inert={!mapOpen}>
               <div className="reveal-inner">

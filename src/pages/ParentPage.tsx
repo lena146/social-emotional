@@ -54,7 +54,7 @@ export default function ParentPage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-point text-point-ink">
                 <FileText className="h-7 w-7" aria-hidden />
               </div>
-              <h1 className="mt-5 text-2xl font-bold leading-snug text-ink">{PERIOD.label} 사회정서학습 리포트</h1>
+              <h1 data-reset-tap className="mt-5 touch-manipulation text-2xl font-bold leading-snug text-ink">{PERIOD.label} 사회정서학습 리포트</h1>
               <p className="mt-3 text-base leading-8 text-muted">담임 선생님이 보냈어요 · {formatMonthDay(REPORT_SHARED_DATE)}</p>
               <button
                 type="button"

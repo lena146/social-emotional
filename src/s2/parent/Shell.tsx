@@ -34,7 +34,7 @@ export default function Shell({ title, back, right, scrollKey, action, children 
 
   return (
     <div className="flex h-full flex-col bg-white">
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-3.5 pr-[18px] pl-3.5">
+      <div data-reset-tap className="flex shrink-0 touch-manipulation items-center justify-between gap-3 border-b border-line py-3.5 pr-[18px] pl-3.5">
         {back === undefined ? (
           <b className="truncate text-[15.5px] font-extrabold">{title}</b>
         ) : typeof back === 'string' ? (
