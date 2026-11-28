@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { TEACHER_MENU } from '../app/nav.ts'
 import { PERIOD, STUDENT } from '../data/mock.ts'
@@ -57,7 +58,7 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
   )
 
   const nav = (variant: 'side' | 'row') => (
-    <nav className={variant === 'side' ? 'mt-2 flex flex-col gap-1.5' : 'flex gap-1 overflow-x-auto'} aria-label="화면 단계">
+    <nav className={variant === 'side' ? 'flex flex-col gap-1' : 'flex gap-1 overflow-x-auto'} aria-label="화면 단계">
       {steps.map((item) => {
         const active = item.id === step
         const done = item.id < step
@@ -72,7 +73,7 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
               if (open) onStep(item.id as TeacherStep)
             }}
             className={`flex items-center gap-2 rounded-full text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter ${
-              variant === 'side' ? 'w-full px-3.5 py-2.5' : 'shrink-0 px-3 py-1.5'
+              variant === 'side' ? 'w-full px-3.5 py-2' : 'shrink-0 px-3 py-1.5'
             } ${active ? 'bg-butter font-bold text-ink' : open ? 'text-white/75 hover:bg-white/10' : 'cursor-default text-white/40'}`}
           >
             <span className="nowrap-label">
@@ -83,6 +84,68 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
               <span aria-label="완료" className="mt-[-3px] ml-auto h-[5px] w-[10px] shrink-0 -rotate-45 border-b-2 border-l-2 border-current" />
             ) : null}
           </button>
+        )
+      })}
+    </nav>
+  )
+
+  // 넓은 화면 왼쪽 메뉴: 펼쳐지는 하위 메뉴(메뉴 > 단계)로 깊이가 보이게.
+  const [openMenus, setOpenMenus] = useState<string[]>(() => [pathname])
+  const toggle = (to: string) =>
+    setOpenMenus((list) => (list.includes(to) ? list.filter((x) => x !== to) : [...list, to]))
+  const tree = (
+    <nav aria-label="메뉴" className="flex flex-col gap-1">
+      {TEACHER_MENU.map((item) => {
+        const current = pathname === item.to
+        const expanded = openMenus.includes(item.to)
+        return (
+          <div key={item.to}>
+            <div
+              className={`flex items-center rounded-xl ${current ? 'bg-white/12' : 'hover:bg-white/8'}`}
+            >
+              <NavLink
+                to={item.to}
+                aria-current={current ? 'page' : undefined}
+                onClick={() => setOpenMenus((list) => (list.includes(item.to) ? list : [...list, item.to]))}
+                className={`min-w-0 flex-1 px-3.5 py-2.5 text-[15px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter ${
+                  current ? 'font-extrabold text-white' : 'font-semibold text-white/75 hover:text-white'
+                }`}
+              >
+                {item.label}
+              </NavLink>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-label={`${item.label} 단계 ${expanded ? '접기' : '펼치기'}`}
+                onClick={() => toggle(item.to)}
+                className="mr-1.5 grid size-8 place-items-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-butter"
+              >
+                <ChevronDown className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden />
+              </button>
+            </div>
+            {expanded ? (
+              <div className="mt-1 mb-2 ml-[22px] border-l border-white/15 pl-2.5">
+                {current ? (
+                  <>
+                    <p className="px-2 pt-1 pb-1.5 text-[11.5px] text-white/55">{context ?? `${STUDENT.name} · ${PERIOD.label}`}</p>
+                    {nav('side')}
+                  </>
+                ) : (
+                  <div className="flex flex-col gap-0.5">
+                    {item.steps.map((label, i) => (
+                      <NavLink
+                        key={label}
+                        to={item.to}
+                        className="rounded-full px-3.5 py-2 text-sm text-white/55 hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-butter"
+                      >
+                        {i + 1}. {label}
+                      </NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
         )
       })}
     </nav>
@@ -100,11 +163,7 @@ export default function TeacherChrome({ step, draftReady, onStep, steps = TEACHE
       {/* 넓은 화면: 진한 왼쪽 메뉴 */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col gap-1.5 bg-ink px-4 py-6 text-white xl:flex">
         <div className="px-2 pb-4">{logo}</div>
-        {menu('side')}
-        <div className="mt-4 border-t border-white/10 pt-4">
-          <p className="mb-1 px-2 text-xs text-white/60">{context ?? `${STUDENT.name} · ${PERIOD.label}`}</p>
-          {nav('side')}
-        </div>
+        {tree}
         <div className="mt-auto px-2 text-xs text-white/60">{STUDENT.classLabel} 담임교사</div>
       </aside>
 
